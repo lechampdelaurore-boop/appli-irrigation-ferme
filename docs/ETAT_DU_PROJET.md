@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 1er décembre 2026.
+Dernière mise à jour : nuit du 1er au 2 décembre 2026.
 
 Point d'entrée d'une reprise de travail : l'état **constaté** du dépôt, pas
 une intention. Le détail est dans `ROADMAP.md` et `DECISIONS.md`.
@@ -11,8 +11,9 @@ Section courte à lire d'abord à la reprise. Toute PR qui change l'état du
 projet la met à jour.
 
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
-  `main` protégée, D-002) ; il contient le README, la licence, le socle (#2) et
-  les cinq registres (#1). **Aucun code métier, aucun secret.**
+  `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
+  les cinq registres (#1) et le prototype de la passerelle Android (#4).
+  **Aucun code métier dans l'appli web, aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -36,19 +37,35 @@ projet la met à jour.
   Settings en lecture).
 - **Trois jobs de CI existent depuis le socle** : « Application », « Parcours
   navigateur » et « Vitesse (Lighthouse mobile) » (`.github/workflows/ci.yml`).
-- **Prochaine étape à lancer en parallèle, tôt : 2, la passerelle Android**
-  (alarme, D-004), risque principal du projet. Le prototype se prouve sur le
-  téléphone du porteur : non vérifié à ce jour.
+  La passerelle a les siens (`.github/workflows/passerelle-android.yml`) :
+  « Passerelle · construction et tests », « Passerelle · essai sur téléphone
+  virtuel » et « Passerelle · publication de l'APK » ; ils ne tournent que si
+  elle change et ne doivent pas être rendus obligatoires.
+- **Passerelle Android, prototype (#4, D-012)** : étape 2, l'alarme (D-004),
+  risque principal du projet. Petite appli dans `passerelle-android/`, sans
+  accès au réseau, construite, contrôlée et essayée sur un téléphone virtuel
+  Android 16 par la CI, publiée depuis `main` en pré-version GitHub
+  (`passerelle-v0.1.0`, APK téléchargeable depuis le téléphone). Deux façons
+  de sonner : l'Horloge (D-004, par défaut) et la passerelle elle-même
+  (secours mis à l'essai). **Son essai sur le téléphone du porteur reste à
+  faire : non vérifié.**
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
   en local lint, typage, tests (30), code mort, compilation, poids et
   vérification Cloudflare à blanc ; parcours navigateur et Lighthouse, sans
-  changement d'interface, sont joués par la CI.
-- **Non vérifié à ce jour** : tout ce qui est du ressort du code ; la vraie
-  alarme (épreuve 0 : alarme dans la page et notification échouées écran
-  verrouillé, Horloge depuis Chrome échouée) ; l'usage sur le Samsung Galaxy A16
-  du porteur.
+  changement d'interface, sont joués par la CI. La PR #4 rejoue en local les
+  mêmes contrôles (tests : 30) et, pour la passerelle, ses tests de logique
+  (19), shellcheck et actionlint ; la construction Android, son lint et
+  l'essai sur téléphone virtuel ne tournent que dans sa CI (pas de SDK
+  Android sur la machine de l'assistant), sorties collées dans la PR.
+- **Non vérifié à ce jour** : tout ce qui est du ressort du code de l'appli
+  web ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
+  la page et notification échouées écran verrouillé, Horloge depuis Chrome
+  échouée ; la passerelle n'est essayée que sur un téléphone virtuel) ; sur le
+  Samsung, l'Horloge réglée par la passerelle et les économies d'énergie ; la
+  reprise des alarmes après un redémarrage (règle testée, non essayée sur un
+  téléphone) ; l'usage sur le Samsung Galaxy A16 du porteur.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -66,7 +83,9 @@ projet la met à jour.
   mobile) ») : mon accès GitHub ne peut pas modifier la protection. Tant que
   ce n'est pas fait, la CI tourne mais ne bloque pas la fusion ; (4) essayer
   l'appli sur son téléphone : connexion par code, installation, icône
-  « Arrosage ».
+  « Arrosage » ; (5) **installer la passerelle et faire l'essai de l'alarme**
+  (30 minutes, téléphone seul, guide `appli-simplifiee/passerelle/essai-du-matin.md`),
+  puis dire laquelle des deux façons de sonner il garde.
 - **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel et des
   mm/h de la ferme réelle (lecture du module) ; Worker des alertes ; stockage
   des sauvegardes ; toute autre création sur Cloudflare.
@@ -81,7 +100,8 @@ projet la met à jour.
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Code métier | ⬜ aucun (page d'accueil vide seulement) |
+| Code métier | ⬜ aucun dans l'appli web (page d'accueil vide seulement) |
+| Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
@@ -91,3 +111,5 @@ projet la met à jour.
 - **1er décembre 2026** — création du dépôt par le porteur ; README, licence ;
   protection de `main` posée par le porteur sur GitHub ; registres initiaux
   (#1) ; socle technique fusionné (#2) ; journal du déploiement filtré (#3).
+- **Nuit du 1er au 2 décembre 2026** — prototype de la passerelle Android
+  (#4) ; outillage et signature (D-012).

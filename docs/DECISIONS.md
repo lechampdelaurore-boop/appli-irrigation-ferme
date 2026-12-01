@@ -125,3 +125,36 @@ d'`AGENTS.md` ; le porteur l'applique en créant son jeton.
   recopiée dans une annotation d'erreur, lisible par l'API des contrôles quand
   le journal ne l'est pas ; en cas de réussite, une annotation donne
   l'adresse et la version déployées.
+
+## D-012 — Passerelle Android : outillage et signature
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 2, PR #4), sur l'option recommandée, comme le coordinateur l'a
+demandé ; elle tranche le point ouvert « outillage de compilation et
+signature » de la roadmap.
+
+- **Outillage** : Gradle 9.6.1, téléchargé chez gradle.org avec sa somme de
+  contrôle vérifiée (pas de « wrapper » binaire dans le dépôt) ; plugin
+  Android 9.5.0 et son Kotlin intégré ; Java 17 ; Android 10 (API 29) au
+  minimum, Android 16 (API 36) visé ; aucune bibliothèque tierce. La
+  passerelle est construite **uniquement par GitHub Actions**, gratuitement
+  (`.github/workflows/passerelle-android.yml`) : tests, lint, signature et
+  permissions vérifiées, essai sur un téléphone virtuel, puis publication de
+  l'APK en pré-version GitHub depuis `main`, téléchargeable depuis le
+  téléphone. Le porteur n'installe aucun outil.
+- **Signature du prototype** : une clé jetable par construction, créée dans
+  la CI, jamais conservée, que personne ne voit. Conséquence acceptée : avant
+  d'installer une version plus récente, désinstaller l'ancienne.
+- **Signature de la version signée** (sortie du prototype) : une clé stable,
+  rangée seulement dans les secrets du dépôt (`PASSERELLE_CLE_BASE64`,
+  `PASSERELLE_CLE_MOT_DE_PASSE`), que la CI emploie dès qu'elle les trouve.
+  La façon de la créer sans que personne ne la voie se choisira à ce moment,
+  avec un geste du porteur, qui saisit lui-même tout secret. Jamais de clé ni
+  de mot de passe dans le dépôt ni dans les journaux.
+- **Écarté** : Android Studio sur l'ordinateur du porteur (installation lourde,
+  gestes techniques) ; une clé gardée dans le cache de la CI (un dépôt public
+  le laisse lire à des PR venues d'ailleurs) ; une clé fabriquée sur la
+  machine de l'assistant (il la verrait).
+- **N'est pas une décision** : la façon de sonner. Le prototype sait régler
+  l'Horloge (D-004, par défaut) et sonner lui-même (secours mis à l'essai) ;
+  D-004 vaut tant que le porteur n'a pas tranché après son essai.

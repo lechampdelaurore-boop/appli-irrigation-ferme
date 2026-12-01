@@ -104,12 +104,10 @@ jobs:
         # --continue : un échec de lint n'empêche pas les tests ni l'APK de passer, pour
         # tout voir en une fois.
         run: gradle --no-daemon --stacktrace --continue testDebugUnitTest lintRelease assembleRelease
-      - name: Montrer les défauts trouvés (lint, tests)
+      - name: Montrer les tests en échec
+        # Les défauts du lint sont déjà écrits, expliqués, dans le journal de l'étape précédente.
         if: failure()
         run: |
-          for rapport in app/build/reports/lint-results-*.txt; do
-            [ -f "$rapport" ] && { echo "== $rapport"; cat "$rapport"; }
-          done
           for resultat in app/build/test-results/*/*.xml; do
             [ -f "$resultat" ] && grep -l "<failure" "$resultat" | xargs -r cat
           done

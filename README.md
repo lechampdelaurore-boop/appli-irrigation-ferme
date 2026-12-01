@@ -4,6 +4,8 @@ Application web simplifiée pour piloter l'irrigation d'une seule ferme : mété
 
 Ce dépôt est séparé du module d'irrigation pour Ouvre ta ferme. Il contient pour l'instant le socle technique : les outils, les contrôles automatiques et une page d'accueil vide aux couleurs de la charte ; le cahier des charges et les fonctions viendront ensuite.
 
+Le dossier `passerelle-android/` contient la petite application Android qui fait sonner la fin des minuteurs, écran verrouillé et sans réseau (prototype ; voir son README).
+
 ## Développer
 
 Pile : Preact et TypeScript, compilés par Vite en un site statique, hébergé par Cloudflare (`wrangler.jsonc`) et déployé depuis `main` par `.github/workflows/ci.yml`. Il faut Node.js 22 (version exacte dans `.nvmrc`) et pnpm 11 (`packageManager` dans `package.json`).

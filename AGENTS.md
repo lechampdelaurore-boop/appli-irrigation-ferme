@@ -12,8 +12,10 @@ court : l'application est petite, pour une seule ferme.
 Une application web **séparée** du module d'irrigation, pour la seule ferme du
 porteur (D-001) : météo et évapotranspiration, minuteur « irriguer
 maintenant » avec vraie alarme, planning de la semaine, cases « fait »,
-relevés de compteurs d'eau. Le module d'irrigation reste en l'état, en libre
-service sur son GitHub ; il n'est jamais modifié depuis ici. Le cahier des
+relevés de compteurs d'eau. Le dossier `passerelle-android/` contient la
+petite application Android qui fait sonner l'alarme (D-004, D-012). Le module
+d'irrigation reste en l'état, en libre service sur son GitHub ; il n'est
+jamais modifié depuis ici. Le cahier des
 charges est `docs/contrat-appli-simplifiee.md` (version 3 du 1er décembre
 2026) : il n'est pas encore rangé dans ce dépôt (voir « Où on en est »).
 
@@ -42,7 +44,9 @@ comme terminée sans élément nouveau qui le justifie.
   chercher à contourner la protection. La CI a trois jobs (« Application »,
   « Parcours navigateur », « Vitesse (Lighthouse mobile) ») ; les rendre
   obligatoires dans le jeu de règles est une action du porteur, avec sa
-  décision à consigner.
+  décision à consigner. La passerelle Android a ses propres jobs
+  (`passerelle-android.yml`), qui ne tournent que si elle change : ils ne
+  doivent pas être rendus obligatoires.
 - L'assistant ouvre les PR et les fusionne lui-même quand elles sont prêtes :
   jobs verts, branche à jour sans conflit, contrôles réels collés ; une seule
   à la fois, la suivante après le déploiement vérifié de la précédente. Jamais
@@ -65,8 +69,9 @@ l'ordre :
 1. les règles métier sont écrites dans le contrat avant le code ;
 2. les tests qui encodent ces règles existent et passent ;
 3. les contrôles du dépôt réussissent (les scripts de `package.json` et les
-   jobs de `.github/workflows/ci.yml` font foi ; la liste jouée est consignée
-   dans `docs/ETAT_DU_PROJET.md`) ;
+   jobs de `.github/workflows/ci.yml` font foi, et ceux de
+   `.github/workflows/passerelle-android.yml` pour la passerelle ; la liste
+   jouée est consignée dans `docs/ETAT_DU_PROJET.md`) ;
 4. la recette prévue au contrat (§ 8) est faite sur la version déployée, sur le
    téléphone du porteur quand l'interface ou l'alarme sont concernées ;
 5. `docs/ETAT_DU_PROJET.md`, `CHANGELOG.md` et, s'il y a lieu,

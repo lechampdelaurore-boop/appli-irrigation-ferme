@@ -40,6 +40,7 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/regles_sauvegarde"
+        android:fullBackupContent="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/nom_appli"
