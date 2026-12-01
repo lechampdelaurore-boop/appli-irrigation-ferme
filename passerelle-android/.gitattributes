@@ -1,0 +1,2 @@
+# Le son de l’alarme est binaire : jamais normalisé par Git.
+*.wav binary

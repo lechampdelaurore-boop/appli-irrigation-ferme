@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran de la passerelle : réglages du téléphone et essais du prototype. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/Passerelle.Titre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nom_appli" />
+
+        <TextView
+            android:id="@+id/essai_version"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/Passerelle.Intertitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_reglages_titre" />
+
+        <TextView
+            android:id="@+id/etat_notifications"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/bouton_notifications"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_autoriser" />
+
+        <TextView
+            android:id="@+id/etat_plein_ecran"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/bouton_plein_ecran"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_autoriser" />
+
+        <TextView
+            android:id="@+id/etat_batterie"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/bouton_batterie"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_autoriser" />
+
+        <TextView
+            style="@style/Passerelle.Intertitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_complet_titre" />
+
+        <TextView
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_complet_explication" />
+
+        <TextView
+            style="@style/Passerelle.Intertitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_a_titre" />
+
+        <TextView
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_a_explication" />
+
+        <Button
+            android:id="@+id/bouton_essai_horloge"
+            style="@style/Passerelle.Bouton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_essai_horloge" />
+
+        <Button
+            android:id="@+id/bouton_essai_horloge_deux"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_essai_horloge_deux" />
+
+        <TextView
+            style="@style/Passerelle.Intertitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_b_titre" />
+
+        <TextView
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_b_explication" />
+
+        <Button
+            android:id="@+id/bouton_essai_passerelle"
+            style="@style/Passerelle.Bouton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_essai_passerelle" />
+
+        <Button
+            android:id="@+id/bouton_essai_passerelle_deux"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_essai_passerelle_deux" />
+
+        <TextView
+            android:id="@+id/compte_rendu"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bloc"
+            android:padding="12dp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Passerelle.Intertitre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_en_attente_titre" />
+
+        <TextView
+            android:id="@+id/aucune_en_attente"
+            style="@style/Passerelle.Texte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/essai_aucune_en_attente" />
+
+        <LinearLayout
+            android:id="@+id/liste_en_attente"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/bouton_tout_annuler"
+            style="@style/Passerelle.Bouton.Secondaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_tout_annuler"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

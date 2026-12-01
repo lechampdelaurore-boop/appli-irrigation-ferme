@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône à thème d’Android 13 et plus : la goutte, le cadran évidé et les aiguilles, d’une seule couleur. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <path
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd"
+            android:pathData="M256,92 C292,142 368,214 368,300 A112,112 0 0,1 144,300 C144,214 220,142 256,92 Z M200,300 A56,56 0 1,0 312,300 A56,56 0 1,0 200,300 Z" />
+        <path
+            android:pathData="M256,300 L256,262 M256,300 L292,321"
+            android:strokeWidth="11"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

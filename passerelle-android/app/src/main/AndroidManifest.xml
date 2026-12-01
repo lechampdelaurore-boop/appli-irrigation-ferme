@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Passerelle alarme : reçoit les liens de l'appli d'irrigation (cahier des charges § 4.2, étage D)
+  et fait sonner la fin des minuteurs. Aucune permission réseau : elle n'a accès ni à Internet
+  ni aux données de l'appli (§ 7 quater).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Façon « horloge » : régler un minuteur de l'Horloge du téléphone. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <!-- Façon « passerelle » : sonner soi-même, à l'heure exacte, écran verrouillé, comme un réveil. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Installée à la main, hors Play Store : demander « batterie sans restriction » est permis. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+
+    <!-- Savoir si une Horloge accepte qu'on lui règle un minuteur (Android 11 et plus). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SHOW_TIMERS" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/regles_sauvegarde"
+        android:fullBackupContent="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/nom_appli"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Passerelle"
+        tools:targetApi="33">
+
+        <!-- L'icône : réglages du téléphone et essais du prototype. -->
+        <activity
+            android:name=".EssaiActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Les liens de l'appli, ouverts par Chrome (lien « intent: » de l'appli web). Rien ne s'affiche. -->
+        <activity
+            android:name=".LienActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="irrigation-ferme" />
+            </intent-filter>
+        </activity>
+
+        <!-- L'écran d'arrêt, par-dessus l'écran verrouillé. -->
+        <activity
+            android:name=".SonnerieActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
+
+        <!-- La sonnerie (son, vibration), qui ne s'arrête qu'à « Arrêt ». -->
+        <service
+            android:name=".SonnerieService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+
+        <!-- L'heure venue d'une alarme de la passerelle. -->
+        <receiver
+            android:name=".AlarmeRecepteur"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- Redémarrage du téléphone ou mise à jour : les alarmes sont reprogrammées. -->
+        <receiver
+            android:name=".DemarrageRecepteur"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

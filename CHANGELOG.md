@@ -18,6 +18,13 @@ source détaillée commit par commit.
 - **Socle technique** (#2, fusionné le 1er décembre 2026) : outils, CI à trois
   jobs, page d'accueil vide, polices, charte, logo, hébergement Cloudflare
   préparé. Le déploiement attend le jeton d'API Cloudflare.
+- **Passerelle Android, prototype** (#4, D-012) : petite appli Android
+  (`passerelle-android/`) qui fait sonner la fin des minuteurs écran
+  verrouillé, appli fermée, sans réseau, jusqu'à « Arrêt » ; deux façons de
+  sonner à départager sur le téléphone du porteur (l'Horloge, par défaut, ou
+  la passerelle elle-même) ; lien versionné à plusieurs minuteurs ; aucune
+  permission réseau. CI dédiée : construction et tests, essai sur un
+  téléphone virtuel Android 16, publication de l'APK en pré-version GitHub.
 
 ### Sécurité
 
@@ -27,4 +34,4 @@ source détaillée commit par commit.
   annotation et annonce l'adresse et la version déployées. Jeton de
   déploiement à droits minimaux.
 
-Aucun code métier n'existe encore.
+Aucun code métier n'existe encore dans l'appli web.

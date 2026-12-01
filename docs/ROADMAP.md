@@ -1,6 +1,6 @@
 # Roadmap de l'application d'irrigation de la ferme
 
-Dernière mise à jour : 1er décembre 2026. Construite d'après le cahier des
+Dernière mise à jour : nuit du 1er au 2 décembre 2026. Construite d'après le cahier des
 charges version 3 (§ 9, « Découpage proposé ») et la maquette version 17,
 validée par le porteur le 1er décembre 2026 à 21 h 56 (D-003). Quand le contrat
 et l'état réel divergent, l'état réel l'emporte et l'écart est signalé.
@@ -19,7 +19,7 @@ porteur ; tout écart se demande avant de commencer.
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
-| 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | ⬜ à lancer tôt, en parallèle du socle | Opus 5.5 · Max |
+| 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | ⬜ | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
@@ -36,10 +36,12 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 1. **Étape 1** (socle) : fusionnée (#2), journal du déploiement filtré (#3) ;
    reste le jeton Cloudflare, la protection par code et les contrôles
    obligatoires dans la protection de `main` (actions de François).
-2. **Étape 2** (passerelle Android) dès que possible, **en parallèle** de
-   l'étape 1 : elle est indépendante du site et porte le principal risque
-   (l'alarme). Son prototype se juge sur le téléphone du porteur avant d'aller
-   plus loin sur l'étape 6.
+2. **Étape 2** (passerelle Android), **en parallèle** de l'étape 1 : elle est
+   indépendante du site et porte le principal risque (l'alarme). Prototype
+   fusionné (#4), APK publié en pré-version GitHub ; reste l'essai sur le
+   téléphone de François, qui départage aussi l'Horloge (D-004) et la sonnerie
+   de la passerelle, puis la version signée par une clé stable (D-012). Ce
+   résultat se juge avant d'aller plus loin sur l'étape 6.
 3. **Étape 3**, après l'étape 1 (elle en dépend).
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
    une seule étape de code à la fois.
@@ -79,7 +81,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Attend le porteur** : ses secrets et ses réglages Cloudflare (il les saisit
   lui-même).
 
-### Étape 2 — Passerelle Android 🟡 à lancer
+### Étape 2 — Passerelle Android 🟡 prototype (#4), essai sur le téléphone à faire
 
 - **Contrat** : § 4.2 étage D et § 7 quater. Application Android sans écran,
   installée à la main (APK signé), qui reçoit le lien de l'appli et règle le
@@ -88,6 +90,22 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   fermée, téléphone en silencieux, en « Ne pas déranger » et en économie de
   batterie**, sans s'arrêter seule (10 minutes au moins), sur le Samsung Galaxy
   A16 du porteur (recette § 8 point 1).
+- **Fait (#4, D-012)** : `passerelle-android/`, appli Kotlin sans bibliothèque
+  tierce (Android 10 au minimum). Lien versionné `irrigation-ferme://minuteur`
+  et `irrigation-ferme://arreter`, plusieurs minuteurs par lien, refus
+  expliqués (contrat dans `passerelle-android/README.md`). Deux façons de
+  sonner : `horloge`, par défaut (D-004), et `passerelle`, secours mis à
+  l'essai (alarme exacte, son en boucle, écran d'arrêt par-dessus l'écran
+  verrouillé, « Arrêt » par ligne et « Arrêter tout », jamais d'arrêt tout
+  seul). Aucune permission réseau. Écran de l'icône pour les réglages du
+  téléphone et les essais. CI `passerelle-android.yml` : construction et
+  tests, essai sur un téléphone virtuel Android 16, publication de l'APK en
+  pré-version GitHub depuis `main`.
+- **Reste** : l'essai sur le Samsung de François (guide
+  `appli-simplifiee/passerelle/essai-du-matin.md` des fichiers du projet de
+  travail) ; son choix entre l'Horloge et la sonnerie de la passerelle, à
+  consigner ; la version signée par une clé stable (D-012) ; le lien depuis
+  l'appli web, à l'étape 6.
 - **Repli** tant qu'elle n'existe pas : durée en très gros et « Réglez votre
   Horloge sur 43 min ».
 - **Risque** : l'installation d'un APK et les réglages du téléphone sont des
@@ -157,5 +175,8 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - Jobs verts obligatoires dans la protection de `main` : action de François
   (la CI existe depuis #2, elle ne bloque pas encore la fusion).
 - Jeton d'API Cloudflare : à poser par François pour le premier déploiement.
-- Passerelle Android : choix de l'outillage de compilation et de la signature,
-  à trancher dans l'étape 2.
+- Passerelle Android : outillage et signature tranchés (D-012). Restent
+  l'essai sur le téléphone de François, puis son choix entre l'Horloge (D-004)
+  et la sonnerie de la passerelle, et la clé stable de la version signée.
+- Les jobs de la passerelle ne tournent que si elle change : ne pas les
+  ajouter aux contrôles obligatoires de `main`.

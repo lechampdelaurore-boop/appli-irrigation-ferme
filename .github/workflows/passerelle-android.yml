@@ -1,0 +1,259 @@
+name: Passerelle Android
+
+# La passerelle alarme (roadmap, étape 2 ; D-004, D-012) : construite, contrôlée et
+# essayée sur un téléphone virtuel à chaque changement de passerelle-android/ ;
+# publiée sur main en pré-version GitHub, pour être téléchargée depuis le téléphone.
+# Ces jobs ne tournent que si la passerelle change : ne pas les rendre obligatoires
+# dans la protection de main (une PR sans passerelle les attendrait sans fin).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - passerelle-android/**
+      - .github/workflows/passerelle-android.yml
+  push:
+    branches: [main]
+    paths:
+      - passerelle-android/**
+      - .github/workflows/passerelle-android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: passerelle-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Gradle téléchargé tel que publié par gradle.org, somme de contrôle vérifiée
+  # (pas de « wrapper » binaire dans le dépôt).
+  GRADLE_VERSION: 9.6.1
+  GRADLE_SHA256: 9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14
+
+jobs:
+  construction:
+    name: Passerelle · construction et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: passerelle-android
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Installer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Installer Gradle (somme de contrôle vérifiée)
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o gradle.zip "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+          echo "${GRADLE_SHA256}  gradle.zip" | sha256sum -c -
+          unzip -q gradle.zip
+          echo "$PWD/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Lire la version de la passerelle
+        id: version
+        run: |
+          version=$(sed -n 's/^passerelle\.versionName=//p' gradle.properties)
+          [ -n "$version" ] || { echo "::error::passerelle.versionName absent de gradle.properties"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version : $version"
+      - name: Vérifier le script d'essai (shellcheck)
+        run: shellcheck -s bash essais/telephone-virtuel.sh
+      - name: Vérifier que le son vient de son programme
+        run: |
+          python3 outils/son_alarme.py "$RUNNER_TEMP/alarme.wav"
+          cmp "$RUNNER_TEMP/alarme.wav" app/src/main/res/raw/alarme.wav
+      - name: Préparer la clé de signature
+        # D-012 : sans clé du porteur dans les secrets du dépôt, une clé jetable est
+        # créée pour cette seule construction ; personne ne la voit et elle n'est
+        # jamais conservée.
+        env:
+          CLE_BASE64: ${{ secrets.PASSERELLE_CLE_BASE64 }}
+          CLE_MOT_DE_PASSE: ${{ secrets.PASSERELLE_CLE_MOT_DE_PASSE }}
+        run: |
+          fichier="$RUNNER_TEMP/passerelle.p12"
+          if [ -n "$CLE_BASE64" ] && [ -n "$CLE_MOT_DE_PASSE" ]; then
+            printf '%s' "$CLE_BASE64" | base64 -d > "$fichier"
+            mot_de_passe="$CLE_MOT_DE_PASSE"
+            echo "SIGNATURE=stable" >> "$GITHUB_ENV"
+            echo "Signature : clé stable du porteur (secrets du dépôt)."
+          else
+            mot_de_passe=$(openssl rand -hex 24)
+            echo "::add-mask::$mot_de_passe"
+            keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$fichier" \
+              -storepass "$mot_de_passe" -keypass "$mot_de_passe" -alias passerelle \
+              -keyalg RSA -keysize 3072 -validity 3650 \
+              -dname "CN=Passerelle alarme (prototype)"
+            echo "SIGNATURE=jetable" >> "$GITHUB_ENV"
+            echo "Signature : clé jetable, créée pour cette construction seulement."
+          fi
+          {
+            echo "PASSERELLE_CLE_FICHIER=$fichier"
+            echo "PASSERELLE_CLE_MOT_DE_PASSE=$mot_de_passe"
+            echo "PASSERELLE_CLE_ALIAS=passerelle"
+          } >> "$GITHUB_ENV"
+      - name: Tests, lint et construction de l'APK
+        # Le plugin Android 9 ne crée les tests de logique que pour la variante « debug ».
+        # --continue : un échec de lint n'empêche pas les tests ni l'APK de passer, pour
+        # tout voir en une fois.
+        run: gradle --no-daemon --stacktrace --continue testDebugUnitTest lintRelease assembleRelease
+      - name: Compter les tests de logique
+        if: always()
+        run: |
+          python3 - app/build/test-results/testDebugUnitTest <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import pathlib, sys, xml.etree.ElementTree as ET
+          print("### Tests de logique")
+          for f in sorted(pathlib.Path(sys.argv[1]).glob("*.xml")):
+              s = ET.parse(f).getroot()
+              print(f"- {s.get('name').rsplit('.', 1)[-1]} : {s.get('tests')} tests, {s.get('failures')} échecs, {s.get('errors')} erreurs")
+          PY
+      - name: Montrer les tests en échec
+        # Les défauts du lint sont déjà écrits, expliqués, dans le journal de l'étape précédente.
+        if: failure()
+        run: |
+          for resultat in app/build/test-results/*/*.xml; do
+            [ -f "$resultat" ] && grep -l "<failure" "$resultat" | xargs -r cat
+          done
+          true
+      - name: Vérifier la signature et nommer l'APK
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          outils=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          mkdir -p "$GITHUB_WORKSPACE/livraison"
+          apk="$GITHUB_WORKSPACE/livraison/passerelle-alarme-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$outils/apksigner" verify --verbose --print-certs "$apk"
+          (cd "$GITHUB_WORKSPACE/livraison" && sha256sum "passerelle-alarme-$VERSION.apk" > "passerelle-alarme-$VERSION.apk.sha256")
+          # Ce que la passerelle demande au téléphone : jamais l'accès au réseau (§ 7 quater).
+          permissions=$("$outils/aapt2" dump permissions "$apk")
+          echo "$permissions"
+          if grep -F -q "android.permission.INTERNET" <<< "$permissions"; then
+            echo "::error::La passerelle ne doit pas demander l'accès au réseau (cahier des charges § 7 quater)."
+            exit 1
+          fi
+          {
+            echo "### Passerelle alarme $VERSION"
+            echo
+            echo "- Signature : clé $SIGNATURE (D-012)"
+            echo "- Taille : $(du -k "$apk" | cut -f 1) Ko"
+            echo "- SHA-256 : \`$(cut -d ' ' -f 1 "$apk.sha256")\`"
+            echo "- Accès au réseau : aucun (pas de permission INTERNET)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Garder l'APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: passerelle-alarme-apk
+          path: livraison/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Garder les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: passerelle-rapports
+          path: |
+            passerelle-android/build/reports/
+            passerelle-android/app/build/reports/
+            passerelle-android/app/build/test-results/
+          retention-days: 7
+
+  essai-telephone-virtuel:
+    name: Passerelle · essai sur téléphone virtuel
+    needs: construction
+    runs-on: ubuntu-latest
+    # Démarrage du téléphone virtuel, puis environ 20 minutes d'essai, dont
+    # 10 minutes de sonnerie continue.
+    timeout-minutes: 60
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Récupérer l'APK construit
+        uses: actions/download-artifact@v7
+        with:
+          name: passerelle-alarme-apk
+          path: apk
+      - name: Activer l'accélération du téléphone virtuel (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Démarrer un téléphone virtuel Android 16 et jouer l'essai
+        uses: reactivecircus/android-emulator-runner@v2.37.0
+        env:
+          # Le son du téléphone virtuel est joué « dans le vide », mais il est joué :
+          # sans carte son, l'essai vérifie quand même que l'alarme sonne.
+          QEMU_AUDIO_DRV: none
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          script: bash passerelle-android/essais/telephone-virtuel.sh apk
+      - name: Résumé de l'essai
+        if: always()
+        run: |
+          if [ -f essai-passerelle/resultats.md ]; then
+            { echo "### Essai sur téléphone virtuel"; cat essai-passerelle/resultats.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Garder les journaux et captures de l'essai
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: passerelle-essai-telephone-virtuel
+          path: essai-passerelle/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publication:
+    name: Passerelle · publication de l'APK
+    needs: [construction, essai-telephone-virtuel]
+    # Sur main seulement, après l'essai réussi de cet APK précis.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: passerelle-publication
+      cancel-in-progress: false
+    steps:
+      - name: Récupérer l'APK essayé
+        uses: actions/download-artifact@v7
+        with:
+          name: passerelle-alarme-apk
+          path: apk
+      - name: Publier l'APK en pré-version GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.construction.outputs.version }}
+        run: |
+          tag="passerelle-v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::$tag existe déjà : rien n'est republié. Pour publier, augmenter passerelle.versionName et passerelle.versionCode."
+            exit 0
+          fi
+          somme=$(cut -d ' ' -f 1 "apk/passerelle-alarme-$VERSION.apk.sha256")
+          adresse="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/passerelle-alarme-$VERSION.apk"
+          cat > notes.md <<NOTES
+          Prototype de la passerelle alarme (étape 2 de la roadmap), à installer à la main sur le téléphone Android.
+
+          - Télécharger depuis le téléphone : $adresse
+          - Mode d'emploi : passerelle-android/README.md du dépôt.
+          - Signature : clé jetable propre à cette construction (D-012). Avant d'installer une version plus récente, désinstaller celle-ci.
+          - SHA-256 de l'APK : \`$somme\`
+          - Construit et essayé sur un téléphone virtuel Android 16 par GitHub Actions : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          NOTES
+          gh release create "$tag" apk/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Passerelle alarme $VERSION (prototype)" --notes-file notes.md
+          echo "::notice::APK publié : $adresse"
+          echo "APK publié : $adresse" >> "$GITHUB_STEP_SUMMARY"

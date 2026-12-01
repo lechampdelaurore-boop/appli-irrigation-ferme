@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de la charte (mêmes jetons que l’appli web, src/styles/jetons.css). -->
+<resources>
+    <color name="fond">#FFF8F8F8</color>
+    <color name="bloc">#FFFFFFFF</color>
+    <color name="texte">#FF111111</color>
+    <color name="trait">#FFDDDDDD</color>
+    <color name="vert">#FF0B694D</color>
+    <color name="vert_pale">#FFCCE2D1</color>
+    <color name="anthracite">#FF373737</color>
+    <color name="sur_fonce">#FFFFFFFF</color>
+</resources>

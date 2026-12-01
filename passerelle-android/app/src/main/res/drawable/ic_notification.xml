@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petite icône de la barre d’état : la goutte au cadran évidé, en blanc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="#FFFFFFFF"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="252"
+        android:scaleX="1.35"
+        android:scaleY="1.35">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M256,92 C292,142 368,214 368,300 A112,112 0 0,1 144,300 C144,214 220,142 256,92 Z M200,300 A56,56 0 1,0 312,300 A56,56 0 1,0 200,300 Z" />
+        <path
+            android:pathData="M256,300 L256,262 M256,300 L292,321"
+            android:strokeWidth="14"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
