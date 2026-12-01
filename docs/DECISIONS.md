@@ -1,0 +1,105 @@
+# Registre des décisions
+
+Ce registre conserve les décisions qui doivent survivre aux interruptions et
+aux changements d'intervenant. Une nouvelle décision complète la liste ; elle
+ne réécrit pas silencieusement une décision antérieure. Toutes les décisions
+ci-dessous sont celles du porteur, François, prises le 1er décembre 2026
+(sauf mention), sauf D-009 qui reprend une règle générale du projet.
+
+## D-001 — Une application séparée, pour sa seule ferme
+
+Plus de logiciel multi-fermes (changement de programme du 29 novembre 2026).
+Le module d'irrigation actuel reste en l'état, en libre service sur son
+GitHub, et n'est plus touché depuis ici. L'application simplifiée est une
+**application distincte** (décision du 1er décembre, entre 18 h 43 et 18 h 45)
+qui reprend le matériel et les réglages de la ferme à l'identique, par simple
+lecture et avec son « vas-y » exprès. Contenu : météo avec ET0, minuteur avec
+vraie alarme, planning de la semaine, cases « fait », compteurs notés à la
+main. Le cahier des charges est `contrat-appli-simplifiee.md`, version 3.
+
+## D-002 — Dépôt public, licence PolyForm Shield, `main` protégée
+
+Le dépôt `lechampdelaurore-boop/appli-irrigation-ferme` est **public** (le
+choix prudent « privé » proposé d'abord a été corrigé par le porteur), sous
+licence **PolyForm Shield 1.0.0**, comme le moteur hydrique commun. Il ne
+contient aucun secret ni donnée personnelle. L'archive privée
+`module-irrigation-otf` n'est jamais touchée. `main` est protégée par un jeu
+de règles GitHub : PR obligatoire (sans approbation requise), pas de
+suppression, pas de poussée forcée. Créé par le porteur sur GitHub (l'accès de
+l'assistant ne permettait pas de créer un dépôt ni de poser la protection).
+
+## D-003 — Le cahier des charges version 3 et la maquette version 17 font foi
+
+Le contrat version 3 intègre les deux relectures du 1er décembre
+(`relecture-cahier-des-charges.md`, `relecture-complete-maquette-et-contrat.md`
+; 198 vérifications sur 198 à 384, 420 et 1440 px). **Le porteur a validé la
+maquette version 17 le 1er décembre 2026 à 21 h 56** (« C'est bon pour moi »).
+Le code ne s'écarte du contrat ni de la maquette sans décision écrite ici.
+
+## D-004 — L'alarme passe par une petite application Android « passerelle »
+
+L'étage D du contrat § 4.2 est retenu : une petite application Android sans
+écran, installée à la main (APK, hors Play Store, sans frais), qui règle le
+minuteur de l'Horloge du téléphone ; c'est l'Horloge qui sonne. Raisons :
+l'essai 1 (ouvrir l'Horloge depuis Chrome) a échoué, l'alarme dans la page ne
+sonne pas écran verrouillé (essai 2), et le porteur ne veut « pas une
+notification, une alarme ». L'alarme ne s'arrête jamais toute seule et ne
+dépend jamais du réseau. À réaliser tôt : c'est le risque principal du projet.
+
+## D-005 — Hébergement sur le compte Cloudflare du porteur, gratuit
+
+Hébergement sur le compte Cloudflare du porteur, forfaits gratuits, aucun
+paiement (le budget reste au porteur). L'hébergement du **socle technique**
+est autorisé par le porteur (étape 1). Toute autre création sur Cloudflare
+(Worker des alertes, stockage des sauvegardes automatiques, protection par
+code) demande son « vas-y » exprès au moment voulu ; l'assistant ne change
+jamais un réglage Cloudflare.
+
+## D-006 — Logo : piste A
+
+Le logo est la **piste A** : une goutte blanche portant une horloge bleue, sur
+fond vert #0b694d (charte du module). Fichiers dans le projet
+(`appli-simplifiee/logo/` : `logo.svg`, favicons, icônes 192 et 512, icônes
+« maskable », `apple-touch-icon.png`).
+
+## D-007 — Déficit climatique : façon A
+
+Le déficit est ET0 − pluie, jamais sous 0, par jour et en cumul. **Le cumul
+de la semaine est le total de l'ET0 moins le total de la pluie** (façon A,
+réponse du 1er décembre à 21 h 55), et non la somme des déficits de chaque
+jour : une grosse pluie compense aussi les jours secs. Le déficit jour par jour
+est celui du plein champ ; sous tunnel, ET0 × 0,80 sans pluie, cumul seul.
+C'est une information pour décider les mm, jamais une consigne.
+
+## D-008 — Nord et sud jamais ensemble : en aspersion seulement
+
+Pour un bloc B, « nord et sud ne tournent jamais en même temps » ne vaut que
+pour l'**aspersion** (un seul matériel déplacé), sauf réglage « Deux lignes
+dans ce bloc ». En goutte-à-goutte, nord et sud peuvent tourner ensemble
+(réponse du 1er décembre à 21 h 55).
+
+## D-009 — Modèle et effort ; Fable interdit
+
+Le modèle Fable est interdit pour toute tâche (coordination, fils, code,
+documents). Code : Opus 5.5 · Max. Travail sans code (registres, contrats,
+recherche) : Sonnet 5.5 · Moyen. Chaque étape de `docs/ROADMAP.md` porte son
+réglage ; jamais un réglage inférieur sans accord écrit du porteur. Exception
+ponctuelle déjà accordée : la relecture complète du 1er décembre (Fable puis
+Opus 5.5 · Élevé), qui ne crée aucun précédent.
+
+## D-010 — Règles de planning arrêtées le 1er décembre
+
+- Le chiffre de mm d'une zone est **le total de la semaine**, partagé à parts
+  égales entre les jours cochés (18 mm sur 3 jours = 3 × 6 mm).
+- Chaque nouvelle semaine **reprend d'elle-même la semaine passée** (mêmes
+  zones, jours et totaux, cases décochées, échange nord/sud des blocs),
+  réglage allumé par défaut, désactivable ; le porteur corrige en cochant et
+  décochant ; la reprise s'affiche d'abord en aperçu et ne produit jamais
+  d'écrasement.
+- Aspersion des blocs B et BF : un seul réglage commun ; chaque tunnel T1 à T4
+  garde le sien ; un seul réglage de goutte-à-goutte.
+- Le matériel d'un bloc arrose le nord puis le sud (déplacé, réglage minimal).
+- Un seul modèle de prévision, « Automatique » d'Open-Meteo, lu directement par
+  le téléphone ; aucune option de choix.
+- Aucune notification d'arrosage ; les seules notifications sont les alertes
+  météo (gel, purge, rafales) et le rappel facultatif du soir.
