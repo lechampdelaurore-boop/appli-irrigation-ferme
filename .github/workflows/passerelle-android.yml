@@ -104,6 +104,16 @@ jobs:
         # --continue : un échec de lint n'empêche pas les tests ni l'APK de passer, pour
         # tout voir en une fois.
         run: gradle --no-daemon --stacktrace --continue testDebugUnitTest lintRelease assembleRelease
+      - name: Compter les tests de logique
+        if: always()
+        run: |
+          python3 - app/build/test-results/testDebugUnitTest <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import pathlib, sys, xml.etree.ElementTree as ET
+          print("### Tests de logique")
+          for f in sorted(pathlib.Path(sys.argv[1]).glob("*.xml")):
+              s = ET.parse(f).getroot()
+              print(f"- {s.get('name').rsplit('.', 1)[-1]} : {s.get('tests')} tests, {s.get('failures')} échecs, {s.get('errors')} erreurs")
+          PY
       - name: Montrer les tests en échec
         # Les défauts du lint sont déjà écrits, expliqués, dans le journal de l'étape précédente.
         if: failure()

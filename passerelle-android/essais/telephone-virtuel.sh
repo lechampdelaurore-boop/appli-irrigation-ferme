@@ -5,11 +5,13 @@
 #   1. un lien « arreter » annule une alarme de la passerelle pas encore sonnée ;
 #   2. un lien « minuteur » sans façon de sonner est confié à l'Horloge du téléphone ;
 #   3. trois alarmes de la passerelle sonnent ensemble, écran verrouillé par un code,
-#      appli fermée, en silencieux, « Ne pas déranger », économie d'énergie et veille
-#      profonde ; « Arrêt » sur l'une laisse sonner les autres ; « Arrêter tout » arrête ;
+#      appli fermée, en silencieux, « Ne pas déranger » et économie d'énergie, le
+#      téléphone mis en veille profonde juste avant de les programmer ; « Arrêt » sur
+#      l'une laisse sonner les autres ; « Arrêter tout » arrête ;
 #   4. une alarme de la passerelle sonne dans ces mêmes conditions et ne s'arrête pas
-#      seule pendant 10 minutes, même quand l'écran s'éteint et se rallume ; un appui
-#      sur « Arrêt » l'arrête, et le téléphone est resté verrouillé tout du long.
+#      seule pendant 10 minutes, même quand l'écran s'éteint et se rallume, et même si
+#      Android remet le téléphone en veille profonde ; un appui sur « Arrêt » l'arrête,
+#      et le téléphone est resté verrouillé tout du long.
 #
 # Ce n'est pas le Samsung Galaxy A16 du porteur : son essai à lui reste à faire.
 # Usage : telephone-virtuel.sh <dossier ou fichier de l'APK>
@@ -131,7 +133,30 @@ fermer_appli() {
 verrouiller() {
   shell input keyevent KEYCODE_SLEEP
   sleep 3
-  info "veille profonde : $(sortie dumpsys deviceidle force-idle | head -n 1)"
+}
+# Mode de sonnerie d'Android : « SILENT » (silencieux), « VIBRATE » ou « NORMAL ».
+mode_sonnerie() {
+  local texte
+  texte=$(sortie dumpsys audio)
+  sed -n 's/^ *- mode (internal) = *//p' <<< "$texte" | head -n 1
+}
+silencieux() { [ "$(mode_sonnerie)" = SILENT ]; }
+# Les conditions du porteur tiennent encore au moment où ça sonne.
+conditions_tenues() {
+  silencieux || echec "le téléphone n'est plus en silencieux (mode : $(mode_sonnerie))"
+  [ "$(shell settings get global zen_mode)" = 1 ] || echec "« Ne pas déranger » n'est plus allumé"
+  [ "$(shell settings get global low_power)" = 1 ] || echec "l'économie d'énergie n'est plus allumée"
+}
+# Veille profonde d'Android (« Doze »), forcée juste avant de programmer une alarme. Android
+# la refuse quand une alarme de réveil est attendue dans la demi-heure, et il en sort de
+# lui-même avant chaque alarme de réveil (setAlarmClock) ; elle peut revenir ensuite.
+etat_veille() { sortie dumpsys deviceidle get deep; }
+mettre_en_veille_profonde() {
+  local reponse
+  reponse=$(sortie dumpsys deviceidle force-idle deep | head -n 1)
+  grep -F -q "Now forced in to deep idle mode" <<< "$reponse" \
+    || echec "le téléphone n'entre pas en veille profonde : $reponse"
+  conforme "téléphone en veille profonde avant la programmation de l'alarme (état : $(etat_veille))"
 }
 # L'arbre de l'écran, lu par l'outil d'accessibilité ; on réessaie si l'écran bouge encore.
 lire_ecran() {
@@ -248,8 +273,9 @@ etape "Conditions du porteur : code de verrouillage, silencieux, « Ne pas déra
 shell locksettings set-pin "$CODE" > /dev/null
 shell settings put secure lock_screen_lock_after_timeout 0
 sortie cmd audio set-ringer-mode SILENT > /dev/null
-info "mode de sonnerie : $(sortie dumpsys audio | grep -m 1 -i 'ringer mode' | sed 's/^ *//')"
 shell cmd notification set_dnd priority
+attendre 5 silencieux || echec "le téléphone ne passe pas en silencieux (mode : $(mode_sonnerie))"
+conforme "silencieux : mode de sonnerie $(mode_sonnerie)"
 conforme "« Ne pas déranger » allumé : zen_mode=$(shell settings get global zen_mode) (1 = seulement les prioritaires, réveils compris)"
 shell dumpsys battery unplug
 sortie cmd power set-mode 1 > /dev/null
@@ -260,6 +286,7 @@ sortie dumpsys deviceidle enable > /dev/null
 # --- 3 ------------------------------------------------------------------------------------
 
 etape "3. Trois alarmes ensemble ; « Arrêt » sur l'une laisse sonner les autres ; « Arrêter tout »"
+mettre_en_veille_profonde
 debut=$(maintenant_ms)
 lien "irrigation-ferme://minuteur?v=1&id=ci-a&fin=$(( debut + 45000 ))&nom=Essai%20A&id=ci-b&fin=$(( debut + 48000 ))&nom=Essai%20B&id=ci-c&fin=$(( debut + 50000 ))&nom=Essai%20C&sonnerie=passerelle"
 attendre 10 journal_contient "programmée : ci-c" || echec "les trois alarmes ne sont pas programmées"
@@ -268,7 +295,8 @@ verrouiller
 attendre 60 sonne || echec "les alarmes n'ont pas sonné"
 info "lecteur : $(lecteur_alarme | sed 's/^ *//' | cut -c 1-300)"
 son_coupe && echec "le son de l'alarme est coupé : $(lecteur_alarme)"
-conforme "ça sonne, sur le canal des alarmes, son non coupé, appli fermée et téléphone verrouillé"
+conditions_tenues
+conforme "ça sonne, sur le canal des alarmes, son non coupé, appli fermée et téléphone verrouillé, toujours en silencieux, « Ne pas déranger » et économie d'énergie"
 attendre 20 ecran_montre "Essai C" || echec "les trois alarmes ne sont pas sur l'écran d'arrêt"
 ecran_montre "Essai A" || echec "l'alarme A manque sur l'écran d'arrêt"
 ecran_montre "Essai B" || echec "l'alarme B manque sur l'écran d'arrêt"
@@ -291,6 +319,7 @@ conforme "« Arrêter tout » : plus rien ne sonne"
 # --- 4 ------------------------------------------------------------------------------------
 
 etape "4. Une alarme sonne écran verrouillé et ne s'arrête pas seule ($DUREE_SONNERIE_MIN minutes)"
+mettre_en_veille_profonde
 lien "irrigation-ferme://minuteur?v=1&id=ci-endurance&fin=$(( $(maintenant_ms) + 30000 ))&nom=Essai%20CI&sonnerie=passerelle"
 attendre 10 journal_contient "programmée : ci-endurance" || echec "alarme non programmée"
 fermer_appli
@@ -300,32 +329,42 @@ attendre 20 ecran_arret_devant || echec "l'écran d'arrêt ne s'est pas affiché
 ecran_allume || echec "l'écran ne s'est pas allumé"
 verrouille || echec "le téléphone n'est plus verrouillé"
 son_coupe && echec "le son de l'alarme est coupé : $(lecteur_alarme)"
+conditions_tenues
 conforme "ça sonne, l'écran s'allume, l'écran d'arrêt passe devant le verrouillage"
 capture ecran-arret
 avec_notification=$(notifications_passerelle)
 info "notifications de la passerelle pendant la sonnerie : $avec_notification"
+releves_en_veille=0
 for minute in $(seq 1 "$DUREE_SONNERIE_MIN"); do
   sleep 60
   sonne || echec "l'alarme s'est arrêtée seule après $minute minute(s)"
   service_en_marche || echec "la sonnerie s'est arrêtée seule après $minute minute(s)"
+  veille=$(etat_veille)
+  if [ "$veille" = IDLE ]; then releves_en_veille=$(( releves_en_veille + 1 )); fi
   case "$minute" in
     3)
       shell input keyevent KEYCODE_SLEEP
-      info "minute $minute : sonne toujours ; écran éteint au bouton"
+      info "minute $minute : sonne toujours (veille : $veille) ; écran éteint au bouton"
       ;;
     4)
       ecran_allume && echec "l'écran devait être éteint"
       shell input keyevent KEYCODE_WAKEUP
-      info "minute $minute : sonne toujours, écran éteint ; écran rallumé"
+      info "minute $minute : sonne toujours, écran éteint (veille : $veille) ; écran rallumé"
       ;;
     5)
       ecran_arret_devant || echec "l'écran d'arrêt n'est pas revenu après rallumage"
-      info "minute $minute : sonne toujours, écran d'arrêt revenu"
+      info "minute $minute : sonne toujours, écran d'arrêt revenu (veille : $veille)"
       ;;
-    *) info "minute $minute : sonne toujours" ;;
+    *) info "minute $minute : sonne toujours (veille : $veille)" ;;
   esac
 done
+conditions_tenues
 conforme "sonne encore après $DUREE_SONNERIE_MIN minutes, écran éteint puis rallumé compris"
+if [ "$releves_en_veille" -gt 0 ]; then
+  conforme "Android a remis le téléphone en veille profonde pendant la sonnerie ($releves_en_veille relevés sur $DUREE_SONNERIE_MIN) : elle a continué"
+else
+  info "Android n'a pas remis le téléphone en veille profonde pendant la sonnerie"
+fi
 verrouille || echec "le téléphone n'est plus verrouillé"
 taper "Arrêt de Essai CI"
 attendre 10 ne_sonne_plus || echec "le son continue après « Arrêt »"

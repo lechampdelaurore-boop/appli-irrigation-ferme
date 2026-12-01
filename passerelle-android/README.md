@@ -90,11 +90,13 @@ gratuitement, à chaque PR qui touche `passerelle-android/` :
 2. **Essai sur téléphone virtuel** (`essais/telephone-virtuel.sh`), Android 16 :
    lien « arreter » qui annule ; minuteur confié à l'Horloge ; trois alarmes
    ensemble, écran verrouillé par un code, appli fermée, en silencieux, en
-   « Ne pas déranger », en économie d'énergie et en veille profonde ;
+   « Ne pas déranger » et en économie d'énergie (relus au moment où ça
+   sonne), le téléphone mis en veille profonde juste avant de programmer
+   l'alarme (Android en sort de lui-même avant une alarme de réveil) ;
    « Arrêt » sur l'une laisse sonner les autres, « Arrêter tout » arrête ;
    une alarme qui sonne **10 minutes** sans s'arrêter seule, écran éteint puis
-   rallumé, arrêtée par « Arrêt », téléphone resté verrouillé. Journaux et
-   captures d'écran gardés 14 jours.
+   rallumé, état de la veille relevé chaque minute, arrêtée par « Arrêt »,
+   téléphone resté verrouillé. Journaux et captures d'écran gardés 14 jours.
 3. **Publication** (sur `main` seulement, après l'essai réussi de ce même
    APK) : pré-version GitHub `passerelle-v<version>` avec l'APK et sa somme
    SHA-256. Une version déjà publiée n'est pas republiée : augmenter
