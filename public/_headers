@@ -1,0 +1,16 @@
+# En-têtes de sécurité du site (cahier des charges, § 7 quater) : rien ne se
+# charge depuis un autre site que le nôtre, la page ne s'affiche dans aucun
+# cadre, et le navigateur ne devine pas le type des fichiers. Une fonction qui
+# lira un service extérieur (la météo) l'ajoutera ici, nommément.
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Fichiers compilés, au nom marqué de leur empreinte : gardés un an par le
+# navigateur (un nouveau contenu porte un nouveau nom).
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

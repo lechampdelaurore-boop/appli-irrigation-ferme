@@ -1,0 +1,56 @@
+/*
+  Jetons de la charte du module (charte-module.md, validée le 6 novembre 2026),
+  avec les écarts déclarés par le cahier des charges de l'appli (§ 7 bis) et
+  les noms de la maquette validée, pour reprendre ses écrans tels quels :
+  - texte courant 16 px au moins, cibles de 48 px ;
+  - textes et chiffres à 7:1 au moins sur leur fond, boutons à 4,5:1 au moins
+    (vérifié par tests/charte.test.ts) ;
+  - bleu eau réservé à l'eau et aux pictogrammes, jamais sur un bouton ;
+  - pas de mode sombre en version 1.
+*/
+:root {
+  color-scheme: light;
+
+  --bg: #f8f8f8;
+  --card: #fff;
+  --ink: #111;
+  --ink2: #454545;
+  --line: #ddd;
+  --earth: #f1ede4;
+
+  --green: #0b694d;
+  --sur-green: #fff;
+  --green-bg: #cce2d1;
+  --menu: #e7f1ee;
+  --tile: #e3f2ee;
+  --anth: #373737;
+  --sur-anth: #fff;
+
+  --water: #1f6fb2;
+  --water-bg: #dcebf7;
+  --water-ink: #0f3f66;
+
+  --ok-ink: #0f5132;
+  --warn-bg: #fff0dc;
+  --warn-ink: #6b3600;
+  --bad: #dc3545;
+  --bad-bg: #fbe5e8;
+  --bad-ink: #8f1d2a;
+
+  --f-title: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --f-ui: "DM Sans", system-ui, sans-serif;
+  --f-body: "Open Sans", system-ui, sans-serif;
+  --texte: 1rem;
+
+  --e1: .25rem;
+  --e2: .5rem;
+  --e3: .75rem;
+  --e4: 1rem;
+  --e5: 1.5rem;
+  --e6: 2rem;
+  --e7: 3rem;
+  --r: .75rem;
+  --shadow: 0 4px 20px rgb(0 0 0 / 6%);
+  --cible: 48px;
+  --focus: rgb(11 105 77 / 70%);
+}

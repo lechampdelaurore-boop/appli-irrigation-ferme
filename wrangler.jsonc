@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // L'appli de la ferme sur le compte Cloudflare du porteur : des fichiers
+  // statiques (dist/, compilés par `pnpm build`), servis sans code serveur.
+  // Forfait gratuit : les demandes de fichiers statiques ne sont ni comptées
+  // ni facturées. Créée ou mise à jour par le job « Déploiement Cloudflare »
+  // (.github/workflows/ci.yml), après une fusion dans main, contrôles verts.
+  "name": "appli-irrigation-ferme",
+  "compatibility_date": "2026-10-23",
+  "assets": {
+    "directory": "./dist",
+    // Une adresse inconnue renvoie l'appli, qui choisit elle-même son écran.
+    "not_found_handling": "single-page-application"
+  },
+  // Une seule adresse publique : https://appli-irrigation-ferme.<sous-domaine>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false,
+  // Aucun journal des visites : rien à garder, rien à facturer.
+  "observability": {
+    "enabled": false
+  }
+}

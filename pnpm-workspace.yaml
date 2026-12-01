@@ -1,0 +1,14 @@
+# pnpm 11 bloque les scripts d'installation des paquets : seuls les deux
+# binaires dont Wrangler a besoin (esbuild et workerd) sont autorisés, comme
+# dans le module.
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+# Un épinglage porte sa raison et sa condition de retrait.
+overrides:
+  # miniflare (le simulateur Cloudflare local, tiré par Wrangler) épingle
+  # ws 8.21.0, visé par l'alerte GHSA-37g9-w4hg-h9qr (déni de service) ;
+  # 8.23.0 la ferme. Outil de développement seulement, absent du site déployé.
+  # À retirer quand miniflare demandera lui-même ws 8.23.0 ou plus.
+  ws: 8.23.1
