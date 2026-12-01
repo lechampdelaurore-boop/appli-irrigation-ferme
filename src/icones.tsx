@@ -1,0 +1,40 @@
+/**
+ * Icônes au trait de la maquette version 17 (charte, § 7 bis), en SVG dans la
+ * page : aucun fichier à charger, aucune image lourde (§ 7 quinquies).
+ */
+const TRACES = {
+  meteo: <path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.8 4.8 0 0 1 17 18z" />,
+  semaine: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M4 10h16M9 3v4M15 3v4" />
+    </>
+  ),
+  compteurs: (
+    <>
+      <path d="M4 17a8 8 0 1 1 16 0" />
+      <path d="M12 17l4-6" />
+    </>
+  ),
+  reglages: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.5l1.3 2.3 2.6.5.9 2.5 2.3 1.3-.5 2.6 1.4 2.3-1.9 1.9-.2 2.6-2.5.9-1.5 2.1-2.6-.7-2.6.7-1.5-2.1-2.5-.9-.2-2.6-1.9-1.9 1.4-2.3-.5-2.6 2.3-1.3.9-2.5 2.6-.5z" />
+    </>
+  ),
+  retour: <path d="M15 5l-7 7 7 7" />,
+  ouvrir: <path d="M9 5l7 7-7 7" />,
+  info: <path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" />,
+  horsReseau: <path d="M3 3l18 18M8.5 8.5A7 7 0 0 0 5 12M12 18.5h.01M2 8.8a15 15 0 0 1 4-2.4M10 5.1a15 15 0 0 1 12 3.7" />,
+  goutte: <path d="M12 3c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z" />,
+} as const;
+
+export type NomIcone = keyof typeof TRACES;
+
+export function Icone({ nom, petite = false }: { nom: NomIcone; petite?: boolean }) {
+  return (
+    <svg class={petite ? 'icone icone-petite' : 'icone'} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {TRACES[nom]}
+    </svg>
+  );
+}

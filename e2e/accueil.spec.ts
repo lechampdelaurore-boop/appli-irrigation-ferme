@@ -1,49 +1,48 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { ciblesTropPetites, debordement, ouvrir, surTelephone, textesTropPetits } from './outils.ts';
 
 /**
- * La page d'accueil du socle, servie comme en ligne : aux couleurs de la
- * charte, lisible (texte de 16 px au moins, rien qui déborde), sans erreur,
- * sans rien charger d'un autre site, et installable (manifeste et icônes).
+ * Le cadre de l'appli, servi comme en ligne : aux couleurs de la charte,
+ * lisible (texte de 16 px au moins, cibles de 48 px au moins, rien qui
+ * déborde), sans erreur, sans rien charger d'un autre site, installable, et
+ * ses trois onglets et ses réglages joignables.
  */
 
-/** Ouvre une page en relevant les erreurs de la console et les demandes vers un autre site. */
-async function ouvrir(page: Page, chemin = '/') {
-  const origine = new URL(test.info().project.use.baseURL ?? '').origin;
-  const erreurs: string[] = [];
-  const ailleurs: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') erreurs.push(message.text());
-  });
-  page.on('pageerror', (erreur) => erreurs.push(erreur.message));
-  page.on('request', (demande) => {
-    const adresse = new URL(demande.url());
-    if (adresse.protocol.startsWith('http') && adresse.origin !== origine) ailleurs.push(demande.url());
-  });
-  const reponse = await page.goto(chemin);
-  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenue' })).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  return { reponse, erreurs, ailleurs };
-}
-
-test('la page d’accueil s’affiche aux couleurs de la charte, sans erreur', async ({ page }) => {
+test('l’accueil s’affiche aux couleurs de la charte, sans erreur', async ({ page }) => {
   const { reponse, erreurs, ailleurs } = await ouvrir(page);
   expect(reponse?.status()).toBe(200);
   await expect(page).toHaveTitle('Irrigation de la ferme');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.getByRole('banner')).toContainText('Irrigation de la ferme');
-  await expect(page.getByRole('main')).toContainText('L’application est en préparation');
-
-  const logo = page.locator('.haut-logo');
-  await expect(logo).toBeVisible();
-  expect(await logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(page.getByRole('banner')).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Bientôt ici : la météo');
 
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(248, 248, 248)');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(17, 17, 17)');
-  await expect(page.locator('.bloc')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(page.locator('.bloc')).toHaveCSS('border-radius', '12px');
+  await expect(page.locator('.bloc').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.bloc').first()).toHaveCSS('border-radius', '12px');
 
   expect(erreurs, 'erreurs de la console (une politique de sécurité enfreinte en est une)').toEqual([]);
   expect(ailleurs, 'demandes vers un autre site').toEqual([]);
+});
+
+test('barre du haut anthracite et onglets en bas sur le téléphone, menu à gauche sur l’ordinateur', async ({ page }) => {
+  await ouvrir(page);
+  const haut = page.getByRole('banner');
+  if (surTelephone()) {
+    await expect(haut).toHaveCSS('background-color', 'rgb(55, 55, 55)');
+    await expect(haut).toContainText('Irrigation');
+    await expect(haut.getByRole('button', { name: 'Réglages' })).toBeVisible();
+    await expect(page.locator('nav.bas')).toBeVisible();
+    await expect(page.locator('nav.cote')).toBeHidden();
+  } else {
+    await expect(haut).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('nav.cote')).toBeVisible();
+    await expect(page.locator('nav.cote')).toHaveCSS('background-color', 'rgb(231, 241, 238)');
+    await expect(page.locator('nav.bas')).toBeHidden();
+  }
+  // La date du jour, à l'heure de la ferme.
+  const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(new Date());
+  await expect(haut).toContainText(jour);
 });
 
 test('les trois polices de la charte viennent du site et sont employées', async ({ page }) => {
@@ -53,26 +52,62 @@ test('les trois polices de la charte viennent du site et sont employées', async
   );
   expect(polices.sort()).toEqual(['Bricolage Grotesque', 'DM Sans', 'Open Sans']);
   await expect(page.locator('.titre-page')).toHaveCSS('font-family', /^"Bricolage Grotesque"/);
-  await expect(page.locator('.haut-nom')).toHaveCSS('font-family', /^"DM Sans"/);
-  await expect(page.locator('.bloc p')).toHaveCSS('font-family', /^"Open Sans"/);
+  await expect(page.locator('.haut-titre')).toHaveCSS('font-family', /^"DM Sans"/);
+  await expect(page.locator('.bloc p').first()).toHaveCSS('font-family', /^"Open Sans"/);
 });
 
-test('texte de 16 px au moins, et rien ne déborde de l’écran', async ({ page }) => {
-  await ouvrir(page);
-  const tropPetits = await page.evaluate(() => {
-    const petits: string[] = [];
-    const parcours = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let noeud = parcours.nextNode(); noeud; noeud = parcours.nextNode()) {
-      const element = noeud.parentElement;
-      if (!element || !noeud.textContent?.trim() || element.closest('noscript')) continue;
-      const taille = Number.parseFloat(getComputedStyle(element).fontSize);
-      if (taille < 16) petits.push(`${noeud.textContent.trim()} (${taille} px)`);
-    }
-    return petits;
+for (const [chemin, titre] of [
+  ['/', 'Météo'],
+  ['/semaine', 'Semaine'],
+  ['/compteurs', 'Compteurs'],
+  ['/reglages', 'Réglages'],
+] as const) {
+  test(`${titre} : texte de 16 px au moins, cibles de 48 px au moins, rien ne déborde`, async ({ page }) => {
+    const { erreurs } = await ouvrir(page, chemin, titre);
+    if (chemin === '/reglages') await page.getByRole('button', { name: /Surfaces des zones/ }).click();
+    expect(await textesTropPetits(page)).toEqual([]);
+    expect(await ciblesTropPetites(page)).toEqual([]);
+    expect(await debordement(page)).toBeLessThanOrEqual(0);
+    expect(erreurs).toEqual([]);
   });
-  expect(tropPetits).toEqual([]);
-  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(debord).toBeLessThanOrEqual(0);
+}
+
+test('les onglets mènent à leur écran, et « retour » ramène au précédent', async ({ page }) => {
+  await ouvrir(page);
+  const menu = page.locator(surTelephone() ? 'nav.bas' : 'nav.cote');
+  await expect(menu.getByRole('link', { name: 'Météo' })).toHaveAttribute('aria-current', 'page');
+
+  await menu.getByRole('link', { name: 'Semaine' }).click();
+  await expect(page).toHaveURL(/\/semaine$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Semaine' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Semaine' })).toHaveAttribute('aria-current', 'page');
+
+  await menu.getByRole('link', { name: 'Compteurs' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Compteurs' })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Semaine' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Météo' })).toBeVisible();
+});
+
+test('l’engrenage ouvre les réglages, « Retour » revient à l’écran d’avant', async ({ page }) => {
+  await ouvrir(page, '/compteurs', 'Compteurs');
+  if (surTelephone()) await page.getByRole('banner').getByRole('button', { name: 'Réglages' }).click();
+  else await page.locator('nav.cote').getByRole('link', { name: 'Réglages' }).click();
+  await expect(page).toHaveURL(/\/reglages$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible();
+  if (surTelephone()) await expect(page.locator('nav.bas')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Compteurs' })).toBeVisible();
+});
+
+test('ouverts directement, les réglages reviennent à l’accueil', async ({ page }) => {
+  await ouvrir(page, '/reglages', 'Réglages');
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Météo' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('appli installable : manifeste, icônes et icônes de l’onglet servis', async ({ page, request }) => {
@@ -107,8 +142,8 @@ test('en-têtes de sécurité : rien d’un autre site, aucun cadre, pas de devi
   expect(entetes['referrer-policy']).toBe('no-referrer');
 });
 
-test('une adresse de l’appli encore inconnue ouvre l’appli', async ({ page }) => {
-  const { reponse, erreurs } = await ouvrir(page, '/semaine');
+test('une adresse de l’appli encore inconnue ouvre l’accueil', async ({ page }) => {
+  const { reponse, erreurs } = await ouvrir(page, '/inconnue');
   expect(reponse?.status()).toBe(200);
   expect(erreurs).toEqual([]);
 });

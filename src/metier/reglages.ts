@@ -1,0 +1,120 @@
+/**
+ * Les réglages de l'appli qui touchent aux zones et au matériel (cahier des
+ * charges, § 2, § 3 et § 6) : mm/h et doses habituelles par matériel,
+ * surfaces des zones, « Deux lignes dans ce bloc ». Chaque réglage est une
+ * ligne de données à part : une modification faite sur le téléphone et une
+ * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
+ * réglage (§ 7, règle b).
+ *
+ * Ce fichier est la seule source de ces règles : l'appli et le serveur
+ * valident les réglages par les mêmes fonctions.
+ */
+import { BLOCS_B, SURFACES_PLAN_2026_M2, TUNNELS, ZONES, type Zone } from './zones.ts';
+
+export type Facon = 'aspersion' | 'goutte-a-goutte';
+
+/**
+ * Un matériel, c'est-à-dire un réglage de mm/h et de dose habituelle (§ 2) :
+ * un seul pour l'aspersion des blocs B et BF, un par tunnel pour
+ * l'aspersion, un seul pour le goutte-à-goutte, partout.
+ */
+export type Materiel = { cle: string; libelle: string; facon: Facon };
+
+export const MATERIELS: readonly Materiel[] = [
+  { cle: 'aspersion.blocs', libelle: 'Aspersion des blocs B et BF', facon: 'aspersion' },
+  ...TUNNELS.map((tunnel): Materiel => ({ cle: `aspersion.${tunnel}`, libelle: `Aspersion du tunnel ${tunnel}`, facon: 'aspersion' })),
+  { cle: 'goutte-a-goutte', libelle: 'Goutte-à-goutte', facon: 'goutte-a-goutte' },
+];
+
+/** Le matériel qui arrose une zone d'une façon donnée (§ 2). */
+export function materielDe(zone: Zone, facon: Facon): Materiel {
+  const cle = facon === 'goutte-a-goutte' ? 'goutte-a-goutte' : zone.famille === 'T' ? `aspersion.${zone.bloc}` : 'aspersion.blocs';
+  const materiel = MATERIELS.find((m) => m.cle === cle);
+  if (!materiel) throw new Error(`Matériel ${cle} inconnu`);
+  return materiel;
+}
+
+/** Bornes de bon sens des saisies, refusées au-delà (§ 7 quater : saisies vérifiées). */
+export const MM_PAR_HEURE_MAX = 200;
+export const DOSE_MM_MAX = 500;
+export const SURFACE_M2_MAX = 100_000;
+
+type Unite = 'mm/h' | 'mm' | 'm²';
+
+export type DefinitionNombre = {
+  sorte: 'nombre';
+  libelle: string;
+  unite: Unite;
+  /** Valeur la plus grande acceptée ; toute valeur doit aussi être plus grande que 0. */
+  max: number;
+  /** `null` : inconnue au départ, écrite « — ». */
+  defaut: number | null;
+};
+
+type DefinitionBooleen = { sorte: 'booleen'; libelle: string; defaut: boolean };
+
+export type Definition = DefinitionNombre | DefinitionBooleen;
+
+export type ValeurReglage = number | boolean | null;
+
+/** Clés des réglages, construites ici seulement. */
+export const cleMmParHeure = (materiel: Materiel) => `mm-par-heure.${materiel.cle}`;
+export const cleDose = (materiel: Materiel) => `dose-mm.${materiel.cle}`;
+export const cleSurface = (zone: Zone) => `surface-m2.${zone.id}`;
+export const cleDeuxLignes = (bloc: string) => `deux-lignes.${bloc}`;
+
+const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
+
+export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definition>([
+  // mm/h : inconnus tant qu'ils ne sont pas repris du module (§ 3, « vas-y » exprès) ou saisis.
+  ...MATERIELS.map((m): [string, Definition] => [
+    cleMmParHeure(m),
+    { sorte: 'nombre', libelle: `mm/h : ${minuscule(m.libelle)}`, unite: 'mm/h', max: MM_PAR_HEURE_MAX, defaut: null },
+  ]),
+  // Dose habituelle : total de la semaine, facultative (§ 2).
+  ...MATERIELS.map((m): [string, Definition] => [
+    cleDose(m),
+    { sorte: 'nombre', libelle: `dose habituelle : ${minuscule(m.libelle)}`, unite: 'mm', max: DOSE_MM_MAX, defaut: null },
+  ]),
+  // Surfaces : celles du plan 2026, intégrées d'office et modifiables (§ 3).
+  ...ZONES.map((z): [string, Definition] => [
+    cleSurface(z),
+    { sorte: 'nombre', libelle: `surface de ${z.nom}`, unite: 'm²', max: SURFACE_M2_MAX, defaut: SURFACES_PLAN_2026_M2[z.id] ?? null },
+  ]),
+  // « Deux lignes dans ce bloc » : éteint par défaut (§ 4.2 bis, D-008).
+  ...BLOCS_B.map((bloc): [string, Definition] => [
+    cleDeuxLignes(bloc),
+    { sorte: 'booleen', libelle: `deux lignes dans le bloc ${bloc}`, defaut: false },
+  ]),
+]);
+
+/** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
+export function estReglageValide(cle: string, valeur: unknown): boolean {
+  const definition = REGLAGES.get(cle);
+  if (!definition) return false;
+  if (definition.sorte === 'booleen') return typeof valeur === 'boolean';
+  if (valeur === null) return true;
+  return typeof valeur === 'number' && Number.isFinite(valeur) && valeur > 0 && valeur <= definition.max;
+}
+
+/** Le message qui explique une saisie refusée, dans les mots de l'écran. */
+export function messageDeRefus(definition: DefinitionNombre): string {
+  return `Écrivez un nombre plus grand que 0, jusqu’à ${definition.max.toLocaleString('fr-FR')} ${definition.unite}, par exemple 6,5.`;
+}
+
+/**
+ * La valeur d'un réglage : celle qui a été enregistrée, sinon celle de
+ * départ. `lire` rend `undefined` pour un réglage jamais enregistré.
+ */
+export function valeurDuReglage(cle: string, lire: (cle: string) => unknown): ValeurReglage {
+  const definition = REGLAGES.get(cle);
+  if (!definition) throw new Error(`Réglage ${cle} inconnu`);
+  const enregistree = lire(cle);
+  return enregistree !== undefined && estReglageValide(cle, enregistree) ? (enregistree as ValeurReglage) : definition.defaut;
+}
+
+/** Le mm/h qui arrose une zone d'une façon donnée ; `null` s'il est inconnu. */
+export function mmParHeureDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
+  const valeur = valeurDuReglage(cleMmParHeure(materielDe(zone, facon)), lire);
+  return typeof valeur === 'number' ? valeur : null;
+}

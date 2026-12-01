@@ -2,8 +2,40 @@ import { render } from 'preact';
 import './styles/jetons.css';
 import './styles/polices.css';
 import './styles/base.css';
-import { Accueil } from './accueil.tsx';
+import { Appli } from './appli.tsx';
+import { nomDeCetAppareil } from './donnees/appareil.ts';
+import { MagasinContexte } from './donnees/contexte.ts';
+import { ouvrirIndexedDB } from './donnees/indexeddb.ts';
+import { Magasin, persistanceEnMemoire, type Persistance } from './donnees/magasin.ts';
 
 const racine = document.getElementById('appli');
 if (!racine) throw new Error('Point d’ancrage #appli introuvable dans index.html');
-render(<Accueil />, racine);
+const ancrage = racine;
+
+/**
+ * Ouvre la copie des données de l'appareil, puis l'écran. Sans base dans
+ * l'appareil (cas qui ne devrait pas arriver dans Chrome), l'appli tourne en
+ * mémoire et le dit en rouge : rien ne serait gardé à la fermeture.
+ */
+async function demarrer(): Promise<void> {
+  let persistance: Persistance;
+  let erreur: string | null = null;
+  try {
+    persistance = await ouvrirIndexedDB();
+  } catch {
+    persistance = persistanceEnMemoire();
+    erreur = 'Cet appareil refuse de garder les données de l’appli : vos saisies seront perdues à la fermeture de la page.';
+  }
+  const magasin = await Magasin.ouvrir(persistance, nomDeCetAppareil());
+  magasin.erreur = erreur;
+  // Demande au navigateur de ne jamais effacer ces données pour faire de la place (§ 7, règle a).
+  void navigator.storage?.persist?.().catch(() => undefined);
+  render(
+    <MagasinContexte.Provider value={magasin}>
+      <Appli />
+    </MagasinContexte.Provider>,
+    ancrage,
+  );
+}
+
+void demarrer();
