@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran d’arrêt, par-dessus l’écran verrouillé : une ligne par alarme qui sonne. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/sonnerie_titre"
+            style="@style/Passerelle.Titre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/sonnerie_titre" />
+
+        <LinearLayout
+            android:id="@+id/sonnerie_lignes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/sonnerie_arreter_tout"
+            style="@style/Passerelle.Bouton.ArreterTout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/bouton_arreter_tout"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

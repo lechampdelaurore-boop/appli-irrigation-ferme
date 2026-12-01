@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de la passerelle, en français (langue par défaut de l’appli). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <string name="nom_appli">Passerelle alarme</string>
+
+    <!-- Écran d’essai (icône de la passerelle) -->
+    <string name="essai_version">Version %1$s · prototype</string>
+    <string name="essai_reglages_titre">Réglages du téléphone</string>
+    <string name="etat_notifications_ok">✓ Notifications : autorisées</string>
+    <string name="etat_notifications_non">✗ Notifications : à autoriser (sinon l’écran d’arrêt ne s’affiche pas)</string>
+    <string name="etat_plein_ecran_ok">✓ Écran d’alarme sur le téléphone verrouillé : autorisé</string>
+    <string name="etat_plein_ecran_non">✗ Écran d’alarme sur le téléphone verrouillé : à autoriser</string>
+    <string name="etat_batterie_ok">✓ Batterie : sans restriction</string>
+    <string name="etat_batterie_non">✗ Batterie : à mettre « sans restriction »</string>
+    <string name="bouton_autoriser">Autoriser</string>
+    <string name="essai_a_titre">Essai A · l’Horloge du téléphone sonne</string>
+    <string name="essai_a_explication">Comme prévu au cahier des charges : la passerelle règle un minuteur de 2 minutes dans l’Horloge. C’est l’Horloge qui sonne, et on l’arrête dans l’Horloge.</string>
+    <string name="bouton_essai_horloge">Régler l’Horloge sur 2 minutes</string>
+    <string name="bouton_essai_horloge_deux">Deux minuteurs dans l’Horloge</string>
+    <string name="essai_b_titre">Essai B · la passerelle sonne elle-même</string>
+    <string name="essai_b_explication">En secours : la passerelle sonne dans 2 minutes, jusqu’à votre appui sur « Arrêt ».</string>
+    <string name="bouton_essai_passerelle">Sonner dans 2 minutes</string>
+    <string name="bouton_essai_passerelle_deux">Deux alarmes ensemble</string>
+    <string name="essai_compte_rendu">%1$s Fermez l’appli, verrouillez le téléphone et attendez.</string>
+    <string name="essai_nom">Essai</string>
+    <string name="essai_nom_rang">Essai %1$d</string>
+    <string name="essai_en_attente_titre">Alarmes de la passerelle à venir</string>
+    <string name="essai_aucune_en_attente">Aucune.</string>
+    <string name="ligne_en_attente">%1$s : à %2$s</string>
+    <string name="bouton_tout_annuler">Tout annuler</string>
+    <string name="essai_complet_titre">Pour l’essai complet</string>
+    <string name="essai_complet_explication">Avant d’appuyer, mettez le téléphone en silencieux, en « Ne pas déranger » et en économie d’énergie. Quand ça sonne, laissez sonner 10 minutes sans toucher, puis arrêtez.</string>
+
+    <!-- Alarme -->
+    <string name="canal_alarme_nom">Alarme de fin d’irrigation</string>
+    <string name="canal_alarme_description">Sonne à la fin d’un minuteur, jusqu’à l’appui sur « Arrêt ».</string>
+    <string name="sonnerie_titre">Fin d’irrigation</string>
+    <string name="sonnerie_fin">Fin à %1$s</string>
+    <string name="bouton_arret">Arrêt</string>
+    <string name="bouton_arreter_tout">Arrêter tout</string>
+    <string name="description_arret">Arrêt de %1$s</string>
+
+    <!-- Réponses aux liens de l’appli -->
+    <plurals name="horloge_confies">
+        <item quantity="one">%1$d minuteur confié à l’Horloge, fin à %2$s.</item>
+        <item quantity="many">%1$d minuteurs confiés à l’Horloge, le premier finit à %2$s.</item>
+        <item quantity="other">%1$d minuteurs confiés à l’Horloge, le premier finit à %2$s.</item>
+    </plurals>
+    <string name="horloge_incomplete">Minuteurs pris par l’Horloge : %1$d sur %2$d.</string>
+    <string name="horloge_absente">Aucune Horloge ne se laisse régler sur ce téléphone : rien n’est réglé.</string>
+    <plurals name="alarmes_reglees">
+        <item quantity="one">%1$d alarme réglée, à %2$s.</item>
+        <item quantity="many">%1$d alarmes réglées, la première à %2$s.</item>
+        <item quantity="other">%1$d alarmes réglées, la première à %2$s.</item>
+    </plurals>
+    <string name="alarmes_refusees">Alarmes réglées : %1$d sur %2$d. Android refuse les autres.</string>
+    <string name="message_et_conseil">%1$s %2$s</string>
+    <string name="conseil_notifications">Autorisez les notifications de la passerelle pour voir l’écran d’arrêt.</string>
+    <plurals name="minuteurs_arretes">
+        <item quantity="one">%1$d minuteur arrêté.</item>
+        <item quantity="many">%1$d minuteurs arrêtés.</item>
+        <item quantity="other">%1$d minuteurs arrêtés.</item>
+    </plurals>
+    <string name="arret_deja_fini">Ce minuteur était déjà fini.</string>
+    <string name="conseil_arret_horloge">Arrêtez aussi le minuteur dans l’Horloge.</string>
+    <string name="refus_lien_inconnu">Lien inconnu de la passerelle : rien n’est réglé.</string>
+    <string name="refus_version">Passerelle trop ancienne pour ce lien : installez sa dernière version.</string>
+    <string name="refus_fin_passee">Ce minuteur est déjà fini : rien n’est réglé.</string>
+    <string name="refus_fin_trop_lointaine">Minuteur de plus de 24 heures : rien n’est réglé.</string>
+    <string name="refus_nom_trop_long">Nom de zone trop long : rien n’est réglé.</string>
+    <string name="refus_sonnerie_inconnue">Façon de sonner inconnue : rien n’est réglé.</string>
+    <string name="refus_lien_abime">Lien incomplet ou abîmé : rien n’est réglé.</string>
+</resources>

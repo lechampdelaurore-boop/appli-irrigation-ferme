@@ -1,0 +1,11 @@
+# Sorties de Gradle et d'Android, jamais versionnées.
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12

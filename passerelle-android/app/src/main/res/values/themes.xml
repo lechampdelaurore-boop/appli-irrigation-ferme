@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Passerelle" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:colorPrimary">@color/vert</item>
+        <item name="android:colorAccent">@color/vert</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- Textes : 16 sp au moins, noir #111 (écarts déclarés de la charte, lecture au champ). -->
+    <style name="Passerelle.Titre">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texte</item>
+    </style>
+
+    <style name="Passerelle.Intertitre">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:layout_marginTop">24dp</item>
+    </style>
+
+    <style name="Passerelle.Texte">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <style name="Passerelle.Chiffre">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/texte</item>
+    </style>
+
+    <!-- Boutons : cibles de 56 dp (48 dp au moins), texte 18 sp. -->
+    <style name="Passerelle.Bouton" parent="android:Widget.Material.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:backgroundTint">@color/vert</item>
+        <item name="android:textColor">@color/sur_fonce</item>
+    </style>
+
+    <style name="Passerelle.Bouton.Secondaire">
+        <item name="android:backgroundTint">@color/vert_pale</item>
+        <item name="android:textColor">@color/vert</item>
+    </style>
+
+    <style name="Passerelle.Bouton.Arret">
+        <item name="android:minHeight">80dp</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Passerelle.Bouton.ArreterTout">
+        <item name="android:minHeight">64dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:backgroundTint">@color/anthracite</item>
+    </style>
+</resources>
