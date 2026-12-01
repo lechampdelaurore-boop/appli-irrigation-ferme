@@ -83,7 +83,14 @@ journal_contient() {
   texte=$(adb logcat -d -s "$JOURNAL" 2>/dev/null | tr -d '\r' || true)
   grep -F -q -- "$1" <<< "$texte"
 }
-alarmes_programmees() { compter "tag=\*walarm\*:$PAQUET\.SONNER" dumpsys alarm; }
+# Alarmes de la passerelle en attente chez Android : seulement la liste « N pending alarms »
+# (le même nom revient ailleurs : prochain réveil de la veille, historique des alarmes retirées).
+alarmes_programmees() {
+  local texte
+  texte=$(sortie dumpsys alarm)
+  sed -n '/[0-9][0-9]* pending alarms:/,/Pending user blocked background alarms/p' <<< "$texte" \
+    | grep -c "tag=\*walarm\*:$PAQUET\.SONNER" || true
+}
 lecteur_alarme() { # la ligne du lecteur de son de la passerelle, s'il joue
   local texte
   texte=$(sortie dumpsys audio)
@@ -111,9 +118,14 @@ attendre() { # attendre <secondes> <commande...> : vrai dès que la commande ré
   return 1
 }
 appli_fermee() { [ -z "$(sortie pidof "$PAQUET")" ]; }
+# Fermer l'appli sans « force-stop », qui annulerait ses alarmes : « am kill » ferme un
+# processus en arrière-plan ; « am stop-app » (Android 14 et plus) garde aussi les alarmes.
 fermer_appli() {
   shell am kill "$PAQUET"
-  attendre 10 appli_fermee || echec "l'appli ne se ferme pas"
+  if ! attendre 5 appli_fermee; then
+    sortie am stop-app "$PAQUET" > /dev/null
+    attendre 10 appli_fermee || echec "l'appli ne se ferme pas"
+  fi
   info "appli fermée (aucun processus)"
 }
 verrouiller() {
@@ -132,6 +144,16 @@ lire_ecran() {
   return 1
 }
 ecran_montre() { lire_ecran && grep -F -q -- "$1" "$SORTIE/fenetre.xml"; }
+# Les textes de l'écran lu en dernier, pour le journal (les captures ne sont que dans l'artefact).
+textes_ecran() {
+  python3 - "$SORTIE/fenetre.xml" <<'FIN'
+import sys
+import xml.etree.ElementTree as ET
+
+noeuds = ET.parse(sys.argv[1]).getroot().iter("node")
+print(" | ".join(n.get("text") for n in noeuds if n.get("text")))
+FIN
+}
 taper() { # taper <description ou texte exact d'un bouton>
   lire_ecran || echec "écran illisible"
   local centre
@@ -178,6 +200,7 @@ info "horloges qui acceptent un minuteur : ${HORLOGES:-aucune}"
 shell am start -W -n "$PAQUET/.EssaiActivity" > /dev/null
 sleep 2
 capture ecran-essai
+if lire_ecran; then info "écran de la passerelle : $(textes_ecran)"; fi
 shell input keyevent KEYCODE_HOME
 adb logcat -c
 
@@ -251,6 +274,7 @@ ecran_montre "Essai A" || echec "l'alarme A manque sur l'écran d'arrêt"
 ecran_montre "Essai B" || echec "l'alarme B manque sur l'écran d'arrêt"
 verrouille || echec "le téléphone n'est plus verrouillé"
 conforme "les trois alarmes sont sur l'écran d'arrêt, par-dessus le verrouillage"
+info "écran d'arrêt : $(textes_ecran)"
 capture ecran-trois-alarmes
 taper "Arrêt de Essai A"
 sleep 3
