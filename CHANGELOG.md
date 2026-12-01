@@ -19,4 +19,12 @@ source détaillée commit par commit.
   jobs, page d'accueil vide, polices, charte, logo, hébergement Cloudflare
   préparé. Le déploiement attend le jeton d'API Cloudflare.
 
+### Sécurité
+
+- **Journal du déploiement filtré** (#3, D-011) : `scripts/deployer.sh`
+  masque l'identifiant du compte Cloudflare et toute adresse électronique dans
+  le journal public du job, recopie une erreur de déploiement dans une
+  annotation et annonce l'adresse et la version déployées. Jeton de
+  déploiement à droits minimaux.
+
 Aucun code métier n'existe encore.

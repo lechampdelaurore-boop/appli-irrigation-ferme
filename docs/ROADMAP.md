@@ -18,7 +18,7 @@ porteur ; tout écart se demande avant de commencer.
 
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
-| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2) ; déploiement en attente du jeton Cloudflare ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | ⬜ à lancer tôt, en parallèle du socle | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | ⬜ | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
@@ -33,8 +33,9 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 
 ## 2. Ordre d'exécution
 
-1. **Étape 1** (socle) : fusionnée (#2), reste le jeton Cloudflare et les
-   contrôles obligatoires dans la protection de `main` (actions de François).
+1. **Étape 1** (socle) : fusionnée (#2), journal du déploiement filtré (#3) ;
+   reste le jeton Cloudflare, la protection par code et les contrôles
+   obligatoires dans la protection de `main` (actions de François).
 2. **Étape 2** (passerelle Android) dès que possible, **en parallèle** de
    l'étape 1 : elle est indépendante du site et porte le principal risque
    (l'alarme). Son prototype se juge sur le téléphone du porteur avant d'aller
@@ -67,9 +68,11 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   `ETAT_DU_PROJET.md`.
 - **État** : PR #2 fusionnée le 1er décembre 2026 (`9afb14c`) ; trois jobs :
   « Application », « Parcours navigateur », « Vitesse (Lighthouse mobile) ».
-  Reste : jeton Cloudflare et variable `CLOUDFLARE_DEPLOY` (François) ; jobs
-  obligatoires dans la protection de `main` (François) ; décision
-  correspondante à consigner.
+  Journal du déploiement filtré, erreur en annotation (#3, D-011). Reste
+  (François) : jeton personnalisé, variables `CLOUDFLARE_ACCOUNT_ID` et
+  `CLOUDFLARE_DEPLOY` ; protection par code (Cloudflare Access sur l'adresse
+  workers.dev) ; jobs obligatoires dans la protection de `main`, décision
+  correspondante à consigner ; essai d'installation sur son téléphone.
 - **Hors périmètre** : toute fonction métier. Le fil du socle touche
   `package.json` et les fichiers de configuration ; les PR de registres les
   évitent.

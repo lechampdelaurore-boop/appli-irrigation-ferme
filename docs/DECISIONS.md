@@ -103,3 +103,25 @@ Opus 5.5 · Élevé), qui ne crée aucun précédent.
   le téléphone ; aucune option de choix.
 - Aucune notification d'arrosage ; les seules notifications sont les alertes
   météo (gel, purge, rafales) et le rappel facultatif du soir.
+
+## D-011 — Déploiement : jeton à droits minimaux, journal public filtré
+
+Prise le 1er décembre 2026 par l'assistant (fil du socle, PR #3), sur la
+recommandation, dans le cadre de D-005 et de la règle de sécurité
+d'`AGENTS.md` ; le porteur l'applique en créant son jeton.
+
+- Le jeton d'API du déploiement est un **jeton personnalisé** : Workers
+  Scripts en édition et Account Settings en lecture, limité au compte du
+  porteur, rien d'autre. Pas le modèle « Edit Cloudflare Workers » : il donne
+  aussi la lecture de l'adresse électronique, que Wrangler affiche quand un
+  jeton est refusé, et le journal de la CI d'un dépôt public est lisible par
+  tous.
+- Avec ce jeton, Wrangler ne trouve pas seul le compte : la variable de dépôt
+  `CLOUDFLARE_ACCOUNT_ID` est posée par le porteur (même valeur que pour le
+  module), jamais écrite dans le dépôt.
+- Le job passe par `scripts/deployer.sh` (tests : `tests/deployer.test.ts`) :
+  identifiant du compte masqué et toute adresse électronique remplacée avant
+  d'atteindre le journal ; en cas d'échec, la fin de la sortie filtrée est
+  recopiée dans une annotation d'erreur, lisible par l'API des contrôles quand
+  le journal ne l'est pas ; en cas de réussite, une annotation donne
+  l'adresse et la version déployées.

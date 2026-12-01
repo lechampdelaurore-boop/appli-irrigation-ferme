@@ -126,8 +126,10 @@ jobs:
     name: Déploiement Cloudflare
     needs: [application, parcours, vitesse]
     # Uniquement sur main, contrôles verts, et si le porteur a activé le
-    # déploiement : variable de dépôt CLOUDFLARE_DEPLOY = true, une fois le
-    # jeton d'API Cloudflare posé dans les secrets GitHub (CLOUDFLARE_API_TOKEN).
+    # déploiement : variable de dépôt CLOUDFLARE_DEPLOY = true, une fois posés
+    # le secret CLOUDFLARE_API_TOKEN (jeton personnalisé : Workers Scripts en
+    # édition et Account Settings en lecture, rien d'autre, D-011) et la
+    # variable CLOUDFLARE_ACCOUNT_ID.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -155,8 +157,6 @@ jobs:
       - name: Compiler l'appli
         run: pnpm build
       - name: Déployer l'appli
-        # Sans variable CLOUDFLARE_ACCOUNT_ID, Wrangler prend le seul compte
-        # que le jeton autorise.
-        run: |
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
-          pnpm run deploy
+        # Journal public : identifiant du compte et adresses électroniques
+        # masqués, erreur recopiée en annotation (scripts/deployer.sh, D-011).
+        run: bash scripts/deployer.sh
