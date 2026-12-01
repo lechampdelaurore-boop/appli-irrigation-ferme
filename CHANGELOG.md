@@ -15,5 +15,8 @@ source détaillée commit par commit.
   le cahier des charges version 3 et la maquette version 17 validée le 1er
   décembre 2026 à 21 h 56.
 
-Aucun code n'existe encore ; aucun service Cloudflare n'est créé par cette
-PR.
+- **Socle technique** (#2, fusionné le 1er décembre 2026) : outils, CI à trois
+  jobs, page d'accueil vide, polices, charte, logo, hébergement Cloudflare
+  préparé. Le déploiement attend le jeton d'API Cloudflare.
+
+Aucun code métier n'existe encore.

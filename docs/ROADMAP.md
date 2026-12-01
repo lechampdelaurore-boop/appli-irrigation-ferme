@@ -18,7 +18,7 @@ porteur ; tout écart se demande avant de commencer.
 
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
-| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 en cours (fil « Préparer le dépôt de l'appli pour coder ») | Opus 5.5 · Max |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2) ; déploiement en attente du jeton Cloudflare ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | ⬜ à lancer tôt, en parallèle du socle | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | ⬜ | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
@@ -33,8 +33,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 
 ## 2. Ordre d'exécution
 
-1. **Étape 1** (socle), en cours. Elle fixe la liste des contrôles de PR et le
-   jeu de règles de `main` correspondant.
+1. **Étape 1** (socle) : fusionnée (#2), reste le jeton Cloudflare et les
+   contrôles obligatoires dans la protection de `main` (actions de François).
 2. **Étape 2** (passerelle Android) dès que possible, **en parallèle** de
    l'étape 1 : elle est indépendante du site et porte le principal risque
    (l'alarme). Son prototype se juge sur le téléphone du porteur avant d'aller
@@ -53,7 +53,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 
 ## 3. Détail des étapes
 
-### Étape 1 — Socle technique 🟡
+### Étape 1 — Socle technique 🟡 fusionné (#2), déploiement en attente
 
 - **Contenu** : outillage (gestionnaire de paquets, TypeScript, lint, tests),
   CI GitHub Actions gratuite, hébergement sur le compte Cloudflare du porteur
@@ -65,6 +65,11 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   ajout de ces jobs comme contrôles obligatoires de `main` et décision
   correspondante dans `DECISIONS.md` ; liste des contrôles consignée dans
   `ETAT_DU_PROJET.md`.
+- **État** : PR #2 fusionnée le 1er décembre 2026 (`9afb14c`) ; trois jobs :
+  « Application », « Parcours navigateur », « Vitesse (Lighthouse mobile) ».
+  Reste : jeton Cloudflare et variable `CLOUDFLARE_DEPLOY` (François) ; jobs
+  obligatoires dans la protection de `main` (François) ; décision
+  correspondante à consigner.
 - **Hors périmètre** : toute fonction métier. Le fil du socle touche
   `package.json` et les fichiers de configuration ; les PR de registres les
   évitent.
@@ -146,6 +151,8 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 ## 4. Points ouverts
 
 - Contrat à ranger dans `docs/` (PR à part, après le socle).
-- Contrôles de PR obligatoires : à définir et poser par l'étape 1.
+- Jobs verts obligatoires dans la protection de `main` : action de François
+  (la CI existe depuis #2, elle ne bloque pas encore la fusion).
+- Jeton d'API Cloudflare : à poser par François pour le premier déploiement.
 - Passerelle Android : choix de l'outillage de compilation et de la signature,
   à trancher dans l'étape 2.

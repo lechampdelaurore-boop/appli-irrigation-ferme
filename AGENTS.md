@@ -39,15 +39,15 @@ comme terminée sans élément nouveau qui le justifie.
   jamais y toucher, ne jamais la rendre publique.
 - `main` est protégée (D-002) : pas de poussée directe, pas de suppression,
   pas de poussée forcée ; toute modification passe par une PR. Ne jamais
-  chercher à contourner la protection. Les contrôles obligatoires de la PR
-  seront ajoutés au jeu de règles par l'étape 1 de la roadmap (socle), avec
-  leur décision.
+  chercher à contourner la protection. La CI a trois jobs (« Application »,
+  « Parcours navigateur », « Vitesse (Lighthouse mobile) ») ; les rendre
+  obligatoires dans le jeu de règles est une action du porteur, avec sa
+  décision à consigner.
 - L'assistant ouvre les PR et les fusionne lui-même quand elles sont prêtes :
   jobs verts, branche à jour sans conflit, contrôles réels collés ; une seule
   à la fois, la suivante après le déploiement vérifié de la précédente. Jamais
   une PR Dependabot seule, ni une PR qui attend une décision du porteur ;
-  chaque fusion lui est annoncée en une ligne, avec le lien. Tant qu'aucun job
-  n'existe, on le dit et on attend le socle.
+  chaque fusion lui est annoncée en une ligne, avec le lien. 
 - Une PR fusionnée ne reçoit plus de commit : repartir d'une branche neuve
   depuis `main`.
 - Branche courte nommée `<type>/<sujet>` : `feat/`, `fix/`, `docs/`,
@@ -64,9 +64,9 @@ l'ordre :
 
 1. les règles métier sont écrites dans le contrat avant le code ;
 2. les tests qui encodent ces règles existent et passent ;
-3. les contrôles du dépôt réussissent (la liste exacte est fixée par l'étape 1
-   et consignée dans `docs/ETAT_DU_PROJET.md` ; tant qu'elle n'existe pas, aucun
-   contrôle n'est exigé et on ne prétend pas en avoir joué) ;
+3. les contrôles du dépôt réussissent (les scripts de `package.json` et les
+   jobs de `.github/workflows/ci.yml` font foi ; la liste jouée est consignée
+   dans `docs/ETAT_DU_PROJET.md`) ;
 4. la recette prévue au contrat (§ 8) est faite sur la version déployée, sur le
    téléphone du porteur quand l'interface ou l'alarme sont concernées ;
 5. `docs/ETAT_DU_PROJET.md`, `CHANGELOG.md` et, s'il y a lieu,
