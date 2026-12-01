@@ -1,0 +1,3 @@
+# Application privée d'une ferme : rien à indexer.
+User-agent: *
+Disallow: /

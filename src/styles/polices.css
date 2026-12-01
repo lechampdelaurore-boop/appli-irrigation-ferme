@@ -1,0 +1,29 @@
+/*
+  Les trois polices de la charte (cahier des charges, § 7 bis), réduites au
+  français et à l'axe des graisses (src/polices/README.md) : 83 Ko en tout pour
+  un budget de 100 Ko (§ 7 quinquies). Servies par le site, aucun appel vers un
+  tiers ; le texte s'affiche aussitôt dans la police de repli (swap).
+*/
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../polices/bricolage-grotesque/BricolageGrotesque-fr.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("../polices/dm-sans/DMSans-fr.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../polices/open-sans/OpenSans-fr.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

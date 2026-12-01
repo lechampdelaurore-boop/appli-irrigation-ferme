@@ -1,0 +1,25 @@
+# Dépendances
+node_modules/
+
+# Compilation
+/dist/
+
+# Wrangler (état local de `wrangler dev`, journaux)
+/.wrangler/
+
+# Parcours navigateur et mesures Lighthouse, jamais versionnés
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Valeurs locales, jamais versionnées
+.env*
+.dev.vars*
+
+# Divers
+.DS_Store
+*.tsbuildinfo
+*.log
+
+# Configuration locale de l’application Claude Code
+.claude/

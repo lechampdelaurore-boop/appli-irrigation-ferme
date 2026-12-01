@@ -1,0 +1,162 @@
+name: Contrôles de l'appli
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Relancer à la main depuis l'onglet Actions, par exemple pour un premier
+  # déploiement une fois le jeton Cloudflare posé.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typage
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Code mort et dépendances
+        run: pnpm knip
+      - name: Compilation
+        run: pnpm build
+      # Cahier des charges, § 7 quinquies : 150 Ko compressés au plus hors
+      # polices, 100 Ko au plus pour les polices.
+      - name: Poids du premier chargement
+        run: pnpm size:check
+      - name: Vérifier la configuration Cloudflare, à blanc
+        run: pnpm deploy:check
+
+  parcours:
+    name: Parcours navigateur
+    runs-on: ubuntu-latest
+    # Job séparé : il installe un navigateur, son temps et ses échecs doivent
+    # rester lisibles.
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+      - name: Installer le navigateur
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Jouer les parcours
+        run: pnpm e2e
+      - name: Conserver les traces des parcours en échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: parcours-navigateur
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
+
+  vitesse:
+    name: Vitesse (Lighthouse mobile)
+    runs-on: ubuntu-latest
+    # Cahier des charges, § 7 quinquies : score Lighthouse mobile de 90 au
+    # moins, mesuré à chaque étape (trois passages, le passage médian compte).
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+      - name: Compilation
+        run: pnpm build
+      - name: Mesurer avec Lighthouse
+        run: pnpm lighthouse:check
+      - name: Afficher les scores du passage médian
+        if: always()
+        run: |
+          node -e "for (const r of require('./.lighthouseci/rapports/manifest.json')) if (r.isRepresentativeRun) for (const [k, v] of Object.entries(r.summary)) console.log('- ' + k + ' : ' + Math.round(v * 100))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Conserver les rapports Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-lighthouse
+          path: .lighthouseci/rapports/
+          retention-days: 14
+
+  deploy:
+    name: Déploiement Cloudflare
+    needs: [application, parcours, vitesse]
+    # Uniquement sur main, contrôles verts, et si le porteur a activé le
+    # déploiement : variable de dépôt CLOUDFLARE_DEPLOY = true, une fois le
+    # jeton d'API Cloudflare posé dans les secrets GitHub (CLOUDFLARE_API_TOKEN).
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+    env:
+      CI: 1
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+      - name: Compiler l'appli
+        run: pnpm build
+      - name: Déployer l'appli
+        # Sans variable CLOUDFLARE_ACCOUNT_ID, Wrangler prend le seul compte
+        # que le jeton autorise.
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          pnpm run deploy
