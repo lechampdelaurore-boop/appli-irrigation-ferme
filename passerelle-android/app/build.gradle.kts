@@ -57,6 +57,7 @@ android {
         warningsAsErrors = true
         checkReleaseBuilds = true
         checkDependencies = true
+        textReport = true
         // Installée à la main, sans Play Store, et construite par la CI avec des versions fixées :
         // les avis « version plus récente disponible » ne sont pas des défauts de la passerelle.
         disable += setOf("OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")

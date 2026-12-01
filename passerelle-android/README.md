@@ -107,7 +107,7 @@ Un téléphone virtuel n'est pas le Samsung du porteur : son Horloge, ses
 économies d'énergie et ses réglages se jugent sur le vrai téléphone.
 
 Pour construire sur un ordinateur (facultatif) : Java 17, Gradle 9.6.1 et le
-SDK Android 36, puis `gradle testReleaseUnitTest lintRelease assembleRelease`
+SDK Android 36, puis `gradle testDebugUnitTest lintRelease assembleRelease`
 dans ce dossier. Sans clé fournie, l'APK de publication n'est pas signé.
 
 ## Signature (D-012)
