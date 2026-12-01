@@ -1,0 +1,151 @@
+# Roadmap de l'application d'irrigation de la ferme
+
+Dernière mise à jour : 1er décembre 2026. Construite d'après le cahier des
+charges version 3 (§ 9, « Découpage proposé ») et la maquette version 17,
+validée par le porteur le 1er décembre 2026 à 21 h 56 (D-003). Quand le contrat
+et l'état réel divergent, l'état réel l'emporte et l'écart est signalé.
+
+Légende des états : ✅ terminé et contrôlé · 🟡 en cours · ⛔ bloqué par une
+dépendance externe · ⬜ à faire · 🔶 décision ou « vas-y » du porteur requis.
+
+Colonne « Modèle · effort » (D-009) : le modèle Claude et l'effort à régler
+dans la session avant de commencer. **Code : Opus 5.5 · Max. Travail sans code
+(registres, contrats, recherche, recette en lecture) : Sonnet 5.5 · Moyen.**
+Le modèle Fable est interdit. Aucun réglage inférieur sans accord écrit du
+porteur ; tout écart se demande avant de commencer.
+
+## 1. Où en est le projet
+
+| Étape | Contenu | État | Modèle · effort |
+| --- | --- | --- | --- |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 en cours (fil « Préparer le dépôt de l'appli pour coder ») | Opus 5.5 · Max |
+| 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | ⬜ à lancer tôt, en parallèle du socle | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | ⬜ | Opus 5.5 · Max |
+| 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
+| 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
+| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
+| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo | ⬜ | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
+| 9 · Exports et bilan | Exports CSV, bilan de saison, import et rappel mensuel | ⬜ | Opus 5.5 · Max |
+| 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
+
+Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
+
+## 2. Ordre d'exécution
+
+1. **Étape 1** (socle), en cours. Elle fixe la liste des contrôles de PR et le
+   jeu de règles de `main` correspondant.
+2. **Étape 2** (passerelle Android) dès que possible, **en parallèle** de
+   l'étape 1 : elle est indépendante du site et porte le principal risque
+   (l'alarme). Son prototype se juge sur le téléphone du porteur avant d'aller
+   plus loin sur l'étape 6.
+3. **Étape 3**, après l'étape 1 (elle en dépend).
+4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
+   une seule étape de code à la fois.
+5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2.
+6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones.
+7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
+8. **Étape 9** (exports et bilan).
+9. **Étape 10** (recette finale).
+
+Règle générale : le code se fait dans un seul fil à la fois ; la documentation
+et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers.
+
+## 3. Détail des étapes
+
+### Étape 1 — Socle technique 🟡
+
+- **Contenu** : outillage (gestionnaire de paquets, TypeScript, lint, tests),
+  CI GitHub Actions gratuite, hébergement sur le compte Cloudflare du porteur
+  (D-005, autorisé pour cette étape), PWA installable vide, connexion privée
+  par code courriel à adresse unique, polices hébergées, charte du module et
+  écarts déclarés (contrat § 7 bis), logo piste A (D-006), en-têtes de
+  sécurité, budgets de vitesse mesurés (§ 7 quinquies).
+- **Sortie attendue** : une PR de socle fusionnée, des jobs de CI nommés, puis
+  ajout de ces jobs comme contrôles obligatoires de `main` et décision
+  correspondante dans `DECISIONS.md` ; liste des contrôles consignée dans
+  `ETAT_DU_PROJET.md`.
+- **Hors périmètre** : toute fonction métier. Le fil du socle touche
+  `package.json` et les fichiers de configuration ; les PR de registres les
+  évitent.
+- **Attend le porteur** : ses secrets et ses réglages Cloudflare (il les saisit
+  lui-même).
+
+### Étape 2 — Passerelle Android 🟡 à lancer
+
+- **Contrat** : § 4.2 étage D et § 7 quater. Application Android sans écran,
+  installée à la main (APK signé), qui reçoit le lien de l'appli et règle le
+  minuteur de l'Horloge ; sans accès au réseau ni aux données.
+- **Prototype d'abord** : preuve que l'Horloge sonne **écran verrouillé, appli
+  fermée, téléphone en silencieux, en « Ne pas déranger » et en économie de
+  batterie**, sans s'arrêter seule (10 minutes au moins), sur le Samsung Galaxy
+  A16 du porteur (recette § 8 point 1).
+- **Repli** tant qu'elle n'existe pas : durée en très gros et « Réglez votre
+  Horloge sur 43 min ».
+- **Risque** : l'installation d'un APK et les réglages du téléphone sont des
+  gestes du porteur ; l'assistant ne les fait pas à sa place.
+
+### Étape 3 — Squelette applicatif ⬜
+
+- Contrat § 7 et § 3 : données sur le serveur (base gratuite) copiées dans le
+  téléphone, ouverture sans réseau, trois règles de synchronisation, réglages
+  (engrenage), 31 zones et surfaces du plan 2026 (`surfaces-zones.md`),
+  reprise **unique** du matériel et des mm/h par lecture du module avec le
+  tableau de correspondance (🔶 « vas-y » exprès, ferme réelle), sauvegarde
+  automatique hebdomadaire sur Cloudflare (🔶 « vas-y » exprès pour le
+  stockage), export et import de fichier.
+
+### Étape 4 — Compteurs ⬜
+
+- Contrat § 4.6 : deux onglets, relevés à trois décimales, contrôle dans les
+  deux sens, compteur remplacé, historique et graphique repliés (bâtons
+  simples, un an par défaut), totaux par mois et par année.
+
+### Étape 5 — Météo, pluie, historique ⬜
+
+- Contrat § 4.1 et § 4.8 : Open-Meteo lu par le téléphone (modèle
+  « Automatique »), ET0, pluie, vent, déficit (D-007), « Noter la pluie »,
+  historique prévue / estimée / mesurée (la prévision de la veille est gardée
+  jour par jour).
+
+### Étape 6 — Minuteur et alarme ⬜
+
+- Contrat § 4.2, § 4.2 bis, § 4.2 ter : « Irriguer maintenant », durée = mm ÷
+  mm/h, plusieurs minuteurs ensemble, goutte-à-goutte cochés, liste du soir au
+  programmateur, règle nord/sud en aspersion (D-008), alarme par la passerelle
+  (D-004). Dépend de l'étape 2.
+
+### Étape 7 — Planning de la semaine ⬜
+
+- Contrat § 4.3 à § 4.5 bis : deux étapes (cocher, puis jours et mm), totaux
+  partagés entre les jours, cases « fait », semaine suivante avec échange
+  nord/sud, reprise automatique (D-010), option « Proposer les mm » d'après la
+  météo.
+
+### Étape 8 — Alertes météo 🔶
+
+- Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
+  (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
+  entre dans l'horizon de 3 jours, bandeau à 7 jours. Petit Worker Cloudflare
+  gratuit : **sa création demande le « vas-y » exprès du porteur**. Les seuils
+  de gel sont ceux du module (`seuils-gel-cultures.md`) ; toute correction
+  relève du porteur.
+
+### Étape 9 — Exports et bilan ⬜
+
+- Contrat § 4.9 : exports CSV (arrosages, compteurs, bilan), bilan de saison
+  par zone et par façon d'arroser, mm et m³, rappel mensuel d'export.
+
+### Étape 10 — Recette finale ⬜
+
+- Contrat § 8 (18 points), sur la version déployée seulement, sur le téléphone
+  de référence (Samsung Galaxy A16) et à 1440 px ; sécurité et vitesse
+  chiffrées. L'assistant fait les constats, le porteur juge ce que lui seul
+  peut juger (alarme, lisibilité au soleil).
+
+## 4. Points ouverts
+
+- Contrat à ranger dans `docs/` (PR à part, après le socle).
+- Contrôles de PR obligatoires : à définir et poser par l'étape 1.
+- Passerelle Android : choix de l'outillage de compilation et de la signature,
+  à trancher dans l'étape 2.
