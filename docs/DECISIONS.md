@@ -158,3 +158,39 @@ signature » de la roadmap.
 - **N'est pas une décision** : la façon de sonner. Le prototype sait régler
   l'Horloge (D-004, par défaut) et sonner lui-même (secours mis à l'essai) ;
   D-004 vaut tant que le porteur n'a pas tranché après son essai.
+
+## D-013 — Squelette : données dans l'appareil, une ligne par réglage
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 3, PR #5), sur l'option recommandée, dans le cadre du contrat § 7 et
+des règles invariantes d'`AGENTS.md`.
+
+- **Copie dans l'appareil** : IndexedDB, la base intégrée au navigateur. Tout
+  est lu au démarrage et gardé en mémoire, pour que l'écran réponde sans
+  attendre (§ 7 quinquies) ; chaque saisie est écrite aussitôt et mise en
+  attente d'envoi, jusqu'à ce que le serveur l'ait reçue (§ 7, règle a).
+  L'appli demande au navigateur un stockage durable (jamais effacé pour
+  faire de la place).
+- **Une « ligne » par donnée** : la synchronisation et la règle « la plus
+  récente gagne » (§ 7, règle b) portent sur une ligne, et chaque réglage est
+  sa propre ligne (mm/h d'un matériel, surface d'une zone…) : deux
+  modifications faites sur le téléphone et sur l'ordinateur ne s'écrasent que
+  si elles touchent le même réglage. « Plus récente » se lit sur l'heure de la
+  modification, puis, à égalité exacte, sur l'identifiant de l'appareil, tiré
+  au hasard une fois pour toutes ; une saisie est toujours plus récente que la
+  précédente du même appareil. Un effacement est une ligne comme une autre.
+- **Mêmes règles des deux côtés** : la validation des lignes et des réglages
+  vit dans `src/donnees/lignes.ts` et `src/metier/reglages.ts`, que le
+  serveur reprendra telles quelles.
+- **Bornes de saisie** (bon sens, pas agronomie) : mm/h plus grand que 0 et au
+  plus 200 ; dose habituelle plus grande que 0 et au plus 500 mm par semaine ;
+  surface plus grande que 0 et au plus 100 000 m² ; un champ vidé veut dire
+  « inconnu » et s'écrit « — ».
+- **Au départ** : mm/h et doses inconnus (« — », jamais inventés, en
+  attendant la reprise du module) ; surfaces du plan 2026 (contrat § 3) ;
+  « Deux lignes dans un bloc » éteint.
+- **Écarts provisoires avec la maquette** : chaque onglet porte un « Bientôt
+  ici » tant que son étape n'est pas faite ; le bouton « Irriguer maintenant »
+  arrive avec l'étape 6 ; les rubriques des réglages propres aux autres
+  étapes arrivent avec elles. Comme dans la maquette, la barre du haut n'a pas
+  de logo (il reste l'icône de l'appli et de l'onglet).

@@ -1,0 +1,85 @@
+/**
+ * Une « ligne » de données : l'unité qui est gardée dans le téléphone,
+ * envoyée au serveur et départagée en cas de double modification (cahier des
+ * charges, § 7). Ce fichier sert à l'appli et au serveur : les deux lisent,
+ * valident et départagent les lignes par les mêmes fonctions.
+ *
+ * Règle b du § 7 : en cas de double modification, la plus récente gagne,
+ * ligne par ligne. « Plus récente » se lit sur l'heure de la modification,
+ * puis, à égalité exacte, sur l'identifiant de l'appareil, pour que les deux
+ * appareils et le serveur tranchent tous de la même façon.
+ */
+import { estReglageValide } from '../metier/reglages.ts';
+import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
+
+export type Json = null | boolean | number | string | Json[] | { [cle: string]: Json };
+
+/** Les mots de l'écran : « modifié sur l'ordinateur à 18 h 12 ». */
+export type NomAppareil = 'téléphone' | 'ordinateur';
+const NOMS_APPAREIL: readonly NomAppareil[] = ['téléphone', 'ordinateur'];
+
+export type Ligne = {
+  collection: string;
+  id: string;
+  /** La donnée ; `null` quand la ligne est effacée. */
+  valeur: Json;
+  /** Ligne effacée : elle reste connue pour que l'effacement gagne aussi ailleurs. */
+  efface: boolean;
+  /** Heure de la modification, en millisecondes depuis 1970, selon l'horloge de l'appareil. */
+  modifieLe: number;
+  /** Identifiant tiré au hasard par chaque appareil, une fois pour toutes. */
+  appareil: string;
+  appareilNom: NomAppareil;
+};
+
+/** Les collections connues et la validation de leurs valeurs ; chaque étape y ajoute les siennes. */
+const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean>> = {
+  reglages: (id, valeur) => estReglageValide(id, valeur),
+};
+
+export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
+
+/** Clé unique d'une ligne, pour les tables en mémoire. */
+export function cleDeLigne(collection: string, id: string): string {
+  return `${collection}\u0000${id}`;
+}
+
+/** Vrai si `a` gagne sur `b` : modifiée plus tard, ou à la même milliseconde par l'appareil au plus grand identifiant. */
+export function estPlusRecente(a: Pick<Ligne, 'modifieLe' | 'appareil'>, b: Pick<Ligne, 'modifieLe' | 'appareil'>): boolean {
+  if (a.modifieLe !== b.modifieLe) return a.modifieLe > b.modifieLe;
+  return a.appareil > b.appareil;
+}
+
+const IDENTIFIANT = /^[A-Za-z0-9._-]{1,100}$/;
+const IDENTIFIANT_APPAREIL = /^[A-Za-z0-9-]{8,64}$/;
+/** L'appli est née le 1er décembre 2026 : aucune modification n'est antérieure au 1er novembre 2026. */
+export const PREMIERE_DATE_POSSIBLE = Date.UTC(2026, 10, 1);
+/** Tolérance sur une horloge d'appareil en avance sur celle du serveur : un jour. */
+export const AVANCE_D_HORLOGE_TOLEREE_MS = MILLISECONDES_PAR_JOUR;
+
+function estObjet(x: unknown): x is Record<string, unknown> {
+  return typeof x === 'object' && x !== null && !Array.isArray(x);
+}
+
+/**
+ * Lit et vérifie une ligne venue d'ailleurs (un appareil, le serveur, un
+ * fichier importé) ; `null` si elle est mal formée ou si sa valeur est
+ * refusée par sa collection.
+ */
+export function lireLigne(x: unknown, maintenant: number): Ligne | null {
+  if (!estObjet(x)) return null;
+  const { collection, id, valeur, efface, modifieLe, appareil, appareilNom } = x;
+  if (typeof collection !== 'string' || !Object.hasOwn(COLLECTIONS, collection)) return null;
+  if (typeof id !== 'string' || !IDENTIFIANT.test(id)) return null;
+  if (typeof efface !== 'boolean') return null;
+  if (typeof modifieLe !== 'number' || !Number.isSafeInteger(modifieLe)) return null;
+  if (modifieLe < PREMIERE_DATE_POSSIBLE || modifieLe > maintenant + AVANCE_D_HORLOGE_TOLEREE_MS) return null;
+  if (typeof appareil !== 'string' || !IDENTIFIANT_APPAREIL.test(appareil)) return null;
+  if (typeof appareilNom !== 'string' || !(NOMS_APPAREIL as readonly string[]).includes(appareilNom)) return null;
+  if (efface) {
+    if (valeur !== null) return null;
+  } else if (!COLLECTIONS[collection]?.(id, valeur as Json)) {
+    return null;
+  }
+  return { collection, id, valeur: valeur as Json, efface, modifieLe, appareil, appareilNom: appareilNom as NomAppareil };
+}

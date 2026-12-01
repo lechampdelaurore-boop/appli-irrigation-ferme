@@ -1,0 +1,61 @@
+/**
+ * Les écrans de l'appli et leurs adresses (cahier des charges, § 6) : trois
+ * onglets, Météo (l'accueil), Semaine et Compteurs, et les réglages derrière
+ * l'engrenage. Chaque écran a son adresse, pour que le bouton « retour » du
+ * téléphone ramène à l'écran précédent.
+ */
+import { useCallback, useEffect, useState } from 'preact/hooks';
+
+export type Onglet = 'meteo' | 'semaine' | 'compteurs';
+export type Ecran = Onglet | 'reglages';
+
+export const ONGLETS: readonly { ecran: Onglet; titre: string }[] = [
+  { ecran: 'meteo', titre: 'Météo' },
+  { ecran: 'semaine', titre: 'Semaine' },
+  { ecran: 'compteurs', titre: 'Compteurs' },
+];
+
+export const ADRESSES: Readonly<Record<Ecran, string>> = {
+  meteo: '/',
+  semaine: '/semaine',
+  compteurs: '/compteurs',
+  reglages: '/reglages',
+};
+
+/** L'écran d'une adresse ; une adresse inconnue ouvre l'accueil. */
+export function ecranDeLAdresse(chemin: string): Ecran {
+  const sansBarreFinale = chemin.length > 1 ? chemin.replace(/\/+$/, '') : chemin;
+  const trouve = (Object.entries(ADRESSES) as [Ecran, string][]).find(([, adresse]) => adresse === sansBarreFinale);
+  return trouve ? trouve[0] : 'meteo';
+}
+
+/** Marque des pas d'historique posés par l'appli : « retour » peut alors y revenir. */
+const ETAT_APPLI = { appli: true };
+
+export function useNavigation() {
+  const [ecran, setEcran] = useState<Ecran>(() => ecranDeLAdresse(location.pathname));
+
+  useEffect(() => {
+    const suivre = () => setEcran(ecranDeLAdresse(location.pathname));
+    addEventListener('popstate', suivre);
+    return () => removeEventListener('popstate', suivre);
+  }, []);
+
+  const aller = useCallback((cible: Ecran) => {
+    if (ADRESSES[cible] !== location.pathname) history.pushState(ETAT_APPLI, '', ADRESSES[cible]);
+    setEcran(cible);
+    scrollTo(0, 0);
+  }, []);
+
+  /** Revenir à l'écran précédent de l'appli, sinon à l'accueil. */
+  const revenir = useCallback(() => {
+    if ((history.state as typeof ETAT_APPLI | null)?.appli) {
+      history.back();
+      return;
+    }
+    history.replaceState(null, '', ADRESSES.meteo);
+    setEcran('meteo');
+  }, []);
+
+  return { ecran, aller, revenir };
+}

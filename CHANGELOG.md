@@ -25,6 +25,12 @@ source détaillée commit par commit.
   la passerelle elle-même) ; lien versionné à plusieurs minuteurs ; aucune
   permission réseau. CI dédiée : construction et tests, essai sur un
   téléphone virtuel Android 16, publication de l'APK en pré-version GitHub.
+- **Squelette de l'appli, première partie** (#5, D-013) : trois onglets
+  (Météo, Semaine, Compteurs, encore vides) et réglages derrière l'engrenage,
+  comme la maquette ; les 31 zones et leurs surfaces du plan 2026 ; mm/h et
+  doses habituelles par matériel (inconnus « — » au départ), « Deux lignes
+  dans un bloc » ; saisies vérifiées, gardées dans l'appareil et mises en
+  attente d'envoi au serveur.
 
 ### Sécurité
 
@@ -34,4 +40,3 @@ source détaillée commit par commit.
   annotation et annonce l'adresse et la version déployées. Jeton de
   déploiement à droits minimaux.
 
-Aucun code métier n'existe encore dans l'appli web.

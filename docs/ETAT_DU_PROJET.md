@@ -12,8 +12,8 @@ projet la met à jour.
 
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
-  les cinq registres (#1) et le prototype de la passerelle Android (#4).
-  **Aucun code métier dans l'appli web, aucun secret.**
+  les cinq registres (#1), le prototype de la passerelle Android (#4) et la
+  première partie du squelette de l'appli (#5). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -49,6 +49,17 @@ projet la met à jour.
   de sonner : l'Horloge (D-004, par défaut) et la passerelle elle-même
   (secours mis à l'essai). **Son essai sur le téléphone du porteur reste à
   faire : non vérifié.**
+- **Squelette applicatif, première partie (#5, étape 3, D-013)** : le cadre
+  de la maquette (trois onglets, Météo, Semaine et Compteurs, encore vides
+  avec un « Bientôt ici » ; les réglages derrière l'engrenage), les 31 zones
+  et leurs surfaces du plan 2026, les mm/h et doses habituelles par matériel
+  (inconnus, écrits « — », tant que la reprise du module n'est pas faite),
+  « Deux lignes dans un bloc ». Les saisies sont vérifiées, gardées dans
+  l'appareil (IndexedDB) et mises en attente d'envoi au serveur. **Restent
+  pour l'étape 3** : le serveur et la synchronisation, l'ouverture sans
+  réseau, l'export et l'import d'un fichier ; **attendent le « vas-y » exprès
+  du porteur** : la base du serveur sur Cloudflare, la reprise du matériel
+  et des mm/h depuis le module, le stockage des sauvegardes automatiques.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -58,9 +69,12 @@ projet la met à jour.
   mêmes contrôles (tests : 30) et, pour la passerelle, ses tests de logique
   (19), shellcheck et actionlint ; la construction Android, son lint et
   l'essai sur téléphone virtuel ne tournent que dans sa CI (pas de SDK
-  Android sur la machine de l'assistant), sorties collées dans la PR.
-- **Non vérifié à ce jour** : tout ce qui est du ressort du code de l'appli
-  web ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
+  Android sur la machine de l'assistant), sorties collées dans la PR. La
+  PR #5 rejoue en local lint, typage, tests (74), code mort, compilation,
+  poids (19,1 Ko hors polices), vérification Cloudflare à blanc et parcours
+  navigateur (36, téléphone et ordinateur) ; Lighthouse est joué par la CI.
+- **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
+  (rien n'est encore en ligne) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
   la page et notification échouées écran verrouillé, Horloge depuis Chrome
   échouée ; la passerelle n'est essayée que sur un téléphone virtuel) ; sur le
   Samsung, l'Horloge réglée par la passerelle et les économies d'énergie ; la
@@ -86,9 +100,10 @@ projet la met à jour.
   « Arrosage » ; (5) **installer la passerelle et faire l'essai de l'alarme**
   (30 minutes, téléphone seul, guide `appli-simplifiee/passerelle/essai-du-matin.md`),
   puis dire laquelle des deux façons de sonner il garde.
-- **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel et des
-  mm/h de la ferme réelle (lecture du module) ; Worker des alertes ; stockage
-  des sauvegardes ; toute autre création sur Cloudflare.
+- **Ce qui attend un « vas-y » exprès du porteur** : la base du serveur
+  (étape 3) ; reprise du matériel et des mm/h de la ferme réelle (lecture du
+  module) ; Worker des alertes ; stockage des sauvegardes ; toute autre
+  création sur Cloudflare.
 
 ## Ce qui existe
 
@@ -100,7 +115,7 @@ projet la met à jour.
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Code métier | ⬜ aucun dans l'appli web (page d'accueil vide seulement) |
+| Squelette de l'appli (étape 3) | 🟡 première partie (#5) : cadre, réglages, 31 zones, copie dans l'appareil ; serveur et synchronisation, sans réseau, export et import à suivre |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -112,4 +127,5 @@ projet la met à jour.
   protection de `main` posée par le porteur sur GitHub ; registres initiaux
   (#1) ; socle technique fusionné (#2) ; journal du déploiement filtré (#3).
 - **Nuit du 1er au 2 décembre 2026** — prototype de la passerelle Android
-  (#4) ; outillage et signature (D-012).
+  (#4) ; outillage et signature (D-012) ; squelette de l'appli, première
+  partie (#5, D-013).
