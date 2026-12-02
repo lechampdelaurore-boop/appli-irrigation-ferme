@@ -15,8 +15,8 @@ import { SuiviDesFins } from './ecrans/fin-arrosage.tsx';
 import { EcranIrriguer } from './ecrans/irriguer.tsx';
 import { EcranMeteo } from './ecrans/meteo.tsx';
 import { BandeauDesMinuteurs } from './ecrans/minuteurs.tsx';
-import { EcranSemaine } from './ecrans/onglets.tsx';
 import { EcranReglages } from './ecrans/reglages.tsx';
+import { EcranSemaine } from './ecrans/semaine.tsx';
 import { BandeauConnexion, BandeauRemplacements, PastilleHorsReseau } from './ecrans/synchro.tsx';
 import { Icone, type NomIcone } from './icones.tsx';
 import { capitale, ecrireHeure, ecrireJour } from './metier/dates.ts';
@@ -145,7 +145,7 @@ export function Appli() {
             </p>
           )}
 
-          <main class={ecran === 'meteo' ? 'page page-large' : 'page'}>
+          <main class={ecran === 'meteo' || ecran === 'semaine' ? 'page page-large' : 'page'}>
             <BandeauConnexion />
             <BandeauRemplacements />
             {ecran === 'meteo' && <EcranMeteo maintenant={maintenant} ouvrirReglages={() => aller('reglages')} />}

@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : nuit du 1er au 2 décembre 2026.
+Dernière mise à jour : 2 décembre 2026, au matin.
 
 Point d'entrée d'une reprise de travail : l'état **constaté** du dépôt, pas
 une intention. Le détail est dans `ROADMAP.md` et `DECISIONS.md`.
@@ -14,8 +14,8 @@ projet la met à jour.
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
-  page Météo (#12 et #13), le minuteur (#14) et l'alarme par la
-  passerelle (#15). **Aucun secret.**
+  page Météo (#12 et #13), le minuteur (#14), l'alarme par la
+  passerelle (#15) et le planning de la semaine (#16). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -164,6 +164,29 @@ projet la met à jour.
   la main. « Essayer l'alarme dans 1 minute » dans les réglages. Le choix
   final entre l'Horloge et la passerelle revient au porteur après son
   essai. **Le code de l'étape 6 est fini.**
+- **Planning de la semaine, 1re partie (#16, étape 7, D-024)** : l'onglet
+  Semaine, du lundi au dimanche, ouvert sur aujourd'hui, avec des flèches
+  pour changer de semaine et trois listes, « Aspersion »,
+  « Goutte-à-goutte » et « Toute la semaine ». Dans chacune des deux
+  premières, deux étapes : 1) cocher les zones arrosées de cette façon
+  cette semaine (« Tout cocher », « Tout décocher », « Annuler ») ; 2)
+  toucher leurs jours (sept pastilles) et régler le total de mm de la
+  semaine, que l'appli partage entre les jours touchés, à parts égales au
+  dixième, le reste au dernier jour ; chaque jour montre sa part, la ligne
+  sa durée. La part d'un jour se change à la main (le total se recalcule,
+  ce jour ne bouge plus) ; changer le total remet les parts à égalité ;
+  « Régler les mm de la semaine d'un coup » pour toutes les zones cochées,
+  une famille ou un bloc. Une ligne par zone, par façon et par semaine
+  (collection `planning`). En tête de l'étape 2, le déficit de la semaine
+  (plein champ et sous tunnel, jours passés lus puis prévision, « — » tant
+  que la prévision ne couvre pas la semaine) ; l'option « Proposer les mm
+  d'après la météo », éteinte par défaut, écrit son chiffre à côté de
+  celui du porteur, avec « Prendre ce chiffre ». « Toute la semaine » :
+  aujourd'hui, les jours suivants, les jours passés, avec les zones, leurs
+  parts et leurs durées, et les zones cochées sans jour signalées. **Restent
+  pour l'étape 7** : les cases « fait » et le minuteur relié au planning,
+  « Ce soir, au programmateur », la semaine suivante et la reprise
+  automatique (une PR chacun).
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -225,7 +248,11 @@ projet la met à jour.
   poids : 50,9 Ko hors polices) et Lighthouse mobile (performance 100,
   accessibilité 100, sur la page d’accueil) ; la passerelle y est simulée : le lien
   « intent: » est relevé tel que la page le donne à Chrome, et la page de
-  secours ouverte comme Chrome l'ouvrirait.
+  secours ouverte comme Chrome l'ouvrirait. La PR #16 rejoue en local les
+  mêmes contrôles (tests : 359 ; parcours navigateur : 150 réussis,
+  12 sautés, dont 14 nouveaux pour le planning ; poids : 58,3 Ko hors
+  polices) et Lighthouse mobile (performance 100, accessibilité 100, sur
+  la page d’accueil).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -255,7 +282,11 @@ projet la met à jour.
   qui ouvre la passerelle par le lien « intent: » juste après le toucher
   (sans bloquer ni demander), sa page de secours quand elle manque, l'appli
   installée sur l'écran d'accueil, l'Horloge du Samsung réglée par la
-  passerelle pour plusieurs minuteurs ensemble, et l'essai des réglages.
+  passerelle pour plusieurs minuteurs ensemble, et l'essai des réglages ;
+  le planning de la semaine sur le téléphone du porteur (les pastilles des
+  jours et les « − » « + » au doigt, le clavier des mm, la feuille des
+  parts), et le déficit de la semaine calculé sur une vraie lecture
+  d'Open-Meteo (les parcours navigateur la simulent).
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -299,6 +330,7 @@ projet la met à jour.
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
+| Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; restent les cases « fait » et le minuteur relié, le soir au programmateur, la semaine suivante et la reprise automatique |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -319,3 +351,7 @@ projet la met à jour.
   historique des précipitations (#13, D-021) ; minuteur : « Irriguer
   maintenant », minuteurs multiples, arrêt plus tôt (#14, D-022) ; alarme
   par la passerelle (#15, D-023).
+- **2 décembre 2026** — planning de la semaine, 1re partie : les deux
+  listes en deux étapes, totaux et parts, « Régler d'un coup », « Toute la
+  semaine », déficit de la semaine et option « Proposer les mm d'après la
+  météo » (#16, D-024).

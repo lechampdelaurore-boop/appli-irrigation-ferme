@@ -1,6 +1,6 @@
 # Roadmap de l'application d'irrigation de la ferme
 
-Dernière mise à jour : nuit du 1er au 2 décembre 2026. Construite d'après le cahier des
+Dernière mise à jour : 2 décembre 2026, au matin. Construite d'après le cahier des
 charges version 3 (§ 9, « Découpage proposé ») et la maquette version 17,
 validée par le porteur le 1er décembre 2026 à 21 h 56 (D-003). Quand le contrat
 et l'état réel divergent, l'état réel l'emporte et l'écart est signalé.
@@ -24,7 +24,7 @@ porteur ; tout écart se demande avant de commencer.
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
-| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | ⬜ | Opus 5.5 · Max |
+| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; restent les cases « fait » et le minuteur relié au planning, le soir au programmateur, la semaine suivante et la reprise automatique (une PR chacun) | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
@@ -67,7 +67,10 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    téléphone de François. Le soir au programmateur passe à l'étape 7, son
    rappel à l'étape 8 (D-022).
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones,
-   avec le soir au programmateur (D-022).
+   avec le soir au programmateur (D-022) : en cours, en quatre PR fusionnées
+   l'une après l'autre (D-024). Fait : #16, le planning à remplir. Suivent
+   les cases « fait » et le minuteur relié au planning, puis « Ce soir, au
+   programmateur », puis la semaine suivante et la reprise automatique.
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
 8. **Étape 9** (exports et bilan).
 9. **Étape 10** (recette finale).
@@ -283,7 +286,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   ligne. Le choix final entre l'Horloge et la sonnerie de la passerelle
   revient à François après son essai.
 
-### Étape 7 — Planning de la semaine ⬜
+### Étape 7 — Planning de la semaine 🟡 en cours (#16)
 
 - Contrat § 4.3 à § 4.5 bis : deux étapes (cocher, puis jours et mm), totaux
   partagés entre les jours, cases « fait », semaine suivante avec échange
@@ -296,6 +299,33 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   « Faire de jour cette fois ». Avec le planning arrivent aussi, dans le
   minuteur, la part du jour proposée, le « Démarrer » de la ligne du jour,
   la coche de la ligne à la fin et la zone suivante du planning.
+- **Découpage (D-024)** : quatre PR, fusionnées l'une après l'autre : le
+  planning à remplir ; les cases « fait » et le minuteur relié ; « Ce
+  soir, au programmateur » ; la semaine suivante et la reprise
+  automatique.
+- **Fait (#16, D-024)** : l'onglet Semaine, ouvert sur aujourd'hui, les
+  flèches d'une semaine à l'autre, et ses trois listes. « Aspersion » et
+  « Goutte-à-goutte », en deux étapes : cocher les zones (31 cases, « Tout
+  cocher », « Tout décocher », « Annuler »), puis toucher leurs jours et
+  régler le total de mm de la semaine, partagé entre les jours touchés à
+  parts égales au dixième, le reste au dernier jour ; la part et la durée
+  de chaque jour ; la part d'un jour changée à la main (le total se
+  recalcule) ; changer le total remet les parts à égalité ; « Régler les mm
+  de la semaine d'un coup » (toutes les zones cochées, une famille, un
+  bloc nord et sud). Une ligne par zone, par façon et par semaine
+  (collection `planning`, `src/metier/planning.ts`). Le déficit de la
+  semaine en tête de l'étape 2 et l'option « Proposer les mm d'après la
+  météo » (éteinte par défaut, dans la liste et dans les réglages), qui
+  écrit son total à côté de celui de François, avec « Prendre ce chiffre ».
+  « Toute la semaine » : aujourd'hui, les jours suivants, les jours passés,
+  les zones cochées sans jour signalées, et les arrosages du jour au
+  minuteur, hors planning.
+- **Reste** : les cases « fait » (prévu et arrosé, « en partie »,
+  « Démarrer le reste », « 14 faites sur 22 », zones d'hier), le
+  « Démarrer » de la ligne du jour et la part du jour dans le minuteur, la
+  semaine en sept colonnes sur l'ordinateur ; « Ce soir, au programmateur »
+  et « Fait cette nuit ? » ; la semaine suivante (échange nord/sud,
+  « Ligne au : nord ») et la reprise automatique.
 
 ### Étape 8 — Alertes météo 🔶
 

@@ -1543,3 +1543,394 @@ body:has(.feuille[open]) {
   padding: 0;
   font-weight: 700;
 }
+
+/* ===== Semaine : navigation, listes du planning et « Toute la semaine » (maquette version 17) ===== */
+.navigation-semaine {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bouton.fleche {
+  flex: none;
+  width: var(--cible);
+  padding: 0;
+}
+
+.nom-de-semaine {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--e1);
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.nom-de-semaine h2 {
+  margin: 0;
+  font: 700 1.0625rem/1.3 var(--f-ui);
+}
+
+.nom-de-semaine .etiquette {
+  margin-left: 0;
+  background: #ececec;
+  color: var(--ink2);
+}
+
+.etiquette.cette-semaine,
+.etiquette.jour,
+.etiquette.aujourdhui {
+  background: var(--tile);
+  color: var(--ok-ink);
+}
+
+.etiquette.nuit {
+  gap: var(--e1);
+  align-items: center;
+  background: #ececec;
+  color: var(--ink2);
+}
+
+.titre-section {
+  margin: var(--e2) 0 0;
+  font: 500 1.2rem/1.25 var(--f-title);
+}
+
+.bloc h3 {
+  margin: 0;
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.rangee-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+
+.rangee-boutons .bouton {
+  flex: 1 1 140px;
+}
+
+/* Les deux étapes d'une liste : un numéro vert, un titre, une explication */
+.etape {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.numero-d-etape {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--sur-green);
+  font: 700 1rem/1 var(--f-ui);
+}
+
+.etape h2 {
+  margin: 0;
+  font: 500 1.2rem/1.25 var(--f-title);
+}
+
+/* « Proposer les mm d'après la météo » : un interrupteur */
+.case.interrupteur {
+  align-items: flex-start;
+}
+
+.case.interrupteur input[role="switch"] {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid var(--anth);
+  border-radius: 999px;
+  background: #ececec;
+  appearance: none;
+  cursor: pointer;
+}
+
+.case.interrupteur input[role="switch"]::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--anth);
+  content: "";
+  transition: transform 0.15s;
+}
+
+.case.interrupteur input[role="switch"]:checked {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.case.interrupteur input[role="switch"]:checked::before {
+  background: var(--sur-green);
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case.interrupteur input[role="switch"]::before {
+    transition: none;
+  }
+}
+
+/* « Régler les mm de la semaine d'un coup » */
+.regler-d-un-coup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) 10px;
+  align-items: flex-end;
+}
+
+.regler-d-un-coup .champ:first-child {
+  flex: 1 1 200px;
+}
+
+.regler-d-un-coup .champ-chiffre {
+  width: 96px;
+}
+
+.etire-tout {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.champ select {
+  width: 100%;
+  min-height: var(--cible);
+  padding: 0 var(--e3);
+  border: 1.5px solid #8c8c8c;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 400 1rem/1.2 var(--f-body);
+}
+
+/* Une zone à l'étape 2 : son total de la semaine, ses parts et ses sept jours */
+.zones-du-planning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.zone-du-planning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e2);
+  align-items: center;
+  min-width: 0;
+  padding: var(--e2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+
+.zone-du-planning.sans-jour {
+  background: #fafafa;
+}
+
+.zone-du-planning > .bouton {
+  justify-self: start;
+}
+
+.nom-de-zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.nom-de-zone .etiquette {
+  margin-left: 0;
+}
+
+.total-de-semaine {
+  display: flex;
+  gap: var(--e1);
+  align-items: center;
+}
+
+.total-de-semaine .pas {
+  flex: none;
+  width: var(--cible);
+  height: var(--cible);
+  padding: 0;
+  border: 1.5px solid var(--anth);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.5rem/1 var(--f-ui);
+  cursor: pointer;
+}
+
+.total-de-semaine .pas:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.total-de-semaine .champ-chiffre {
+  width: 76px;
+  font-size: 1.25rem;
+}
+
+.total-de-semaine .sous {
+  margin-left: 6px;
+  line-height: 1.15;
+}
+
+.parts-et-duree {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts-et-duree b {
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.jours-de-zone {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.jour-de-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  border: 1.5px solid #8c8c8c;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.0625rem/1.1 var(--f-ui);
+  cursor: pointer;
+}
+
+.jour-de-zone small {
+  color: var(--ink);
+  font: 500 1rem/1.1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.jour-de-zone[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--ok-ink);
+}
+
+.jour-de-zone.aujourdhui {
+  box-shadow: 0 0 0 3px var(--anth);
+}
+
+.indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  align-items: center;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--water-bg);
+  color: var(--water-ink);
+}
+
+/* La feuille des parts : un champ par jour coché */
+.part-du-jour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.part-du-jour label {
+  font: 500 1rem/1.3 var(--f-ui);
+}
+
+.rangee {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* « Toute la semaine » : les jours, l'un sous l'autre sur le téléphone */
+.jour-de-la-semaine.aujourdhui {
+  outline: 2px solid var(--green);
+}
+
+.jour-de-la-semaine h3 .etiquette {
+  font-size: 1rem;
+}
+
+.lignes-du-jour {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ligne-du-jour {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.ligne-du-jour:last-child {
+  border-bottom: 0;
+}
+
+.ligne-du-jour > b {
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.ligne-du-jour .sous {
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre-de-ligne {
+  color: var(--ink);
+}
+
+/* Sur l'ordinateur : la ligne d'une zone en colonnes, comme dans la maquette */
+@media (min-width: 64rem) {
+  .zone-du-planning {
+    grid-template-columns: minmax(8rem, 10rem) auto minmax(8rem, 10rem) minmax(22rem, 1fr);
+    gap: var(--e2) 12px;
+    padding: 10px;
+  }
+
+  .zone-du-planning > :nth-child(n + 5) {
+    grid-column: 1 / -1;
+  }
+
+  .zone-du-planning > .bouton {
+    grid-column: 4;
+  }
+
+  .parts-et-duree {
+    display: block;
+  }
+
+  .parts-et-duree .sous {
+    display: block;
+  }
+}

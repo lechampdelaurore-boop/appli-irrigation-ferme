@@ -27,7 +27,7 @@ export type PluiePrevue = { mm: number };
 export const PLUIE_NOTEE_MM_MAX = 500;
 /** Un pluviomètre se lit au dixième de mm au mieux. */
 const DECIMALES_DE_PLUIE = 1;
-const DIXIEMES_PAR_MM = 10;
+export const DIXIEMES_PAR_MM = 10;
 /** Écart toléré sur des mm ramenés en dixièmes (calcul en virgule flottante), bien sous le dixième. */
 const TOLERANCE = 1e-6;
 /** Aucune pluie avant l'an 2000 ni après 2100 : ce serait une erreur de saisie. */

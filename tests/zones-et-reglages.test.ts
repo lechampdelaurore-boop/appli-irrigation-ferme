@@ -10,8 +10,10 @@ import {
   cleDose,
   cleMmParHeure,
   cleSurface,
+  CLE_PROPOSER_MM,
   CLE_SONNERIE,
   DOSE_MM_MAX,
+  doseHabituelleDe,
   estReglageValide,
   MATERIELS,
   materielDe,
@@ -132,8 +134,22 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo et l’alarme', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 2);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme et la proposition des mm', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 3);
+  });
+
+  it('« Proposer les mm d’après la météo » : éteint au départ, un seul réglage pour toute l’appli (§ 4.3)', () => {
+    assert.equal(valeurDuReglage(CLE_PROPOSER_MM, rien), false);
+    assert.equal(valeurDuReglage(CLE_PROPOSER_MM, () => true), true);
+    for (const refusee of ['oui', 1, null, undefined]) assert.ok(!estReglageValide(CLE_PROPOSER_MM, refusee), String(refusee));
+  });
+
+  it('la dose habituelle d’une zone : celle de son matériel, ou inconnue', () => {
+    assert.equal(doseHabituelleDe(zone('B2n'), 'aspersion', rien), null);
+    const lire = (cle: string) => (cle === cleDose(materielDe(zone('T3'), 'aspersion')) ? 14 : cle === cleDose(materielDe(zone('B2n'), 'goutte-a-goutte')) ? 9 : undefined);
+    assert.equal(doseHabituelleDe(zone('T3'), 'aspersion', lire), 14);
+    assert.equal(doseHabituelleDe(zone('B2n'), 'aspersion', lire), null, 'l’aspersion des blocs a son propre matériel');
+    assert.equal(doseHabituelleDe(zone('T3'), 'goutte-a-goutte', lire), 9, 'un seul goutte-à-goutte partout');
   });
 
   it('l’alarme de fin d’arrosage : l’Horloge par la passerelle au départ (D-004), un choix parmi trois', () => {

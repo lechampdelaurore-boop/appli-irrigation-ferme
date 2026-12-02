@@ -17,9 +17,10 @@
 import { jourEnChiffres } from './dates.ts';
 import { dureeEnMinutes } from './duree.ts';
 import { arrondir } from './meteo.ts';
-import { ecrireNombre, lireNombre } from './nombres.ts';
+import { lireDesMm } from './mm.ts';
+import { ecrireNombre } from './nombres.ts';
 import { estAuDixieme } from './pluie.ts';
-import { cleDeuxLignes, cleDose, DOSE_MM_MAX, materielDe, MM_PAR_HEURE_MAX, mmParHeureDe, SONNERIES, valeurDuReglage, type Facon, type Sonnerie } from './reglages.ts';
+import { cleDeuxLignes, DOSE_MM_MAX, doseHabituelleDe, FACONS, materielDe, MM_PAR_HEURE_MAX, mmParHeureDe, SONNERIES, valeurDuReglage, type Facon, type Sonnerie } from './reglages.ts';
 import { MILLISECONDES_PAR_HEURE, MILLISECONDES_PAR_MINUTE, MILLISECONDES_PAR_SECONDE, MINUTES_PAR_HEURE, MINUTES_PAR_JOUR, SECONDES_PAR_MINUTE } from './temps.ts';
 import { ZONES, zoneParId, type Zone } from './zones.ts';
 
@@ -35,7 +36,6 @@ export const COLLECTION_ARROSAGES = 'arrosages';
  */
 export type Alarme = Sonnerie;
 const ALARMES: readonly Alarme[] = SONNERIES;
-const FACONS: readonly Facon[] = ['aspersion', 'goutte-a-goutte'];
 
 export type Arrosage = {
   /** L'identifiant de la zone (« B1n », « T3 »). */
@@ -202,20 +202,18 @@ export type DoseProposee = { mm: number | null; origine: string };
  * comme dans la maquette. Sans dose habituelle, rien n'est proposé.
  */
 export function doseProposee(zone: Zone, facon: Facon, lire: (cle: string) => unknown): DoseProposee {
-  const dose = valeurDuReglage(cleDose(materielDe(zone, facon)), lire);
-  return typeof dose === 'number' ? { mm: dose, origine: 'dose habituelle de la semaine, à corriger si besoin' } : { mm: null, origine: 'aucune dose habituelle notée dans les réglages' };
+  const dose = doseHabituelleDe(zone, facon, lire);
+  return dose !== null ? { mm: dose, origine: 'dose habituelle de la semaine, à corriger si besoin' } : { mm: null, origine: 'aucune dose habituelle notée dans les réglages' };
 }
 
 export type LectureDesMm = { ok: true; mm: number } | { ok: false; message: string };
 
-/** Lit les mm tapés pour un arrosage. Rien n'est arrondi en douce : plus d'une décimale est refusé, avec ce qu'il faut écrire. */
+/** Lit les mm tapés pour un arrosage (la règle commune des mm tapés, src/metier/mm.ts). */
 export function lireLesMm(texte: string): LectureDesMm {
-  const lecture = lireNombre(texte);
-  if (lecture.ok && lecture.valeur === null) return { ok: false, message: 'Écrivez les mm de cet arrosage, par exemple 8.' };
-  if (!lecture.ok || lecture.valeur === null || lecture.valeur <= 0) return { ok: false, message: 'Ces mm ne se lisent pas : écrivez un nombre plus grand que 0, par exemple 8 ou 6,5.' };
-  if (lecture.valeur > MM_PAR_ARROSAGE_MAX) return { ok: false, message: `Plus de ${MM_PAR_ARROSAGE_MAX} mm en un arrosage ? Vérifiez le chiffre.` };
-  if (!estMmDArrosage(lecture.valeur)) return { ok: false, message: 'Écrivez les mm avec une décimale au plus, par exemple 6,5.' };
-  return { ok: true, mm: lecture.valeur };
+  const lecture = lireDesMm(texte, MM_PAR_ARROSAGE_MAX, `Plus de ${MM_PAR_ARROSAGE_MAX} mm en un arrosage ? Vérifiez le chiffre.`);
+  if (!lecture.ok) return lecture;
+  if (lecture.mm === null) return { ok: false, message: 'Écrivez les mm de cet arrosage, par exemple 8.' };
+  return { ok: true, mm: lecture.mm };
 }
 
 /** Un départ prêt (mm lus, mm/h connu, durée possible, zone libre), ou ce qui l'empêche. */

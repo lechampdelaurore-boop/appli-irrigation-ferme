@@ -801,3 +801,98 @@ quand la passerelle manque ou refuserait le lien (voir plus bas).
   Chrome rouvre la page de secours : elle se dit alors dans une feuille, et
   non d'avance dans la carte ; pas de message « Minuteur démarré » au
   départ : la barre des minuteurs en cours, en haut de l'écran, le montre.
+
+## D-024 — Planning de la semaine : une ligne par zone, par façon et par semaine ; le total partagé entre les jours cochés ; la météo à côté, jamais à la place
+
+Prise le 2 décembre 2026 au matin par l'assistant (fil de l'étape 7,
+première PR, #16), sur l'option recommandée, dans le cadre du contrat
+§ 4.3, de D-007, D-008, D-010 et D-022, et de la maquette version 17
+(Semaine : « Aspersion », « Goutte-à-goutte », « Toute la semaine »).
+
+- **L'étape 7 en quatre PR**, fusionnées l'une après l'autre : 1) celle-ci,
+  le planning à remplir (les deux listes en deux étapes, les totaux et les
+  parts, « Régler d'un coup », « Toute la semaine », le déficit de la
+  semaine et l'option « Proposer les mm d'après la météo ») ; 2) les cases
+  « fait » et le minuteur relié au planning (§ 4.2 point 1, § 4.2 ter,
+  § 4.4) ; 3) « Ce soir, au programmateur » (§ 4.2 bis, D-022) ; 4) la
+  semaine suivante et la reprise automatique (§ 4.5, § 4.5 bis).
+- **Une ligne par zone, par façon d'arroser et par semaine**, dans la
+  collection `planning`. Son identifiant dit le lundi, la liste et la zone
+  (`2026-11-30.aspersion.B1n`) ; sa valeur, les sept jours du lundi au
+  dimanche (chaque jour : non touché, touché, ou touché avec une part
+  écrite à la main, en mm) et le total de la semaine (en mm, ou vide s'il
+  n'est pas connu). Cocher une zone à l'étape 1 crée sa ligne ; la décocher
+  l'efface (« Annuler » la remet). La plus récente gagne, ligne par ligne,
+  comme partout (D-014). Les règles de la ligne sont communes à l'appli, au
+  serveur et au fichier de sauvegarde (`src/metier/planning.ts`) : un
+  lundi, une façon et une zone connues, sept jours, des mm au dixième, au
+  plus 500 mm (le plafond de la dose habituelle, D-013), une part à la
+  main seulement avec un total connu, et des parts à la main qui ne
+  dépassent jamais le total (elles le font exactement quand tous les jours
+  touchés sont à la main). La liste des collections change, et avec elle
+  la signature des règles : les appareils relisent une fois tout le
+  serveur (D-014).
+- **Le partage du total** (§ 4.3, D-010) : le total, moins les parts
+  écrites à la main, se partage à parts égales entre les autres jours
+  touchés ; chaque part est arrondie au dixième le plus proche et le
+  dernier jour prend ce qui reste (30 mm sur 3 jours = 10 + 10 + 10 ;
+  10 mm = 3,3 + 3,3 + 3,4 ; 11 mm = 3,7 + 3,7 + 3,6). **Précision** :
+  quand cet arrondi ne laisserait rien au dernier jour (quelques dixièmes
+  sur beaucoup de jours), les parts sont arrondies au dixième inférieur
+  (1,1 mm sur 7 jours = six fois 0,1 puis 0,5) : jamais de part sous 0, et
+  la somme des parts fait toujours le total. Un total inconnu donne des
+  parts « — », jamais inventées.
+- **Les gestes** (§ 4.3) : une zone cochée part de la dose habituelle de
+  sa façon (D-013), sans jour ; toucher un jour le met ou l'enlève, et les
+  jours non modifiés se re-partagent le total ; changer le total (champ,
+  « − » et « + » d'un mm) remet les parts à égalité, et l'écran le dit ;
+  « Changer la part d'un jour » ouvre une feuille, un champ par jour
+  touché : un jour changé est « modifiée à la main », ne bouge plus quand
+  on touche un autre jour, et le total se recalcule ; tous les jours à la
+  main, le total est leur somme ; « Remettre des parts égales » garde le
+  total. Quand un jour ajouté ne recevrait rien (toutes les parts déjà à
+  la main), les parts reviennent à égalité, et l'écran le dit. Une zone
+  cochée sans jour est signalée à l'étape 2 et dans « Toute la semaine ».
+- **« Régler les mm de la semaine d'un coup »** règle des totaux de
+  semaine, sur les zones déjà cochées de la liste : toutes, une famille
+  (tous les B, tous les BF, tous les T) ou un bloc, nord et sud ; les parts
+  reviennent à égalité. Il ne coche aucune zone.
+- **Le déficit de la semaine** (D-007) aide à décider, en tête de
+  l'étape 2 : plein champ (total ET0 − total pluie, jamais sous 0) et sous
+  tunnel (ET0 × 0,80, sans pluie), du lundi au dimanche. Pour la semaine en
+  cours, **les jours déjà passés comptent ce qui a été lu** (avec la pluie
+  notée au pluviomètre quand elle existe, D-021) **et les jours à venir la
+  prévision** : c'est le même total de la semaine, avec de vrais chiffres
+  là où on les a. « — » tant que la prévision (7 jours) ne couvre pas toute
+  la semaine (la semaine suivante ne se calcule donc que le dimanche), ou
+  sans lecture ; pour une semaine passée, l'écran renvoie aux 7 derniers
+  jours de la page Météo. C'est une information, pas une consigne.
+- **L'option « Proposer les mm d'après la météo »** (§ 4.3) : un réglage
+  comme les autres (`planning.proposer-mm`, éteint par défaut, le même sur
+  les deux appareils ; version des règles 4), qui s'allume dans les
+  réglages ou d'un toucher dans la liste. Allumée, chaque zone montre son
+  total à côté de celui de la météo (« Semaine : vous 18 mm · météo
+  22,3 mm ») avec « Prendre ce chiffre » ; le chiffre est le déficit de la
+  semaine, plein champ pour les blocs B et BF, sous tunnel pour T1 à T4,
+  au dixième ; il ne remplace jamais le total sans ce geste ; sinon
+  « Vous : 18 mm · Météo : — » avec la raison.
+- **« Toute la semaine »** s'ouvre d'abord, sur la semaine en cours :
+  aujourd'hui, puis les jours suivants, puis les jours passés, l'un sous
+  l'autre ; chaque jour donne ses zones, de l'aspersion au goutte-à-goutte
+  dans l'ordre des zones, avec la part et la durée (« Aspersion de nuit ·
+  6 mm · 1 h 00 » pour les blocs B et BF, qui passent au programmateur ;
+  les tunnels et le goutte-à-goutte se font de jour). Les arrosages au
+  minuteur d'aujourd'hui y restent notés, hors planning (D-022).
+- **Repoussé aux PR suivantes de l'étape 7** : les cases « fait », les deux
+  chiffres « prévu » et « arrosé », le compteur « 14 faites sur 22 », le
+  « Démarrer » de la ligne du jour, la part du jour proposée dans
+  « Irriguer maintenant » et la zone suivante du planning (PR 2) ; la
+  semaine en sept colonnes sur l'ordinateur, avec la carte d'aujourd'hui
+  (PR 2) ; « Ce soir, au programmateur » et « Fait cette nuit ? » (PR 3) ;
+  la semaine suivante, « Ligne au : nord » et la reprise automatique
+  (PR 4). Le rappel du soir reste à l'étape 8 (D-022).
+- **Écarts à la maquette** : « Il y a 2 semaines » (et plus) plutôt que
+  « Semaine passée » pour les semaines plus anciennes que la précédente ;
+  le déficit de la semaine suivante calculé dès que la prévision la couvre
+  (le dimanche), au lieu d'être toujours « — » ; l'interrupteur de l'option
+  aussi dans les réglages (carte « Proposer les mm d'après la météo »).

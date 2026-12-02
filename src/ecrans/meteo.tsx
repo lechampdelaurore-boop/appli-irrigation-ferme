@@ -62,8 +62,8 @@ function joursDe(lecture: LectureMeteo, aujourdHui: string, decalage: number, no
 /** La pluie d'un jour dans le déficit : la mesurée si elle est notée, sinon celle du modèle (§ 4.8). */
 const pluieDuJour = (j: JourAffiche) => pluieRetenue(j.chiffres?.pluieMm ?? null, j.mesureeMm);
 
-/** Les pluies notées au pluviomètre, par jour. */
-function pluiesNotees(magasin: Magasin): Map<string, PluieNotee> {
+/** Les pluies notées au pluviomètre, par jour (aussi pour le déficit de la semaine du planning). */
+export function pluiesNotees(magasin: Magasin): Map<string, PluieNotee> {
   return new Map(magasin.lignes(COLLECTION_PLUIES).flatMap(({ id, valeur }) => (estPluieNoteeValide(id, valeur) ? [[id, valeur] as const] : [])));
 }
 

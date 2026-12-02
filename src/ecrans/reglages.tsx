@@ -1,11 +1,11 @@
 /**
  * Les réglages (cahier des charges, § 6 ; maquette version 17) : la commune
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
- * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; l'état des
- * données de l'appareil ; le fichier de sauvegarde ; le compte (« Fermer la
- * session »). Les autres rubriques de la maquette (semaine, alertes,
- * programmateur, sauvegarde automatique, exports tableur) arrivent avec
- * leurs étapes.
+ * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; « Proposer
+ * les mm d'après la météo » ; l'état des données de l'appareil ; le fichier
+ * de sauvegarde ; le compte (« Fermer la session »). Les autres rubriques de
+ * la maquette (nouvelle semaine, alertes, programmateur, sauvegarde
+ * automatique, exports tableur) arrivent avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -28,6 +28,7 @@ import {
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
 import { CarteAlarme } from './alarme.tsx';
 import { CarteMeteo } from './commune.tsx';
+import { InterrupteurProposerMm } from './planning.tsx';
 import { CarteCompte } from './compte.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
@@ -224,6 +225,20 @@ function CarteSurfaces() {
   );
 }
 
+/** « Proposer les mm d'après la météo » : une seule fois pour toute l'appli (§ 4.3, maquette). */
+function CarteProposerMm() {
+  return (
+    <section class="bloc" aria-labelledby="titre-proposer-mm">
+      <h2 id="titre-proposer-mm">Proposer les mm d’après la météo</h2>
+      <InterrupteurProposerMm />
+      <p class="sous">
+        Le chiffre de la météo s’affiche à côté du vôtre dans la Semaine, jamais à sa place : total de la semaine = ET0 de la semaine moins la pluie de la semaine (prévue, ou
+        lue pour les jours déjà passés), partagé ensuite entre les jours cochés comme votre chiffre ; sous tunnel, ET0 × 0,80 sans retirer la pluie.
+      </p>
+    </section>
+  );
+}
+
 function CarteDonnees() {
   const magasin = useMagasin();
   // Ce que l'appli écrit seule (la pluie prévue gardée la veille) part aussi, sans être une saisie (D-021).
@@ -244,6 +259,7 @@ export function EcranReglages() {
   return (
     <>
       <CarteMeteo />
+      <CarteProposerMm />
       <CarteMateriel />
       <CarteDeuxLignes />
       <CarteAlarme />
