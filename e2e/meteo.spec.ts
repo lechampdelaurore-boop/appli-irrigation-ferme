@@ -60,7 +60,7 @@ test('aujourd’hui, les 7 prochains jours et les 7 derniers jours : pluie, ET0,
   const { erreurs } = await ouvrir(page);
   await choisirExempleville(page);
 
-  // Une seule demande, pour la position de la commune : 7 jours passés, aujourd'hui et 7 à venir, modèle « Automatique ».
+  // Une seule demande, pour la position de la commune : 90 jours passés (pour l’historique des précipitations), aujourd'hui et 7 à venir, modèle « Automatique ».
   expect(demandes.previsions).toHaveLength(1);
   const demande = demandes.previsions[0]!;
   expect(Object.fromEntries(demande.searchParams)).toEqual({
@@ -68,7 +68,7 @@ test('aujourd’hui, les 7 prochains jours et les 7 derniers jours : pluie, ET0,
     longitude: '2.5',
     daily: 'et0_fao_evapotranspiration,precipitation_sum,temperature_2m_min,temperature_2m_max,wind_speed_10m_mean,wind_gusts_10m_max,wind_direction_10m_dominant,weather_code',
     timezone: 'Europe/Paris',
-    past_days: '7',
+    past_days: '90',
     forecast_days: '8',
   });
 

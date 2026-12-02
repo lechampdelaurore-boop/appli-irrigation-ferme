@@ -13,14 +13,19 @@ import { Icone } from '../icones.tsx';
 import { ecrireJourDuMois } from '../metier/calendrier.ts';
 import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
 import { ecrireQuand } from '../metier/dates.ts';
+import { COLLECTION_PLUIES } from '../metier/pluie.ts';
 import { REGLAGES } from '../metier/reglages.ts';
 
-/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié » : ce qui a changé, en mots. */
+/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié », « Pluie notée du 1er décembre modifiée » : ce qui a changé, en mots. */
 function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
   if (r.collection === COLLECTION_RELEVES) {
     const releve = magasin.valeur(r.collection, r.id);
     return estReleveValide(releve) ? `Relevé « ${nomDuCompteur(releve.compteur)} » du ${ecrireJourDuMois(releve.dateHeure)} modifié` : 'Un relevé de compteur supprimé';
+  }
+  if (r.collection === COLLECTION_PLUIES) {
+    const jour = ecrireJourDuMois(`${r.id}T00:00`);
+    return magasin.valeur(r.collection, r.id) === undefined ? `Pluie notée du ${jour} supprimée` : `Pluie notée du ${jour} modifiée`;
   }
   return `${r.id} modifié`;
 }

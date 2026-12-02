@@ -2,15 +2,17 @@
  * La lecture de la météo par l'appareil (cahier des charges, § 4.1 ; § 7
  * quinquies ; D-020) : rien sans commune, une lecture à l'ouverture et sur
  * « Actualiser », la dernière lecture gardée et visible sans réseau, une
- * seule lecture à la fois. Open-Meteo est simulé ; la commune est fictive.
+ * seule lecture à la fois ; chaque lecture garde la pluie prévue pour demain
+ * (§ 4.8, D-021). Open-Meteo est simulé ; la commune est fictive.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Magasin, persistanceEnMemoire } from '../src/donnees/magasin.ts';
 import { chercherCommunes, LecteurMeteo, type Telecharger } from '../src/donnees/meteo.ts';
 import { ADRESSE_DES_COMMUNES, ADRESSE_DES_PREVISIONS, type Lieu } from '../src/metier/meteo.ts';
+import { COLLECTION_PREVISIONS } from '../src/metier/pluie.ts';
 import { CLE_COMMUNE } from '../src/metier/reglages.ts';
-import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
+import { MILLISECONDES_PAR_JOUR, MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 
 const DEPART = Date.parse('2026-12-02T07:00:00+01:00');
 const EXEMPLEVILLE: Lieu = { nom: 'Exempleville', precision: 'Exemple-Atlantique', latitude: 46.5, longitude: 2.5 };
@@ -26,6 +28,11 @@ function previsions(et0Mm: number, sansVent = false) {
   };
   if (sansVent) delete daily.wind_speed_10m_mean;
   return { timezone: 'Europe/Paris', daily };
+}
+
+/** Une réponse d'Open-Meteo dont on choisit les jours et leur pluie (`null` : inconnue). */
+function pluies(jours: Record<string, number | null>) {
+  return Response.json({ timezone: 'Europe/Paris', daily: { time: Object.keys(jours), precipitation_sum: Object.values(jours) } });
 }
 
 /** Un Open-Meteo simulé : chaque demande est notée ; la réponse se règle à la demande. */
@@ -95,7 +102,14 @@ describe('lire la météo', () => {
         ['2026-12-03', 1, 2, 12, null],
       ],
     );
-    assert.equal(magasin.envoisEnAttente().length, 1, 'la lecture reste dans l’appareil : seule la commune part au serveur');
+    assert.deepEqual(
+      magasin.envoisEnAttente().map((l) => [l.collection, l.id, l.valeur]),
+      [
+        ['reglages', CLE_COMMUNE, EXEMPLEVILLE],
+        [COLLECTION_PREVISIONS, '2026-12-03', { mm: 2 }],
+      ],
+      'la lecture reste dans l’appareil : seules la commune et la pluie prévue pour demain partent au serveur',
+    );
   });
 
   it('une lecture de moins d’un quart d’heure n’est pas refaite à l’ouverture ; « Actualiser » la refait toujours', async () => {
@@ -199,6 +213,66 @@ describe('lire la météo', () => {
     assert.equal(new URL(reseau.demandes[1]!).searchParams.get('latitude'), '45.25');
     assert.equal(meteo.lecture?.latitude, 45.25);
     assert.equal(meteo.lecture?.jours[0]?.et0Mm, 2.5);
+  });
+});
+
+describe('garder la pluie prévue pour demain (§ 4.8, D-021)', () => {
+  /** Les pluies prévues gardées, par jour. */
+  const gardees = (magasin: Magasin) => Object.fromEntries(magasin.lignes(COLLECTION_PREVISIONS).map((l) => [l.id, l.valeur]));
+
+  it('chaque lecture garde la pluie annoncée pour demain, à la ferme, comme une ligne de données', async () => {
+    const { magasin, meteo } = await appareil();
+    await magasin.modifier('reglages', CLE_COMMUNE, EXEMPLEVILLE);
+    await meteo.lire();
+    assert.deepEqual(gardees(magasin), { '2026-12-03': { mm: 2 } }, 'demain seulement : ni aujourd’hui ni les autres jours');
+  });
+
+  it('la même annonce n’écrit rien de nouveau ; une annonce changée le même jour remplace la précédente', async () => {
+    const { magasin, meteo, reseau, avancer } = await appareil();
+    await magasin.modifier('reglages', CLE_COMMUNE, EXEMPLEVILLE);
+    await meteo.lire();
+    const ecriteLe = () => magasin.lignes(COLLECTION_PREVISIONS)[0]?.modifieLe;
+    const premiere = ecriteLe();
+    avancer(20 * MILLISECONDES_PAR_MINUTE);
+    await meteo.lire(true);
+    assert.equal(ecriteLe(), premiere, 'rien n’a changé : la ligne n’est pas réécrite');
+    reseau.regler(() => Promise.resolve(pluies({ '2026-12-02': 0, '2026-12-03': 6.5 })));
+    avancer(20 * MILLISECONDES_PAR_MINUTE);
+    await meteo.lire(true);
+    assert.deepEqual(gardees(magasin), { '2026-12-03': { mm: 6.5 } }, 'la dernière annonce de la veille');
+  });
+
+  it('le lendemain, c’est le jour d’après qui est gardé ; l’annonce de la veille ne bouge plus', async () => {
+    const { magasin, meteo, reseau, avancer } = await appareil();
+    await magasin.modifier('reglages', CLE_COMMUNE, EXEMPLEVILLE);
+    await meteo.lire();
+    avancer(MILLISECONDES_PAR_JOUR);
+    reseau.regler(() => Promise.resolve(pluies({ '2026-12-03': 9.5, '2026-12-04': 1 })));
+    await meteo.lire(true);
+    assert.deepEqual(gardees(magasin), { '2026-12-03': { mm: 2 }, '2026-12-04': { mm: 1 } });
+  });
+
+  it('une pluie annoncée inconnue n’est pas gardée : jamais un zéro inventé', async () => {
+    const { magasin, meteo, reseau } = await appareil();
+    await magasin.modifier('reglages', CLE_COMMUNE, EXEMPLEVILLE);
+    reseau.regler(() => Promise.resolve(pluies({ '2026-12-02': 0, '2026-12-03': null })));
+    await meteo.lire();
+    assert.equal(meteo.etat, 'a-jour');
+    assert.deepEqual(gardees(magasin), {});
+  });
+
+  it('une lecture écartée (la commune a changé entre-temps) ne garde rien', async () => {
+    const { magasin, meteo, reseau } = await appareil();
+    await magasin.modifier('reglages', CLE_COMMUNE, EXEMPLEVILLE);
+    const reponse = enAttente();
+    reseau.regler(() => reponse.promesse);
+    const lecture = meteo.lire(true);
+    await magasin.modifier('reglages', CLE_COMMUNE, AUTREVILLE);
+    reseau.regler(() => Promise.resolve(pluies({ '2026-12-02': 0, '2026-12-03': null })));
+    reponse.tenir(pluies({ '2026-12-02': 0, '2026-12-03': 9.5 }));
+    await lecture;
+    assert.equal(meteo.lecture?.latitude, 45.25);
+    assert.deepEqual(gardees(magasin), {});
   });
 });
 

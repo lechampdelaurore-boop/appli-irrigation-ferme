@@ -547,3 +547,66 @@ l'étape 5, PR #12), sur l'option recommandée, dans le cadre du contrat
   cherché.
 - **Arrivent ensuite** : « Noter la pluie » et l'historique des
   précipitations (seconde PR de l'étape 5).
+
+## D-021 — Pluie : la mesurée remplace l'estimée dans le déficit, la prévue est gardée la veille, l'historique ne mélange rien
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 5, PR #13), sur l'option recommandée, dans le cadre du contrat
+§ 4.8 et de la maquette version 17 (« Noter la pluie », « Historique des
+précipitations »).
+
+- **La pluie notée** (« mesurée », au pluviomètre) : une ligne par jour,
+  dans la collection `pluies` (l'identifiant est le jour), avec les mm (de
+  0 à 500, au dixième, virgule acceptée, rien n'est arrondi en douce) et
+  une note facultative. Le jour : aujourd'hui par défaut, hier d'un
+  toucher, ou un autre jour passé au calendrier ; jamais un jour à venir.
+  0 mm se note (« vérifié, rien n'est tombé »), ce qui n'est pas la même
+  chose qu'une pluie non notée. Une pluie notée sur un jour qui en a déjà
+  une la remplace, et la feuille le dit avant. Elle se modifie (même son
+  jour, si elle a été notée au mauvais : elle quitte alors l'ancien) et se
+  supprime sans confirmation, comme dans la maquette. Elle passe à l'autre
+  appareil et dans le fichier de sauvegarde comme toute donnée ; changée
+  plus tard sur l'autre appareil, la plus récente gagne et l'appli le dit
+  (D-014).
+- **Elle remplace l'estimation du modèle pour ce jour dans le déficit**
+  (§ 4.8) : la tuile « Pluie mesurée aujourd'hui », et les 7 derniers jours
+  (le jour marqué « pluie mesurée », le cumul, la phrase qui dit combien de
+  jours ont leur pluie mesurée). C'est le seul endroit où une nature en
+  remplace une autre : l'historique les garde séparées.
+- **La pluie prévue, gardée la veille** : chaque lecture de la météo garde
+  la pluie annoncée pour le lendemain du jour de la lecture, à la ferme,
+  dans la collection `previsions` (une ligne par jour : les mm). Une
+  lecture plus tardive du même jour la remplace si l'annonce a changé :
+  l'historique garde la dernière annonce de la veille. Une pluie annoncée
+  inconnue n'est pas gardée (jamais un zéro inventé), et un jour dont la
+  veille n'a vu aucune lecture reste « — ». Rien de « prévu » avant le
+  premier jour gardé ; l'écran le dit. Ces lignes passent à l'autre
+  appareil et dans le fichier de sauvegarde ; l'appli les écrivant seule,
+  elles ne comptent pas parmi « vos saisies en attente », et leur
+  remplacement par l'autre appareil n'est pas annoncé.
+- **La pluie estimée** (par le modèle, après coup) : les jours passés lus
+  chez Open-Meteo, dans la même demande unique, qui remonte désormais à
+  90 jours au lieu de 7 (de quoi remplir la plus longue période). Un jour
+  ne compte que s'il était fini à l'heure de la lecture (D-020) ; celle
+  d'aujourd'hui reste donc « — » jusqu'au lendemain.
+- **L'historique des précipitations**, replié au départ, comme la
+  maquette : les 7, 30 ou 90 derniers jours, aujourd'hui compris, 30 par
+  défaut ; une tuile par nature, avec la somme des seuls jours connus et
+  leur nombre s'il en manque (« 4 jours sur 30 ») : une pluie non notée
+  n'est pas comptée comme un zéro. Un graphique en bâtons, prévue (orange)
+  et mesurée (bleu) côte à côte : une barre par jour jusqu'à 31 jours, au-delà
+  une par semaine du lundi au dimanche, nommée par son lundi comme dans le
+  graphique de consommation (« Semaine du 30 novembre »), les deux semaines
+  du bord tronquées à la période. Les trois chiffres d'un jour au toucher
+  (le graphique entier est une seule cible, D-019) et au clavier. « Voir en
+  tableau » : les trois chiffres de chaque jour, le plus récent en haut ; une
+  pluie mesurée s'y touche pour la modifier ou la supprimer.
+- **Écarts à la maquette** : « Exporter en tableur » arrive avec les
+  exports (étape 9) ; une ligne dit la période (« Du 2 novembre au
+  1er décembre, en mm par jour ») ; le nombre de jours connus dans les
+  tuiles ; « premier jour gardé » plutôt que « premier jour d'usage » (la
+  première pluie prévue gardée est celle du lendemain du premier usage).
+- **Les données** : deux collections de plus dans les règles communes à
+  l'appli, au serveur et au fichier de sauvegarde (`src/donnees/lignes.ts`) ;
+  la liste des collections change, et avec elle la signature des règles :
+  les appareils relisent une fois tout le serveur (D-014).

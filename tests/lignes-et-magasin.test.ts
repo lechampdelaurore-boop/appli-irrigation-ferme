@@ -29,7 +29,7 @@ describe('lire une ligne venue d’ailleurs', () => {
   it('accepte une ligne bien formée', () => {
     assert.deepEqual(lireLigne(ligne(), MAINTENANT), ligne());
     assert.deepEqual(lireLigne(ligne({ efface: true, valeur: null }), MAINTENANT), ligne({ efface: true, valeur: null }));
-    assert.deepEqual(COLLECTIONS_CONNUES, ['reglages', 'releves']);
+    assert.deepEqual(COLLECTIONS_CONNUES, ['reglages', 'releves', 'pluies', 'previsions']);
   });
 
   it('refuse une collection, un identifiant ou une valeur inconnus ou invalides', () => {
@@ -209,6 +209,22 @@ describe('ce que le serveur rend à l’appareil', () => {
     const suivante = ligne({ modifieLe: MAINTENANT + 2, valeur: 130, appareil: AUTRE, appareilNom: 'ordinateur' });
     assert.deepEqual(await magasin.appliquerDuServeur([suivante]), [], 'la ligne remplacée venait déjà de l’ordinateur');
     assert.equal(magasin.valeur('reglages', 'surface-m2.B1n'), 130);
+  });
+
+  it('la pluie prévue que l’appli garde seule, remplacée par l’autre appareil, n’est pas annoncée ; une pluie notée l’est (D-021)', async () => {
+    const { magasin } = await ouvrirAvec();
+    await magasin.modifier('previsions', '2026-12-03', { mm: 2 });
+    await magasin.modifier('pluies', '2026-12-01', { mm: 4.5, note: '' });
+    const ailleurs = { modifieLe: MAINTENANT + 1, appareil: AUTRE, appareilNom: 'ordinateur' } as const;
+    const prevue = ligne({ collection: 'previsions', id: '2026-12-03', valeur: { mm: 3 }, ...ailleurs });
+    const notee = ligne({ collection: 'pluies', id: '2026-12-01', valeur: { mm: 5, note: '' }, ...ailleurs });
+    const remplacements = await magasin.appliquerDuServeur([prevue, notee]);
+    assert.deepEqual(
+      remplacements.map((r) => [r.apres.collection, r.apres.id]),
+      [['pluies', '2026-12-01']],
+    );
+    assert.deepEqual(magasin.valeur('previsions', '2026-12-03'), { mm: 3 }, 'remplacée quand même : la plus récente gagne');
+    assert.deepEqual(magasin.envoisEnAttente(), []);
   });
 
   it('une saisie confirmée par le serveur quitte l’attente, sauf si elle a changé depuis l’envoi', async () => {

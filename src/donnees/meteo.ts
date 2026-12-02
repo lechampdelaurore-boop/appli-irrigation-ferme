@@ -3,7 +3,8 @@
  * lui-même à Open-Meteo, en arrière-plan, sans passer par le serveur de
  * l'appli ; l'écran ne l'attend jamais (§ 7 quinquies). La dernière lecture
  * est gardée dans l'appareil : sans réseau, elle reste visible avec son
- * heure. Rien n'est demandé tant qu'aucune commune n'est choisie.
+ * heure. Rien n'est demandé tant qu'aucune commune n'est choisie. Chaque
+ * lecture garde aussi la pluie prévue pour demain (§ 4.8).
  */
 import type { Magasin } from './magasin.ts';
 import {
@@ -16,6 +17,7 @@ import {
   type LectureMeteo,
   type Lieu,
 } from '../metier/meteo.ts';
+import { COLLECTION_PREVISIONS, estPluiePrevueValide, previsionAGarder } from '../metier/pluie.ts';
 import { CLE_COMMUNE, valeurDuReglage } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_MINUTE, MILLISECONDES_PAR_SECONDE } from '../metier/temps.ts';
 
@@ -171,8 +173,24 @@ export class LecteurMeteo {
     if (!jours) return this.#changer('erreur');
     // Lue pour une commune qui n'est plus celle des réglages : elle ne vaut plus rien.
     if (!memePosition(this.lieu, lieu)) return;
-    await this.#magasin.ecrireEtat(LECTURE, { luLe: this.#horloge(), latitude: lieu.latitude, longitude: lieu.longitude, jours });
+    const lecture: LectureMeteo = { luLe: this.#horloge(), latitude: lieu.latitude, longitude: lieu.longitude, jours };
+    await this.#magasin.ecrireEtat(LECTURE, lecture);
+    await this.#garderLaPrevision(lecture);
     this.#changer('a-jour');
+  }
+
+  /**
+   * La pluie prévue pour demain, gardée pour l'historique des précipitations
+   * (§ 4.8, D-021) : comme une ligne de données, pour passer à l'autre
+   * appareil et dans le fichier de sauvegarde. Rien n'est écrit si elle n'a
+   * pas changé depuis la lecture d'avant.
+   */
+  async #garderLaPrevision(lecture: LectureMeteo): Promise<void> {
+    const aGarder = previsionAGarder(lecture);
+    if (!aGarder) return;
+    const gardee = this.#magasin.valeur(COLLECTION_PREVISIONS, aGarder.jour);
+    if (estPluiePrevueValide(aGarder.jour, gardee) && gardee.mm === aGarder.prevue.mm) return;
+    await this.#magasin.modifier(COLLECTION_PREVISIONS, aGarder.jour, aGarder.prevue);
   }
 
   #changer(etat: Exclude<EtatMeteo, 'sans-commune'>): void {

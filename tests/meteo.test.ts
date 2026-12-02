@@ -27,6 +27,7 @@ import {
   estGel,
   estLieuValide,
   JOURS_A_VENIR,
+  JOURS_D_HISTORIQUE,
   JOURS_PASSES,
   lireLaLectureGardee,
   lireLesCommunes,
@@ -97,9 +98,10 @@ function jour(j: string, chiffres: Partial<JourMeteo> = {}): JourMeteo {
 }
 
 describe('la demande à Open-Meteo (§ 4.1)', () => {
-  it('7 jours passés, aujourd’hui et 7 à venir, en jours de la ferme, modèle « Automatique » (aucun modèle nommé)', () => {
-    assert.equal(JOURS_PASSES, 7);
+  it('90 jours passés (pour l’historique des précipitations), aujourd’hui et 7 à venir, en jours de la ferme, modèle « Automatique » (aucun modèle nommé)', () => {
+    assert.equal(JOURS_PASSES, 7, 'la page montre les 7 derniers jours');
     assert.equal(JOURS_A_VENIR, 7);
+    assert.equal(JOURS_D_HISTORIQUE, 90, 'l’historique remonte jusqu’à 90 jours (§ 4.8)');
     const adresse = new URL(adresseDesPrevisions(EXEMPLEVILLE));
     assert.equal(`${adresse.origin}${adresse.pathname}`, ADRESSE_DES_PREVISIONS);
     assert.deepEqual(Object.fromEntries(adresse.searchParams), {
@@ -107,7 +109,7 @@ describe('la demande à Open-Meteo (§ 4.1)', () => {
       longitude: '2.5',
       daily: Object.values(NOMS).join(','),
       timezone: 'Europe/Paris',
-      past_days: '7',
+      past_days: '90',
       forecast_days: '8',
     });
     assert.ok(!adresse.searchParams.has('models'));

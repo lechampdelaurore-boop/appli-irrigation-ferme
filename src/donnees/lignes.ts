@@ -10,6 +10,7 @@
  * appareils et le serveur tranchent tous de la même façon.
  */
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
+import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
 import { estReglageValide } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
 
@@ -38,9 +39,20 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   reglages: (id, valeur) => estReglageValide(id, valeur),
   // Les relevés des compteurs (étape 4, D-018) : un relevé par ligne.
   [COLLECTION_RELEVES]: (_id, valeur) => estReleveValide(valeur),
+  // La pluie notée au pluviomètre et la pluie prévue gardée la veille (étape 5, D-021) : une ligne par jour.
+  [COLLECTION_PLUIES]: (id, valeur) => estPluieNoteeValide(id, valeur),
+  [COLLECTION_PREVISIONS]: (id, valeur) => estPluiePrevueValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
+
+/**
+ * Les collections que l'appli écrit seule, sans saisie de François (D-021) :
+ * elles se gardent et se synchronisent comme les autres, mais ne comptent pas
+ * parmi « vos saisies en attente », et leur remplacement par l'autre appareil
+ * n'est pas annoncé.
+ */
+export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION_PREVISIONS]);
 
 /**
  * Version des règles de validation : à augmenter quand une validation

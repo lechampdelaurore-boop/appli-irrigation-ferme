@@ -8,6 +8,7 @@
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
+import { COLLECTIONS_AUTOMATIQUES } from '../donnees/lignes.ts';
 import { Icone } from '../icones.tsx';
 import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
 import { ecrireNombre, INCONNU, lireNombre, pluriel } from '../metier/nombres.ts';
@@ -223,7 +224,8 @@ function CarteSurfaces() {
 
 function CarteDonnees() {
   const magasin = useMagasin();
-  const enAttente = magasin.envoisEnAttente().length;
+  // Ce que l'appli écrit seule (la pluie prévue gardée la veille) part aussi, sans être une saisie (D-021).
+  const enAttente = magasin.envoisEnAttente().filter((ligne) => !COLLECTIONS_AUTOMATIQUES.has(ligne.collection)).length;
   return (
     <section class="bloc" aria-labelledby="titre-donnees">
       <h2 id="titre-donnees">Vos données</h2>
