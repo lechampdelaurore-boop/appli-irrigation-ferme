@@ -716,3 +716,88 @@ l'étape 6, PR #14), sur l'option recommandée, dans le cadre du contrat
   planning manque) ; les deux rouges de l'écran de fin, plus sombres que
   ceux de la maquette, pour que le texte blanc se lise à 7:1 (charte,
   § 7 bis) ; la durée à régler dans l'Horloge écrite en 40 px.
+
+## D-023 — Alarme : l'Horloge par défaut, la passerelle appelée au départ et à l'arrêt plus tôt, la page de secours quand elle manque
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 6, seconde PR, #15), sur l'option recommandée, dans le cadre du
+contrat § 4.2 (étage D), de D-004, D-012 et D-022, et de la maquette
+version 17 (carte « Alarme de fin d'arrosage » des réglages). Elle complète
+D-022 sur un point : la ligne d'un arrosage peut s'écrire une fois de plus,
+quand la passerelle manque ou refuserait le lien (voir plus bas).
+
+- **Un réglage, « Alarme de fin d'arrosage »**, dans les réglages, après
+  « Deux lignes dans un bloc » : ce qui sonne à la fin d'un arrosage.
+  Trois choix : « L'Horloge du téléphone, réglée par la passerelle (par
+  défaut) » (D-004), « La passerelle elle-même (secours, à l'essai) »
+  (D-012), ou « Sans passerelle : je règle l'Horloge moi-même ». C'est une
+  ligne de réglage comme les autres (`alarme.sonnerie` : `horloge`,
+  `passerelle` ou `sans-passerelle`), la même sur les deux appareils ; ses
+  règles sont communes à l'appli, au serveur et au fichier de sauvegarde
+  (`src/metier/reglages.ts`). La version des règles passe à 3 : les
+  appareils relisent une fois tout le serveur (D-014). **Le choix final
+  entre l'Horloge et la passerelle revient au porteur après son essai** ;
+  d'ici là, l'appli garde les deux.
+- **Le lien** : l'appli écrit exactement le lien du contrat de la
+  passerelle (`passerelle-android/README.md`, « Le lien », version 1), avec
+  les règles de `Lien.kt` (identifiants, 50 minuteurs au plus, nom de 60
+  caractères au plus, fin à moins de 24 heures) : elle n'envoie jamais un
+  lien que la passerelle refuserait (`src/metier/passerelle.ts`). Le
+  minuteur porte l'identifiant de l'arrosage et le nom de la zone. Depuis
+  Chrome, le lien part sous la forme « intent: », qui vise la passerelle
+  (`io.github.lechampdelaurore_boop.passerelle`) et donne une page de
+  secours.
+- **Seulement depuis un téléphone Android, juste après un appui** : la
+  passerelle ne s'installe que là, et Chrome n'ouvre une autre appli qu'à
+  la suite d'un geste. Trois appuis l'appellent : « Démarrer » (après le
+  retour à l'écran précédent, attendu jusqu'au bout pour que rien ne coupe
+  l'appel), « Arrêter plus tôt » (quand on relâche le doigt) et l'essai des
+  réglages. Depuis l'ordinateur, l'appli ne l'appelle jamais.
+- **Au départ** : avec l'Horloge ou la passerelle choisie, tous les
+  minuteurs d'un départ partent à la passerelle en un seul lien ; l'appli
+  revient à l'écran précédent, sans feuille, et la barre des minuteurs dit
+  « l'Horloge du téléphone sonnera à la fin » (ou « la passerelle »).
+  L'appli ouverte ne sonne pas en plus : elle ne sonne que sans passerelle
+  (D-022). Sans passerelle choisie, depuis l'ordinateur, ou pour un lien
+  que la passerelle refuserait (rien ne lui est alors confié, et ces
+  arrosages passent « sans passerelle »), c'est la feuille « Réglez votre
+  Horloge sur 1 h 40 » de D-022, qui dit pourquoi en une phrase.
+- **À l'arrêt plus tôt**, sur le téléphone : l'appli prévient la
+  passerelle (lien « arreter »). La passerelle annule sa propre alarme ;
+  pour un minuteur de l'Horloge, elle ouvre la liste des minuteurs de
+  l'Horloge et rappelle de l'y arrêter, car Android ne permet à aucune appli
+  d'arrêter un minuteur de l'Horloge. La feuille de l'arrêt le dit :
+  « L'appli a demandé à la passerelle d'annuler l'alarme de 15 h 42 » ou
+  « La passerelle ouvre l'Horloge : arrêtez-y aussi le minuteur ». Arrêté
+  depuis l'ordinateur : « Arrêtez aussi le minuteur de l'Horloge du
+  téléphone », ou « La passerelle sonnera quand même sur le téléphone… :
+  touchez alors « Arrêt » », avec l'heure prévue.
+- **La passerelle n'est pas installée** : Chrome ouvre alors la page de
+  secours, l'adresse de l'appli suivie de `?passerelle=absente&id=…` (les
+  minuteurs du départ). L'appli rouverte passe ces arrosages, s'ils sont de
+  cet appareil et encore en cours, « sans passerelle » (**la ligne s'écrit
+  une fois de plus : cela complète D-022**), montre « Réglez votre
+  Horloge » avec la raison et le bouton « Télécharger la passerelle », et
+  sonne elle-même si elle est ouverte à la fin. Après un arrêt plus tôt ou
+  un essai, la page de secours ne porte aucun minuteur : une feuille dit que
+  la passerelle n'est pas installée, et d'arrêter soi-même un minuteur de
+  l'Horloge qui tournerait encore. L'adresse redevient celle de l'écran ;
+  recharger la page ne refait rien.
+- **L'essai, depuis les réglages** (téléphone Android, Horloge ou
+  passerelle choisie) : « Essayer l'alarme dans 1 minute » confie à la
+  passerelle un minuteur « Essai de l'appli » d'une minute, le temps de
+  verrouiller le téléphone ; l'écran dit l'heure à laquelle ça doit sonner.
+  L'essai n'est pas noté comme un arrosage.
+- **Télécharger la passerelle** : un bouton vers les pré-versions GitHub du
+  dépôt, dans la carte des réglages et quand la passerelle manque. Elle
+  s'installe une fois, à la main (`passerelle-android/README.md`).
+- **Limite connue** : quand la passerelle est installée, la page ne sait
+  pas si elle a bien reçu le lien, car Chrome ne le lui dit pas. Si Chrome
+  refusait de l'ouvrir sans rien dire, rien ne sonnerait. L'essai sur le
+  téléphone du porteur le dira (non vérifié à ce jour).
+- **Écarts à la maquette** : la carte des réglages propose les trois choix,
+  l'essai et le bouton de téléchargement (la maquette n'y montrait qu'un
+  texte) ; l'absence de la passerelle ne se sait qu'au premier appel, quand
+  Chrome rouvre la page de secours : elle se dit alors dans une feuille, et
+  non d'avance dans la carte ; pas de message « Minuteur démarré » au
+  départ : la barre des minuteurs en cours, en haut de l'écran, le montre.

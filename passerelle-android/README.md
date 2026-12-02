@@ -61,19 +61,27 @@ irrigation-ferme://arreter?v=1&id=t3&id=t4
   et rappelle de l'y arrêter aussi (§ 4.2, étage D).
 - Un lien refusé ne règle **rien**, et la passerelle dit pourquoi en une
   phrase. Le schéma et l'action se lisent sans tenir compte des majuscules.
-- Depuis Chrome, l'appli web écrira le lien sous la forme « intent », qui
+- Depuis Chrome, l'appli web écrit le lien sous la forme « intent », qui
   vise la passerelle et prévoit une page de secours si elle n'est pas
-  installée :
+  installée (étape 6, D-023) :
 
   ```
-  intent://minuteur?v=1&id=b1n-0712&fin=1783436520000&nom=B1%20nord#Intent;scheme=irrigation-ferme;package=io.github.lechampdelaurore_boop.passerelle;S.browser_fallback_url=https%3A%2F%2F…;end
+  intent://minuteur?v=1&id=b1n-0712&fin=1783436520000&nom=B1%20nord&sonnerie=horloge#Intent;scheme=irrigation-ferme;package=io.github.lechampdelaurore_boop.passerelle;S.browser_fallback_url=https%3A%2F%2F…%2F%3Fpasserelle%3Dabsente%26id%3Db1n-0712;end
   ```
 
-  La forme exacte et la page de secours se fixent à l'étape 6 (minuteur et
-  alarme dans l'appli).
+  La page de secours est la page de l'appli, suivie de
+  `?passerelle=absente&id=…` (les minuteurs qui n'ont pas été confiés) :
+  l'appli les passe alors « sans passerelle » et écrit la durée à régler à
+  la main dans l'Horloge. Pour `arreter` et l'essai des réglages, la page de
+  secours ne porte aucun `id`. L'appli n'appelle la passerelle que depuis un
+  téléphone Android, au moment d'un appui (départ, « Arrêter plus tôt »,
+  essai), et le réglage « Alarme de fin d'arrosage » de l'appli choisit
+  `sonnerie` (`horloge` par défaut).
 
 Le code du lien est `app/src/main/java/…/Lien.kt` ; ses règles sont testées
-dans `app/src/test/java/…/LienTest.kt`.
+dans `app/src/test/java/…/LienTest.kt`. Côté appli web, les mêmes règles
+écrivent le lien dans `src/metier/passerelle.ts`, testé dans
+`tests/passerelle.test.ts`.
 
 ## Construire et contrôler
 

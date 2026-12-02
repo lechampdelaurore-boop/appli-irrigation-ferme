@@ -2,10 +2,11 @@
  * Les minuteurs en cours, sous la barre du haut des onglets (cahier des
  * charges, § 4.2 points 3 et 4 ; maquette version 17) : pour chaque zone, les
  * mm, l'heure de fin, le temps qui reste à la seconde et la barre
- * d'avancement, et « Arrêter plus tôt » par un appui long. À partir de deux
- * minuteurs, la liste se réduit à une ligne par zone ; « Arrêter un
- * minuteur… » la déplie. Les minuteurs démarrés sur l'autre appareil y sont
- * aussi : les deux appareils voient les mêmes arrosages (§ 7).
+ * d'avancement, et « Arrêter plus tôt » par un appui long, qui prévient aussi
+ * la passerelle (D-023). À partir de deux minuteurs, la liste se réduit à une
+ * ligne par zone ; « Arrêter un minuteur… » la déplie. Les minuteurs démarrés
+ * sur l'autre appareil y sont aussi : les deux appareils voient les mêmes
+ * arrosages (§ 7).
  */
 import { useContext, useState } from 'preact/hooks';
 import { arreterPlusTot, arrosagesGardes } from '../donnees/arrosages.ts';
@@ -14,9 +15,11 @@ import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, avancement, ecrireMmDArrosage, ecrireReste, finDe, resteMs, type Alarme, type ArrosageRange } from '../metier/arrosages.ts';
 import { ecrireHeure } from '../metier/dates.ts';
 import { pluriel } from '../metier/nombres.ts';
+import { lienArreter } from '../metier/passerelle.ts';
 import { zoneParId } from '../metier/zones.ts';
 import { BoutonAppuiLong } from './appui-long.tsx';
 import { MontrerFeuilleContexte } from './arrosage.tsx';
+import { appelerLaPasserelle, surAndroid } from './passerelle.ts';
 import { useTicTac } from './temps-qui-passe.ts';
 
 const nomDe = (r: ArrosageRange) => zoneParId(r.arrosage.zone)?.nom ?? r.arrosage.zone;
@@ -51,7 +54,11 @@ function Minuteur({ r, maintenant }: { r: ArrosageRange; maintenant: number }) {
   const nom = nomDe(r);
   const arreter = async () => {
     const arrete = await arreterPlusTot(magasin, r.id, Date.now());
-    if (arrete) montrer({ quoi: 'arrete', arrete: { ...r, arrosage: arrete } });
+    if (!arrete) return;
+    // La passerelle de ce téléphone annule son alarme, ou ouvre l'Horloge pour qu'on y arrête le minuteur.
+    const lien = arrete.alarme !== 'sans-passerelle' && surAndroid() ? lienArreter([r.id]) : null;
+    montrer({ quoi: 'arrete', arrete: { ...r, arrosage: arrete }, passerelleAppelee: lien !== null });
+    if (lien) appelerLaPasserelle(lien);
   };
   return (
     <li class="minuteur">

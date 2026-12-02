@@ -14,7 +14,8 @@ projet la met à jour.
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
-  page Météo (#12 et #13) et le minuteur (#14). **Aucun secret.**
+  page Météo (#12 et #13), le minuteur (#14) et l'alarme par la
+  passerelle (#15). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -48,8 +49,8 @@ projet la met à jour.
   Android 16 par la CI, publiée depuis `main` en pré-version GitHub
   (`passerelle-v0.1.0`, APK téléchargeable depuis le téléphone). Deux façons
   de sonner : l'Horloge (D-004, par défaut) et la passerelle elle-même
-  (secours mis à l'essai). **Son essai sur le téléphone du porteur reste à
-  faire : non vérifié.**
+  (secours mis à l'essai). L'appli l'appelle depuis #15 (D-023). **Son
+  essai sur le téléphone du porteur reste à faire : non vérifié.**
 - **Squelette applicatif, première partie (#5, étape 3, D-013)** : le cadre
   de la maquette (trois onglets, Météo, Semaine et Compteurs, vides au
   départ avec un « Bientôt ici », Compteurs rempli depuis #10, Météo depuis
@@ -142,13 +143,27 @@ projet la met à jour.
   son heure de fin, même appli fermée. Les minuteurs en cours sous la
   barre du haut, sur les deux appareils ; « Arrêter plus tôt » par un appui
   long, les mm du temps écoulé notés au dixième, avec le rappel d'arrêter
-  aussi l'Horloge. **Tant que la passerelle n'est pas reliée** (seconde PR
-  de l'étape), chaque départ dit « Réglez votre Horloge sur 1 h 40 » ;
-  l'appli ouverte sonne aussi à la fin (écran rouge, bip, vibration,
-  jusqu'à « Arrêt »), mais ce n'est pas l'alarme : elle ne sonne pas écran
-  verrouillé. Puis la zone suivante en une touche (l'autre moitié du
-  bloc, même dose) ; dans la Semaine, les arrosages d'aujourd'hui. Le
-  soir au programmateur passe à l'étape 7, son rappel à l'étape 8.
+  aussi l'Horloge. Sans passerelle, chaque départ dit « Réglez votre
+  Horloge sur 1 h 40 » ; l'appli ouverte sonne aussi à la fin (écran
+  rouge, bip, vibration, jusqu'à « Arrêt »), mais ce n'est pas l'alarme :
+  elle ne sonne pas écran verrouillé. Puis la zone suivante en une touche
+  (l'autre moitié du bloc, même dose) ; dans la Semaine, les arrosages
+  d'aujourd'hui. Le soir au programmateur passe à l'étape 7, son rappel à
+  l'étape 8.
+- **Alarme par la passerelle (#15, étape 6, 2e partie, D-023)** : dans les
+  réglages, « Alarme de fin d'arrosage » : l'Horloge du téléphone réglée
+  par la passerelle (par défaut, D-004), la passerelle elle-même (secours à
+  l'essai) ou sans passerelle. Sur un téléphone Android, le départ confie
+  tous ses minuteurs à la passerelle en un seul lien « intent: » de Chrome,
+  et « Arrêter plus tôt » la prévient (elle annule sa propre alarme, ou
+  ouvre l'Horloge pour qu'on y arrête le minuteur) ; le lien suit
+  exactement le contrat de la passerelle. Si elle n'est pas installée,
+  Chrome rouvre l'appli à sa page de secours : les arrosages passent « sans
+  passerelle » et l'appli dit de régler l'Horloge, avec le bouton
+  « Télécharger la passerelle ». Depuis l'ordinateur, l'Horloge se règle à
+  la main. « Essayer l'alarme dans 1 minute » dans les réglages. Le choix
+  final entre l'Horloge et la passerelle revient au porteur après son
+  essai. **Le code de l'étape 6 est fini.**
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -202,7 +217,15 @@ projet la met à jour.
   navigateur : 129 réussis, 5 sautés, dont 16 nouveaux pour le minuteur,
   avec une horloge simulée, et 2 propres à l'ordinateur sautés sur le
   téléphone ; poids : 48,7 Ko hors polices) et Lighthouse mobile
-  (performance 100, accessibilité 100, sur la page d’accueil).
+  (performance 100, accessibilité 100, sur la page d’accueil). Après sa
+  fusion, les trois jobs de `main` sont verts (déploiement ignoré, faute de
+  jeton). La PR #15 rejoue en local les mêmes contrôles (tests : 325 ;
+  parcours navigateur : 136 réussis, 12 sautés, dont 7 nouveaux pour la
+  passerelle, joués chacun sur le seul téléphone ou le seul ordinateur ;
+  poids : 50,9 Ko hors polices) et Lighthouse mobile (performance 100,
+  accessibilité 100, sur la page d’accueil) ; la passerelle y est simulée : le lien
+  « intent: » est relevé tel que la page le donne à Chrome, et la page de
+  secours ouverte comme Chrome l'ouvrirait.
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -227,7 +250,12 @@ projet la met à jour.
   l'historique des précipitations au doigt ; le minuteur sur le téléphone
   du porteur : l'appui long au doigt, le son, la vibration et l'écran
   maintenu allumé sur le Samsung (les parcours navigateur les simulent),
-  l'Horloge réglée à la main, et deux appareils avec le vrai serveur.
+  l'Horloge réglée à la main, et deux appareils avec le vrai serveur ;
+  l'alarme par la passerelle depuis l'appli (D-023) : Chrome pour Android
+  qui ouvre la passerelle par le lien « intent: » juste après le toucher
+  (sans bloquer ni demander), sa page de secours quand elle manque, l'appli
+  installée sur l'écran d'accueil, l'Horloge du Samsung réglée par la
+  passerelle pour plusieurs minuteurs ensemble, et l'essai des réglages.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -247,7 +275,10 @@ projet la met à jour.
   l'appli sur son téléphone : connexion par code, installation, icône
   « Arrosage », puis choisir sa commune dans les réglages (carte « Météo ») ; (5) **installer la passerelle et faire l'essai de l'alarme**
   (30 minutes, téléphone seul, guide `appli-simplifiee/passerelle/essai-du-matin.md`),
-  puis dire laquelle des deux façons de sonner il garde.
+  puis dire laquelle des deux façons de sonner il garde ; une fois l'appli
+  en ligne, l'essai se refait depuis l'appli (réglages, « Alarme de fin
+  d'arrosage », « Essayer l'alarme dans 1 minute »), puis avec un vrai
+  départ.
 - **Ce qui attend un « vas-y » exprès du porteur** : la création de la base
   du serveur (étape 3, D-014 : un Durable Object SQLite, gratuit ; la
   synchronisation entre le téléphone et l'ordinateur en dépend) ; reprise du matériel et des mm/h de la ferme réelle (lecture du
@@ -267,7 +298,7 @@ projet la met à jour.
 | Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
-| Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; l'alarme par la passerelle suit (seconde PR) |
+| Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -286,4 +317,5 @@ projet la met à jour.
   (#10, D-018), graphique de consommation et totaux (#11, D-019) ; météo :
   commune, lecture et page Météo (#12, D-020) ; « Noter la pluie » et
   historique des précipitations (#13, D-021) ; minuteur : « Irriguer
-  maintenant », minuteurs multiples, arrêt plus tôt (#14, D-022).
+  maintenant », minuteurs multiples, arrêt plus tôt (#14, D-022) ; alarme
+  par la passerelle (#15, D-023).

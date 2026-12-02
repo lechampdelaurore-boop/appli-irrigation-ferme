@@ -144,7 +144,8 @@ function Resume({ departs, facon, maintenant }: { departs: readonly Depart[]; fa
   );
 }
 
-export function EcranIrriguer({ revenir }: { revenir: () => void }) {
+/** `revenir` : retour à l'écran précédent, attendu avant d'appeler la passerelle. */
+export function EcranIrriguer({ revenir }: { revenir: () => Promise<void> }) {
   const magasin = useMagasin();
   const demarrer = useDemarrer();
   const [facon, setFacon] = useState<Facon>('aspersion');
@@ -191,8 +192,7 @@ export function EcranIrriguer({ revenir }: { revenir: () => void }) {
 
   const lancer = async () => {
     if (!pret) return;
-    await demarrer(prets);
-    revenir();
+    await demarrer(prets, revenir);
   };
 
   return (

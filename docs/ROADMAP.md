@@ -23,7 +23,7 @@ porteur ; tout écart se demande avant de commencer.
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
-| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; reste l'alarme par la passerelle (seconde PR), puis l'essai sur le téléphone de François | Opus 5.5 · Max |
+| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | ⬜ | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
@@ -41,7 +41,10 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    fusionné (#4), APK publié en pré-version GitHub ; reste l'essai sur le
    téléphone de François, qui départage aussi l'Horloge (D-004) et la sonnerie
    de la passerelle, puis la version signée par une clé stable (D-012). Ce
-   résultat se juge avant d'aller plus loin sur l'étape 6.
+   résultat devait se juger avant d'aller plus loin sur l'étape 6 ; l'essai
+   n'étant pas encore fait, l'étape 6 a été codée en gardant les deux
+   façons de sonner (D-022, D-023), et le choix revient à François après
+   son essai.
 3. **Étape 3**, après l'étape 1 (elle en dépend) : en cours, par petites PR
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
    l'appareil ; #6 : serveur et synchronisation ; #7 : ouverture sans
@@ -58,10 +61,11 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    et page Météo ; #13 : « Noter la pluie » et l'historique des
    précipitations).
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2 :
-   en cours, en deux PR fusionnées l'une après l'autre (#14 : « Irriguer
-   maintenant », minuteurs multiples, arrêt plus tôt, fin dans l'appli ;
-   puis l'alarme par la passerelle). Le soir au programmateur passe à
-   l'étape 7, son rappel à l'étape 8 (D-022).
+   son code est fini, en deux PR fusionnées l'une après l'autre (#14 :
+   « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin dans
+   l'appli ; #15 : l'alarme par la passerelle). Reste l'essai sur le
+   téléphone de François. Le soir au programmateur passe à l'étape 7, son
+   rappel à l'étape 8 (D-022).
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones,
    avec le soir au programmateur (D-022).
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
@@ -121,8 +125,8 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le Samsung de François (guide
   `appli-simplifiee/passerelle/essai-du-matin.md` des fichiers du projet de
   travail) ; son choix entre l'Horloge et la sonnerie de la passerelle, à
-  consigner ; la version signée par une clé stable (D-012) ; le lien depuis
-  l'appli web, à l'étape 6.
+  consigner ; la version signée par une clé stable (D-012). Le lien depuis
+  l'appli web est fait à l'étape 6 (#15, D-023).
 - **Repli** tant qu'elle n'existe pas : durée en très gros et « Réglez votre
   Horloge sur 43 min ».
 - **Risque** : l'installation d'un APK et les réglages du téléphone sont des
@@ -232,7 +236,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   Semaine (étape 7), le bandeau des alertes avec l'étape 8, l'export en
   tableur des pluies avec l'étape 9.
 
-### Étape 6 — Minuteur et alarme 🟡 1re partie faite (#14), alarme par la passerelle à suivre
+### Étape 6 — Minuteur et alarme 🟡 code fini (#14, #15), essai sur le téléphone à faire
 
 - Contrat § 4.2 et § 4.2 ter : « Irriguer maintenant », durée = mm ÷
   mm/h, plusieurs minuteurs ensemble, goutte-à-goutte cochés, règle nord/sud
@@ -260,13 +264,24 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   fin remarquée plus tard est dite sans sonner ; puis la zone suivante en
   une touche (l'autre moitié du bloc, même dose). Dans la Semaine, les
   arrosages d'aujourd'hui, hors planning.
-- **Reste** : l'alarme par la passerelle (seconde PR) : le réglage de ce
-  qui sonne (l'Horloge, par défaut, D-004, ou la passerelle elle-même),
-  l'appel de la passerelle au départ et à l'arrêt plus tôt, son absence
-  dite à l'écran ; puis l'essai sur le téléphone de François (vraie
-  alarme écran verrouillé, appli fermée, sans réseau ; recette du contrat
-  § 8), une fois l'appli en ligne. Le choix final entre l'Horloge et la
-  sonnerie de la passerelle revient à François après son essai.
+- **Fait (#15, D-023)** : l'alarme par la passerelle. Dans les réglages,
+  « Alarme de fin d'arrosage » : l'Horloge du téléphone réglée par la
+  passerelle (par défaut, D-004), la passerelle elle-même (secours à
+  l'essai), ou sans passerelle (l'Horloge réglée à la main). Sur un
+  téléphone Android, le départ confie tous ses minuteurs à la passerelle en
+  un seul lien « intent: » de Chrome, et « Arrêter plus tôt » la prévient
+  (elle annule sa propre alarme, ou ouvre l'Horloge pour qu'on y arrête le
+  minuteur) ; le lien suit exactement le contrat de la passerelle
+  (`src/metier/passerelle.ts`). Si elle n'est pas installée, Chrome rouvre
+  l'appli à sa page de secours : les arrosages passent « sans passerelle »
+  et l'appli dit de régler l'Horloge, avec le bouton « Télécharger la
+  passerelle ». Depuis l'ordinateur, l'Horloge se règle à la main.
+  « Essayer l'alarme dans 1 minute » dans les réglages.
+- **Reste** : l'essai sur le téléphone de François (vraie alarme écran
+  verrouillé, appli fermée, sans réseau ; Chrome qui ouvre la passerelle
+  juste après le toucher ; recette du contrat § 8), une fois l'appli en
+  ligne. Le choix final entre l'Horloge et la sonnerie de la passerelle
+  revient à François après son essai.
 
 ### Étape 7 — Planning de la semaine ⬜
 
@@ -315,8 +330,10 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - Jobs verts obligatoires dans la protection de `main` : action de François
   (la CI existe depuis #2, elle ne bloque pas encore la fusion).
 - Jeton d'API Cloudflare : à poser par François pour le premier déploiement.
-- Passerelle Android : outillage et signature tranchés (D-012). Restent
-  l'essai sur le téléphone de François, puis son choix entre l'Horloge (D-004)
-  et la sonnerie de la passerelle, et la clé stable de la version signée.
+- Passerelle Android : outillage et signature tranchés (D-012), appel depuis
+  l'appli fait (#15, D-023). Restent l'essai sur le téléphone de François,
+  puis son choix entre l'Horloge (D-004) et la sonnerie de la passerelle
+  (réglage « Alarme de fin d'arrosage »), et la clé stable de la version
+  signée.
 - Les jobs de la passerelle ne tournent que si elle change : ne pas les
   ajouter aux contrôles obligatoires de `main`.

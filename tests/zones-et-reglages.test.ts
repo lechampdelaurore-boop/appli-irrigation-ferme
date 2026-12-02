@@ -10,6 +10,7 @@ import {
   cleDose,
   cleMmParHeure,
   cleSurface,
+  CLE_SONNERIE,
   DOSE_MM_MAX,
   estReglageValide,
   MATERIELS,
@@ -18,6 +19,7 @@ import {
   MM_PAR_HEURE_MAX,
   mmParHeureDe,
   REGLAGES,
+  sonnerieChoisie,
   SURFACE_M2_MAX,
   valeurDuReglage,
   type DefinitionNombre,
@@ -130,8 +132,19 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 1);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo et l’alarme', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 2);
+  });
+
+  it('l’alarme de fin d’arrosage : l’Horloge par la passerelle au départ (D-004), un choix parmi trois', () => {
+    assert.equal(sonnerieChoisie(rien), 'horloge');
+    for (const sonnerie of ['horloge', 'passerelle', 'sans-passerelle']) {
+      assert.ok(estReglageValide(CLE_SONNERIE, sonnerie), sonnerie);
+      assert.equal(sonnerieChoisie(() => sonnerie), sonnerie);
+    }
+    for (const refusee of ['Horloge', 'reveil', '', null, true, 1, undefined]) assert.ok(!estReglageValide(CLE_SONNERIE, refusee), String(refusee));
+    assert.equal(sonnerieChoisie(() => 'reveil'), 'horloge', 'une valeur refusée laisse celle de départ');
+    assert.equal(REGLAGES.get(CLE_SONNERIE)?.libelle, 'alarme de fin d’arrosage');
   });
 
   it('refuse 0, les négatifs, le texte et les valeurs au-delà des bornes', () => {

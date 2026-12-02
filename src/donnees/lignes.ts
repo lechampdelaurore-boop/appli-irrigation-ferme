@@ -63,8 +63,9 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * collections, elle dit à un appareil mis à jour de relire tout le serveur,
  * pour prendre les lignes que son ancienne version avait laissées de côté.
  * Version 2 : le réglage « commune de la météo » (étape 5).
+ * Version 3 : le réglage « alarme de fin d'arrosage » (étape 6, D-023).
  */
-const VERSION_DES_REGLES = 2;
+const VERSION_DES_REGLES = 3;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

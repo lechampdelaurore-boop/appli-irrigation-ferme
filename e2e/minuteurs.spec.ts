@@ -1,72 +1,17 @@
-import type { Browser, Page } from '@playwright/test';
+import { arrosagesGardes, deuxAppareils, demarrer, DOSE_BLOCS, heureDeLaFerme, MINUTE, minuteurs, MM_H_BLOCS, MM_H_GOUTTE, regler } from './arrosages.ts';
 import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, saisir, surTelephone, test, textesTropPetits } from './outils.ts';
 
 /**
  * Les minuteurs (cahier des charges, § 4.2 et § 4.2 ter ; D-022) : « Irriguer
- * maintenant », un ou plusieurs minuteurs, « Réglez votre Horloge » tant que
- * la passerelle n'est pas reliée, « Arrêter plus tôt » par un appui long, la
- * fin qui sonne dans l'appli ouverte jusqu'à « Arrêt », la zone suivante, et
- * les mêmes minuteurs sur les deux appareils. L'horloge de la page est
- * simulée là où le temps compte : partie de l'heure réelle (le serveur refuse
- * une saisie datée de l'avenir), elle avance d'elle-même, et le parcours
- * la fait sauter en avant.
+ * maintenant », un ou plusieurs minuteurs, « Réglez votre Horloge » quand
+ * l'alarme se règle à la main (choisi dans les réglages pour ces parcours ;
+ * la passerelle a les siens, e2e/passerelle.spec.ts), « Arrêter plus tôt »
+ * par un appui long, la fin qui sonne dans l'appli ouverte jusqu'à « Arrêt »,
+ * la zone suivante, et les mêmes minuteurs sur les deux appareils. L'horloge
+ * de la page est simulée là où le temps compte : partie de l'heure réelle (le
+ * serveur refuse une saisie datée de l'avenir), elle avance d'elle-même, et
+ * le parcours la fait sauter en avant.
  */
-
-const MM_H_BLOCS = 'mm/h : Aspersion des blocs B et BF';
-const DOSE_BLOCS = 'Dose habituelle, en mm par semaine : Aspersion des blocs B et BF';
-const MM_H_GOUTTE = 'mm/h : Goutte-à-goutte';
-const MINUTE = 60_000;
-
-type ArrosageGarde = { id: string; valeur: { zone: string; facon: string; mm: number; mmParHeure: number; debut: number; arreteLe: number | null; alarme: string } };
-
-/** Les arrosages gardés dans la base de l'appareil (IndexedDB), dans l'ordre de leur identifiant. */
-function arrosagesGardes(page: Page): Promise<ArrosageGarde[]> {
-  return page.evaluate(
-    () =>
-      new Promise<ArrosageGarde[]>((ok, echec) => {
-        const ouverture = indexedDB.open('irrigation-ferme');
-        ouverture.onerror = () => echec(ouverture.error);
-        ouverture.onsuccess = () => {
-          const base = ouverture.result;
-          const lecture = base.transaction('lignes').objectStore('lignes').getAll();
-          lecture.onerror = () => echec(lecture.error);
-          lecture.onsuccess = () => {
-            base.close();
-            ok((lecture.result as (ArrosageGarde & { collection: string })[]).filter((l) => l.collection === 'arrosages'));
-          };
-        };
-      }),
-  );
-}
-
-/** « 15 h 42 » : une heure à la ferme, écrite comme l'appli l'écrit. */
-function heureDeLaFerme(ms: number): string {
-  const parties = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).formatToParts(new Date(ms));
-  const partie = (type: string) => parties.find((p) => p.type === type)?.value ?? '';
-  return `${Number(partie('hour'))} h ${partie('minute')}`;
-}
-
-/** Note des réglages depuis l'écran des réglages, puis revient à l'accueil. */
-async function regler(page: Page, reglages: Readonly<Record<string, string>>) {
-  const { erreurs } = await ouvrir(page, '/reglages', 'Réglages');
-  for (const [nom, valeur] of Object.entries(reglages)) await saisir(page, nom, valeur);
-  await page.getByRole('button', { name: 'Retour' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Météo' })).toBeVisible();
-  return erreurs;
-}
-
-/** « Irriguer maintenant », une zone à l'aspersion, ses mm, « Démarrer », puis « C’est réglé ». */
-async function demarrer(page: Page, zone: string, mm: string, duree: string) {
-  await page.getByRole('link', { name: 'Irriguer maintenant' }).click();
-  await page.getByRole('button', { name: zone, exact: true }).click();
-  await page.getByRole('textbox', { name: `mm pour ${zone}` }).fill(mm);
-  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
-  const feuille = page.getByRole('dialog', { name: `Réglez votre Horloge sur ${duree}` });
-  await feuille.getByRole('button', { name: 'C’est réglé' }).click();
-  await expect(feuille).toBeHidden();
-}
-
-const minuteurs = (page: Page) => page.getByRole('region', { name: 'Minuteurs en cours' });
 
 test('« Irriguer maintenant » : aucune zone choisie à l’ouverture, lisible, et « Retour » revient', async ({ page }) => {
   const { erreurs } = await ouvrir(page, '/compteurs', 'Compteurs');
@@ -365,11 +310,3 @@ test('le minuteur démarré sur le téléphone se voit et s’arrête sur l’or
   await ordinateur.close();
   await telephone.close();
 });
-
-/** Un ordinateur et un téléphone (écran tactile), sur la même ferme. */
-async function deuxAppareils(browser: Browser, ferme: string) {
-  const commun = { baseURL: test.info().project.use.baseURL, locale: 'fr-FR', timezoneId: 'Europe/Paris', extraHTTPHeaders: { 'X-Essai-Ferme': ferme } };
-  const ordinateur = await browser.newContext({ ...commun, viewport: { width: 1280, height: 900 } });
-  const telephone = await browser.newContext({ ...commun, viewport: { width: 384, height: 832 }, isMobile: true, hasTouch: true });
-  return { ordinateur, telephone };
-}
