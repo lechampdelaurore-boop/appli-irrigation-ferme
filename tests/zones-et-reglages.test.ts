@@ -130,8 +130,8 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 1);
   });
 
   it('refuse 0, les négatifs, le texte et les valeurs au-delà des bornes', () => {

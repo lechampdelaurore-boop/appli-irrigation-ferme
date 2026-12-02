@@ -11,14 +11,14 @@ import { expect, fermeDEssai, ouvrir, saisir, surTelephone, test } from './outil
 const MM_H_BLOCS = 'mm/h : Aspersion des blocs B et BF';
 const MM_H_GOUTTE = 'mm/h : Goutte-à-goutte';
 
-/** L'heure du dernier échange abouti, lue dans la mémoire de l'appareil (src/donnees/indexeddb.ts) ; `null` avant. */
-function lireDernierEchange(): Promise<unknown> {
+/** Une valeur d'état gardée dans la mémoire de l'appareil (src/donnees/indexeddb.ts) ; `null` avant. */
+function lireEtatGarde(cle: string): Promise<unknown> {
   return new Promise((ok, echec) => {
     const ouverture = indexedDB.open('irrigation-ferme');
     ouverture.onerror = () => echec(ouverture.error);
     ouverture.onsuccess = () => {
       const base = ouverture.result;
-      const lecture = base.transaction('etat').objectStore('etat').get('synchro.dernier-echange');
+      const lecture = base.transaction('etat').objectStore('etat').get(cle);
       lecture.onerror = () => echec(lecture.error);
       lecture.onsuccess = () => {
         base.close();
@@ -70,7 +70,7 @@ test('un échange fini avant que l’écran n’écoute se voit quand même', as
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
   await page.goto('/reglages');
-  await expect.poll(() => page.evaluate(lireDernierEchange), { message: 'l’échange est fini' }).not.toBeNull();
+  await expect.poll(() => page.evaluate(lireEtatGarde, 'synchro.dernier-echange'), { message: 'l’échange est fini' }).not.toBeNull();
   await expect(page.getByText('Pas encore d’échange avec le serveur.'), 'l’écran n’a pas encore été redessiné').toBeVisible();
   await page.clock.resume();
   await expect(page.getByText('À jour avec le serveur.')).toBeVisible();
@@ -123,6 +123,8 @@ test('double modification : la plus récente gagne, et le téléphone le dit', a
   await expect(message).toContainText(/Réglage « mm\/h : aspersion des blocs B et BF » modifié sur l’ordinateur à \d{1,2} h \d{2}\./);
   await message.getByRole('button', { name: 'Compris' }).click();
   await expect(message).toHaveCount(0);
+  // « Compris » est gardé dans l'appareil juste après l'écran : un rechargement trop rapide le perdrait.
+  await expect.poll(() => surTel.evaluate(lireEtatGarde, 'synchro.remplacements')).toEqual([]);
   await surTel.reload();
   await expect(surTel.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible();
   await expect(surTel.getByText('modifié sur')).toHaveCount(0);

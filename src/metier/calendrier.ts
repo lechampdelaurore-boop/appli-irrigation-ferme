@@ -28,6 +28,8 @@ const JOUR_MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month
 const MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: SANS_DECALAGE });
 const MOIS_COURT = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: SANS_DECALAGE });
 const MOIS_INITIALE = new Intl.DateTimeFormat('fr-FR', { month: 'narrow', timeZone: SANS_DECALAGE });
+const JOUR_ET_DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: SANS_DECALAGE });
+const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', timeZone: SANS_DECALAGE });
 
 /**
  * Minutes écoulées depuis le 1er janvier 1970 à 0 h, sur l'horloge de la
@@ -133,6 +135,16 @@ export function ecrireMoisAnnee(jour: string): string {
 /** « nov », « juil », ou l'initiale « N » quand la place manque. */
 export function ecrireMoisCourt(jour: string, initiale = false): string {
   return ecrireAvec(initiale ? MOIS_INITIALE : MOIS_COURT, `${jour}${MINUIT}`).replace('.', '');
+}
+
+/** « mercredi 2 décembre », « mardi 1er décembre » */
+export function ecrireJourEtDate(jour: string): string {
+  return ecrireAvec(JOUR_ET_DATE, `${jour}${MINUIT}`);
+}
+
+/** « mer 2 », « mar 1er » : un jour en tête de ligne d'un tableau étroit. */
+export function ecrireJourCourt(jour: string): string {
+  return ecrireAvec(JOUR_COURT, `${jour}${MINUIT}`).replace('.', '');
 }
 
 /** « 30/11 » : un jour en chiffres, sous une barre du graphique. */

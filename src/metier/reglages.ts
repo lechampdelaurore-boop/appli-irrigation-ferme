@@ -1,7 +1,7 @@
 /**
- * Les réglages de l'appli qui touchent aux zones et au matériel (cahier des
- * charges, § 2, § 3 et § 6) : mm/h et doses habituelles par matériel,
- * surfaces des zones, « Deux lignes dans ce bloc ». Chaque réglage est une
+ * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1 et § 6) :
+ * mm/h et doses habituelles par matériel, surfaces des zones, « Deux lignes
+ * dans ce bloc », commune de la météo. Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
  * réglage (§ 7, règle b).
@@ -9,6 +9,7 @@
  * Ce fichier est la seule source de ces règles : l'appli et le serveur
  * valident les réglages par les mêmes fonctions.
  */
+import { estLieuValide, type Lieu } from './meteo.ts';
 import { BLOCS_B, SURFACES_PLAN_2026_M2, TUNNELS, ZONES, type Zone } from './zones.ts';
 
 export type Facon = 'aspersion' | 'goutte-a-goutte';
@@ -53,15 +54,20 @@ export type DefinitionNombre = {
 
 type DefinitionBooleen = { sorte: 'booleen'; libelle: string; defaut: boolean };
 
-export type Definition = DefinitionNombre | DefinitionBooleen;
+/** Une commune, choisie dans une liste : aucune au départ. */
+type DefinitionLieu = { sorte: 'lieu'; libelle: string; defaut: null };
 
-export type ValeurReglage = number | boolean | null;
+export type Definition = DefinitionNombre | DefinitionBooleen | DefinitionLieu;
+
+export type ValeurReglage = number | boolean | Lieu | null;
 
 /** Clés des réglages, construites ici seulement. */
 export const cleMmParHeure = (materiel: Materiel) => `mm-par-heure.${materiel.cle}`;
 export const cleDose = (materiel: Materiel) => `dose-mm.${materiel.cle}`;
 export const cleSurface = (zone: Zone) => `surface-m2.${zone.id}`;
 export const cleDeuxLignes = (bloc: string) => `deux-lignes.${bloc}`;
+/** La commune de la météo (§ 4.1) : une donnée de la ferme, jamais écrite dans le dépôt. */
+export const CLE_COMMUNE = 'meteo.commune';
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -86,6 +92,8 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
     cleDeuxLignes(bloc),
     { sorte: 'booleen', libelle: `deux lignes dans le bloc ${bloc}`, defaut: false },
   ]),
+  // La commune de la météo : aucune au départ, rien n'est lu avant (§ 4.1, D-020).
+  [CLE_COMMUNE, { sorte: 'lieu', libelle: 'commune de la météo', defaut: null }],
 ]);
 
 /** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
@@ -94,6 +102,7 @@ export function estReglageValide(cle: string, valeur: unknown): boolean {
   if (!definition) return false;
   if (definition.sorte === 'booleen') return typeof valeur === 'boolean';
   if (valeur === null) return true;
+  if (definition.sorte === 'lieu') return estLieuValide(valeur);
   return typeof valeur === 'number' && Number.isFinite(valeur) && valeur > 0 && valeur <= definition.max;
 }
 

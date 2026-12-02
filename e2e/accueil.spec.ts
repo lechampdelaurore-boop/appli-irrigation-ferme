@@ -13,7 +13,7 @@ test('l’accueil s’affiche aux couleurs de la charte, sans erreur', async ({ 
   await expect(page).toHaveTitle('Irrigation de la ferme');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('banner')).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('Bientôt ici : la météo');
+  await expect(page.getByRole('main')).toContainText('Choisissez d’abord votre commune');
 
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(248, 248, 248)');
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(17, 17, 17)');
@@ -136,6 +136,8 @@ test('en-têtes de sécurité : rien d’un autre site, aucun cadre, pas de devi
   const reponse = await request.get('/');
   const entetes = reponse.headers();
   expect(entetes['content-security-policy']).toContain("default-src 'self'");
+  // Seule exception, nommée : la météo lue chez Open-Meteo (§ 4.1).
+  expect(entetes['content-security-policy']).toContain("connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com;");
   expect(entetes['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(entetes['x-content-type-options']).toBe('nosniff');
   expect(entetes['referrer-policy']).toBe('no-referrer');

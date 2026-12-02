@@ -68,6 +68,14 @@ source détaillée commit par commit.
   mois ou par semaine ; le volume entre deux relevés réparti sur le temps
   écoulé ; le chiffre d'une barre au toucher ; « Voir en tableau » ; les
   totaux par année dessous. Ce qui n'est pas connu s'écrit « — ».
+- **Page Météo, première partie** (#12, D-020) : la commune de la météo dans
+  les réglages, cherchée par son nom et choisie d'un toucher ; la météo lue
+  par l'appareil chez Open-Meteo (gratuit, modèle « Automatique »), en
+  arrière-plan, et gardée pour rester visible sans réseau avec l'heure de la
+  dernière lecture ; aujourd'hui, les 7 prochains et les 7 derniers jours :
+  temps du jour, températures, vent moyen et rafales, pluie, ET0 (eau qui
+  s'évapore) et déficit (ET0 − pluie), par jour et en cumul, plein champ et
+  sous tunnel ; « Actualiser ». Une donnée absente s'écrit « — ».
 
 ### Corrigé
 
@@ -78,6 +86,10 @@ source détaillée commit par commit.
 
 ### Sécurité
 
+- **Open-Meteo, seule exception nommée** (#12, D-020) : la politique de
+  sécurité du site permet à la page de demander des données aux deux seules
+  adresses d'Open-Meteo, sans cookie ; rien n'en est chargé ni exécuté. N'y
+  partent que la position de la commune choisie et le nom cherché.
 - **Serveur gardé** (#6, D-014) : seules les demandes venues de l'appli
   elle-même et passées par la connexion par code (Cloudflare Access) sont
   servies ; 120 demandes par minute au plus ; corps borné et vérifié ;

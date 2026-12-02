@@ -47,8 +47,9 @@ export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
  * s'élargit (une valeur jusque-là refusée devient permise). Avec la liste des
  * collections, elle dit à un appareil mis à jour de relire tout le serveur,
  * pour prendre les lignes que son ancienne version avait laissées de côté.
+ * Version 2 : le réglage « commune de la météo » (étape 5).
  */
-const VERSION_DES_REGLES = 1;
+const VERSION_DES_REGLES = 2;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

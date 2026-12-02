@@ -22,7 +22,7 @@ porteur ; tout écart se demande avant de commencer.
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
+| 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; reste « Noter la pluie » et l'historique des précipitations | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo | ⬜ | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
@@ -53,7 +53,9 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
    une seule étape de code à la fois. Le code de l'étape 4 est fini, en deux
    PR fusionnées l'une après l'autre (#10 : relevés, contrôles, historique ;
-   #11 : graphique de consommation et totaux) ; l'étape 5 suit.
+   #11 : graphique de consommation et totaux). L'étape 5 est en cours, en
+   deux PR fusionnées l'une après l'autre (#12 : commune, lecture et page
+   Météo ; puis « Noter la pluie » et l'historique des précipitations).
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2.
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones.
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
@@ -191,12 +193,28 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   ligne. L'export tableur des relevés arrive à l'étape 9, avec les mêmes
   chiffres.
 
-### Étape 5 — Météo, pluie, historique ⬜
+### Étape 5 — Météo, pluie, historique 🟡 en cours
 
 - Contrat § 4.1 et § 4.8 : Open-Meteo lu par le téléphone (modèle
   « Automatique »), ET0, pluie, vent, déficit (D-007), « Noter la pluie »,
   historique prévue / estimée / mesurée (la prévision de la veille est gardée
   jour par jour).
+- **Fait (#12, D-020)** : la commune de la météo, un réglage (cherchée par
+  son nom chez Open-Meteo, choisie d'un toucher, aucune au départ) ; la
+  lecture d'Open-Meteo par l'appareil, en arrière-plan (à l'ouverture, au
+  retour sur l'appli et du réseau, au changement de commune, sur
+  « Actualiser »), gardée dans l'appareil et visible sans réseau avec son
+  heure ; la page Météo de la maquette : aujourd'hui, les 7 prochains et
+  les 7 derniers jours, avec le temps du jour, les températures, le vent
+  moyen et les rafales, la pluie, l'ET0 et le déficit, par jour et en
+  cumul, plein champ et sous tunnel (`src/metier/meteo.ts`) ; « Dernière
+  lecture », le nom du modèle, « Actualiser ».
+- **Reste** : « Noter la pluie » (la pluie mesurée remplace l'estimation
+  dans le déficit) et l'historique des précipitations (prévue, estimée,
+  mesurée), seconde PR de l'étape. La première ligne « Aujourd'hui : 3 zones
+  à arroser » arrive avec la Semaine (étape 7), le bandeau des alertes avec
+  l'étape 8. Puis l'essai sur le téléphone de François et la comparaison des
+  chiffres avec le module (recette, point 9), une fois l'appli en ligne.
 
 ### Étape 6 — Minuteur et alarme ⬜
 

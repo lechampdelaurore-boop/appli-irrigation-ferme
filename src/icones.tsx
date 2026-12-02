@@ -31,6 +31,30 @@ const TRACES = {
   plus: <path d="M12 5v14M5 12h14" />,
   crayon: <path d="M4 20h4L19 9l-4-4L4 16z" />,
   croix: <path d="M6 6l12 12M18 6L6 18" />,
+  soleil: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5" />
+    </>
+  ),
+  pluie: (
+    <>
+      <path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 4.5 4.8 4.8 0 0 1 17 14z" />
+      <path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3" />
+    </>
+  ),
+  neige: (
+    <>
+      <path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 4.5 4.8 4.8 0 0 1 17 14z" />
+      <path d="M8 18h.01M12 18h.01M16 18h.01M10 21h.01M14 21h.01" />
+    </>
+  ),
+  orage: (
+    <>
+      <path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 4.5 4.8 4.8 0 0 1 17 14z" />
+      <path d="M13 15l-2 3.5h3L12 22" />
+    </>
+  ),
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

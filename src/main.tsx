@@ -4,9 +4,10 @@ import './styles/polices.css';
 import './styles/base.css';
 import { Appli } from './appli.tsx';
 import { nomDeCetAppareil } from './donnees/appareil.ts';
-import { MagasinContexte, SynchroContexte } from './donnees/contexte.ts';
+import { MagasinContexte, MeteoContexte, SynchroContexte } from './donnees/contexte.ts';
 import { ouvrirIndexedDB } from './donnees/indexeddb.ts';
 import { Magasin, persistanceEnMemoire, type Persistance } from './donnees/magasin.ts';
+import { LecteurMeteo } from './donnees/meteo.ts';
 import { Synchro } from './donnees/synchro.ts';
 import { transportHttp } from './donnees/transport.ts';
 import { inscrireLeServiceWorker } from './hors-reseau/inscription.ts';
@@ -34,10 +35,13 @@ async function demarrer(): Promise<void> {
   // Demande au navigateur de ne jamais effacer ces données pour faire de la place (§ 7, règle a).
   void navigator.storage?.persist?.().catch(() => undefined);
   const synchro = new Synchro(magasin, transportHttp());
+  const meteo = new LecteurMeteo(magasin);
   render(
     <MagasinContexte.Provider value={magasin}>
       <SynchroContexte.Provider value={synchro}>
-        <Appli />
+        <MeteoContexte.Provider value={meteo}>
+          <Appli />
+        </MeteoContexte.Provider>
       </SynchroContexte.Provider>
     </MagasinContexte.Provider>,
     ancrage,
@@ -46,6 +50,8 @@ async function demarrer(): Promise<void> {
   performance.mark('appli-affichee');
   // En arrière-plan, après le premier affichage : l'écran n'attend jamais le réseau (§ 7 quinquies).
   synchro.brancher(window);
+  // La météo est lue par l'appareil lui-même, chez Open-Meteo (§ 4.1), elle aussi en arrière-plan.
+  meteo.brancher(window);
   // Les fichiers de l'appli gardés dans l'appareil, pour l'ouvrir sans réseau (src/hors-reseau/).
   if (import.meta.env.PROD) void inscrireLeServiceWorker(window);
 }
