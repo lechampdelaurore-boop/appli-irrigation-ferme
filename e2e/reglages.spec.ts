@@ -1,4 +1,4 @@
-import { couperLeServeur, expect, ouvrir, test } from './outils.ts';
+import { couperLeServeur, expect, ligneGardee, ouvrir, test } from './outils.ts';
 
 /**
  * Les réglages des zones et du matériel (cahier des charges, § 2, § 3 et
@@ -8,6 +8,7 @@ import { couperLeServeur, expect, ouvrir, test } from './outils.ts';
  */
 
 const MM_H_BLOCS = 'mm/h : Aspersion des blocs B et BF';
+const GARDEE = { message: 'la saisie est gardée dans l’appareil' };
 
 test('les mm/h sont inconnus au départ, et le disent', async ({ page }) => {
   await ouvrir(page, '/reglages', 'Réglages');
@@ -32,6 +33,7 @@ test('un mm/h noté est gardé dans l’appareil et donne les durées', async ({
   await expect(page.getByText('Aucun mm/h n’est encore noté')).toBeHidden();
   await expect(page.getByText('1 saisie en attente d’envoi au serveur.')).toBeVisible();
 
+  await expect.poll(() => ligneGardee(page, 'mm-par-heure.aspersion.blocs'), GARDEE).toMatchObject({ valeur: 6.5 });
   await page.reload();
   await expect(page.getByRole('textbox', { name: MM_H_BLOCS })).toHaveValue('6,5');
   await expect(page.getByText('10 mm à 6,5 mm/h = 1 h 32.')).toBeVisible();
@@ -57,6 +59,7 @@ test('une saisie invalide est refusée, expliquée, et rien n’est gardé', asy
   await dose.press('Tab');
   await expect(page.getByRole('alert')).toContainText('jusqu’à 500 mm');
 
+  await expect.poll(() => ligneGardee(page, 'mm-par-heure.aspersion.T2'), GARDEE).toMatchObject({ valeur: 9 });
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'mm/h : Aspersion du tunnel T2' })).toHaveValue('9');
   await expect(page.getByRole('textbox', { name: 'Dose habituelle, en mm par semaine : Goutte-à-goutte' })).toHaveValue('');
@@ -93,6 +96,7 @@ test('les 31 surfaces du plan 2026 sont déjà là, modifiables et gardées', as
   await bf1.press('Tab');
   await expect(page.getByRole('button', { name: 'Surfaces des zones, pour le bilan (30 sur 31)' })).toBeVisible();
 
+  await expect.poll(() => ligneGardee(page, 'surface-m2.BF1'), GARDEE).toMatchObject({ valeur: null });
   await page.reload();
   await page.getByRole('button', { name: 'Surfaces des zones, pour le bilan (30 sur 31)' }).click();
   await expect(page.getByRole('textbox', { name: 'Surface de B1 nord en m²' })).toHaveValue('110');
@@ -108,6 +112,7 @@ test('« Deux lignes dans un bloc » : éteint au départ, gardé une fois coch�
   for (const caseACocher of await cases.all()) await expect(caseACocher).not.toBeChecked();
 
   await page.getByRole('checkbox', { name: 'B3', exact: true }).check();
+  await expect.poll(() => ligneGardee(page, 'deux-lignes.B3'), GARDEE).toMatchObject({ valeur: true });
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'B3', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'B4', exact: true })).not.toBeChecked();
