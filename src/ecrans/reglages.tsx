@@ -2,9 +2,10 @@
  * Les réglages (cahier des charges, § 6 ; maquette version 17) touchant aux
  * zones et au matériel : mm/h et doses habituelles par matériel, « Deux
  * lignes dans un bloc », surfaces des 31 zones ; l'état des données de
- * l'appareil ; le fichier de sauvegarde. Les autres rubriques de la maquette
- * (météo, semaine, alertes, programmateur, alarme, sauvegarde automatique,
- * exports tableur) arrivent avec leurs étapes.
+ * l'appareil ; le fichier de sauvegarde ; le compte (« Fermer la session »).
+ * Les autres rubriques de la maquette (météo, semaine, alertes,
+ * programmateur, alarme, sauvegarde automatique, exports tableur) arrivent
+ * avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -24,6 +25,7 @@ import {
   type Materiel,
 } from '../metier/reglages.ts';
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
+import { CarteCompte } from './compte.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
 
@@ -242,6 +244,7 @@ export function EcranReglages() {
       <CarteSurfaces />
       <CarteDonnees />
       <CarteFichiers />
+      <CarteCompte />
     </>
   );
 }
