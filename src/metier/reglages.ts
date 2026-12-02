@@ -13,7 +13,9 @@
 import { estLieuValide, type Lieu } from './meteo.ts';
 import { BLOCS_B, SURFACES_PLAN_2026_M2, TUNNELS, ZONES, type Zone } from './zones.ts';
 
-export type Facon = 'aspersion' | 'goutte-a-goutte';
+/** Les deux façons d'arroser, et les deux listes de la Semaine (§ 4.3). */
+export const FACONS = ['aspersion', 'goutte-a-goutte'] as const;
+export type Facon = (typeof FACONS)[number];
 
 /**
  * Un matériel, c'est-à-dire un réglage de mm/h et de dose habituelle (§ 2) :
@@ -85,6 +87,8 @@ export const cleDeuxLignes = (bloc: string) => `deux-lignes.${bloc}`;
 export const CLE_COMMUNE = 'meteo.commune';
 /** Ce qui sonne à la fin d'un arrosage (§ 4.2, D-023). */
 export const CLE_SONNERIE = 'alarme.sonnerie';
+/** « Proposer les mm d'après la météo » (§ 4.3) : une seule fois pour toute l'appli. */
+export const CLE_PROPOSER_MM = 'planning.proposer-mm';
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -113,6 +117,8 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   [CLE_COMMUNE, { sorte: 'lieu', libelle: 'commune de la météo', defaut: null }],
   // Ce qui sonne à la fin d'un arrosage : l'Horloge, réglée par la passerelle, au départ (D-004, D-023).
   [CLE_SONNERIE, { sorte: 'choix', libelle: 'alarme de fin d’arrosage', choix: SONNERIES, defaut: SONNERIE_PAR_DEFAUT }],
+  // « Proposer les mm d'après la météo » : éteint par défaut (§ 4.3, D-024).
+  [CLE_PROPOSER_MM, { sorte: 'booleen', libelle: 'proposer les mm d’après la météo', defaut: false }],
 ]);
 
 /** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
@@ -145,6 +151,12 @@ export function valeurDuReglage(cle: string, lire: (cle: string) => unknown): Va
 /** Le mm/h qui arrose une zone d'une façon donnée ; `null` s'il est inconnu. */
 export function mmParHeureDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
   const valeur = valeurDuReglage(cleMmParHeure(materielDe(zone, facon)), lire);
+  return typeof valeur === 'number' ? valeur : null;
+}
+
+/** La dose habituelle d'une zone arrosée d'une façon donnée, total de la semaine (§ 2) ; `null` si elle n'est pas notée. */
+export function doseHabituelleDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
+  const valeur = valeurDuReglage(cleDose(materielDe(zone, facon)), lire);
   return typeof valeur === 'number' ? valeur : null;
 }
 

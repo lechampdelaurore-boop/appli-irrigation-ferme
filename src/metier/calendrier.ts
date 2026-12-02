@@ -13,7 +13,7 @@ const DATE_HEURE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 /** Le début d'un jour, à 0 h. */
 const MINUIT = 'T00:00';
-const JOURS_PAR_SEMAINE = 7;
+export const JOURS_PAR_SEMAINE = 7;
 /** `getUTCDay` compte depuis le dimanche (0) : le lundi est le jour 1. */
 const LUNDI = 1;
 

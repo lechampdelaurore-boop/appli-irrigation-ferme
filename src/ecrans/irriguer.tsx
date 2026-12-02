@@ -44,7 +44,8 @@ function ditDOuVientLaDose(zone: Zone, facon: Facon, lire: Lire): string {
 
 const finVers = (maintenant: number, minutes: number) => ecrireHeure(new Date(maintenant + minutes * MILLISECONDES_PAR_MINUTE));
 
-function ChoixDesZones({
+/** La grille des 31 zones (maquette) : une case par zone, « en cours » grisée. */
+export function ChoixDesZones({
   choisies,
   tournent,
   unique,

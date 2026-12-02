@@ -107,6 +107,19 @@ source détaillée commit par commit.
   de régler l'Horloge à la main et propose de télécharger la passerelle.
   « Essayer l'alarme dans 1 minute » depuis les réglages. Depuis
   l'ordinateur, l'Horloge se règle à la main, comme avant.
+- **Planning de la semaine, première partie** (#16, D-024) : l'onglet
+  Semaine, du lundi au dimanche, ouvert sur aujourd'hui, avec des flèches
+  d'une semaine à l'autre. Deux listes à part, « Aspersion » et
+  « Goutte-à-goutte », en deux étapes : cocher les zones arrosées, puis
+  toucher leurs jours et régler le total de mm de la semaine, que l'appli
+  partage entre les jours touchés (30 mm sur 3 jours = 10 + 10 + 10 ;
+  10 mm = 3,3 + 3,3 + 3,4) ; chaque jour montre sa part, la ligne sa
+  durée. La part d'un jour se change à la main ; « Régler les mm de la
+  semaine d'un coup » pour toutes les zones cochées, une famille ou un
+  bloc. Le déficit de la semaine aide à décider ; l'option « Proposer les
+  mm d'après la météo », éteinte par défaut, écrit son chiffre à côté du
+  vôtre, avec « Prendre ce chiffre ». « Toute la semaine » réunit les deux
+  listes, jour par jour, et signale une zone cochée sans jour.
 
 ### Corrigé
 

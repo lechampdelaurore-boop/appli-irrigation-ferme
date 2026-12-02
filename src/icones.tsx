@@ -65,6 +65,7 @@ const TRACES = {
   goutteAGoutte: <path d="M3 8h18M3 16h18M7 8v8M12 8v8M17 8v8" />,
   coche: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   deplacer: <path d="M4 8h14l-3-3M20 16H6l3 3" />,
+  lune: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

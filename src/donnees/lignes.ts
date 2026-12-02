@@ -11,6 +11,7 @@
  */
 import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
+import { COLLECTION_PLANNING, estPlanValide } from '../metier/planning.ts';
 import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
 import { estReglageValide } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
@@ -45,6 +46,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_PREVISIONS]: (id, valeur) => estPluiePrevueValide(id, valeur),
   // Les arrosages au minuteur (étape 6, D-022) : un arrosage par ligne.
   [COLLECTION_ARROSAGES]: (_id, valeur) => estArrosageValide(valeur),
+  // Le planning de la semaine (étape 7, D-024) : une ligne par zone, par liste et par semaine.
+  [COLLECTION_PLANNING]: (id, valeur) => estPlanValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
@@ -64,8 +67,9 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * pour prendre les lignes que son ancienne version avait laissées de côté.
  * Version 2 : le réglage « commune de la météo » (étape 5).
  * Version 3 : le réglage « alarme de fin d'arrosage » (étape 6, D-023).
+ * Version 4 : le réglage « proposer les mm d'après la météo » (étape 7, D-024).
  */
-const VERSION_DES_REGLES = 3;
+const VERSION_DES_REGLES = 4;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

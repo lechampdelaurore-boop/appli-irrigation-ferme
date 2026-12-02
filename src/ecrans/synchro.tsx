@@ -10,15 +10,20 @@ import { useMagasin, useSynchro } from '../donnees/contexte.ts';
 import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
-import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
+import { COLLECTION_ARROSAGES, estArrosageValide, nomDeLaFacon } from '../metier/arrosages.ts';
 import { ecrireJourDuMois } from '../metier/calendrier.ts';
 import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
 import { ecrireQuand } from '../metier/dates.ts';
+import { COLLECTION_PLANNING, ecrireLaSemaine, lireIdDuPlan } from '../metier/planning.ts';
 import { COLLECTION_PLUIES } from '../metier/pluie.ts';
 import { REGLAGES } from '../metier/reglages.ts';
 import { zoneParId } from '../metier/zones.ts';
 
-/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié », « Arrosage de B1 nord arrêté plus tôt » : ce qui a changé, en mots. */
+/**
+ * « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié »,
+ * « Arrosage de B1 nord arrêté plus tôt », « Planning : B1 nord
+ * (aspersion), semaine du 30 novembre, modifié » : ce qui a changé, en mots.
+ */
 function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
   if (r.collection === COLLECTION_RELEVES) {
@@ -34,6 +39,12 @@ function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
     if (!estArrosageValide(arrosage)) return 'Un arrosage supprimé';
     const nom = zoneParId(arrosage.zone)?.nom ?? arrosage.zone;
     return arrosage.arreteLe === null ? `Arrosage de ${nom} modifié` : `Arrosage de ${nom} arrêté plus tôt`;
+  }
+  if (r.collection === COLLECTION_PLANNING) {
+    const cle = lireIdDuPlan(r.id);
+    if (!cle) return `${r.id} modifié`;
+    const quoi = `Planning : ${cle.zone.nom} (${nomDeLaFacon(cle.facon).toLowerCase()}), ${ecrireLaSemaine(cle.lundi)}`;
+    return magasin.valeur(r.collection, r.id) === undefined ? `${quoi}, zone décochée` : `${quoi}, modifié`;
   }
   return `${r.id} modifié`;
 }

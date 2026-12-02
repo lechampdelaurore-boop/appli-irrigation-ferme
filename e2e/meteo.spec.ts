@@ -18,7 +18,7 @@ test('sans commune, la page invite à la choisir et rien n’est demandé à Ope
   await expect(page.getByRole('heading', { name: 'Choisissez d’abord votre commune' })).toBeVisible();
   await page.getByRole('button', { name: 'Choisir la commune' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible();
-  const carte = page.getByRole('region', { name: 'Météo' });
+  const carte = page.getByRole('region', { name: 'Météo', exact: true });
   await expect(carte).toContainText('Aucune commune choisie');
   await expect(carte).toContainText('Le modèle de prévision est fixe');
   expect(ailleurs).toEqual([]);
@@ -28,7 +28,7 @@ test('sans commune, la page invite à la choisir et rien n’est demandé à Ope
 test('la commune se cherche par son nom et se choisit d’un toucher ; elle est gardée comme un réglage', async ({ page }) => {
   const demandes = await simulerOpenMeteo(page);
   const { erreurs } = await ouvrir(page, '/reglages', 'Réglages');
-  const carte = page.getByRole('region', { name: 'Météo' });
+  const carte = page.getByRole('region', { name: 'Météo', exact: true });
   const champ = carte.getByRole('searchbox', { name: 'Votre commune : son nom' });
 
   await champ.fill('E');
@@ -51,7 +51,7 @@ test('la commune se cherche par son nom et se choisit d’un toucher ; elle est 
   await expect.poll(() => ligneGardee(page, 'meteo.commune')).toMatchObject({ valeur: EXEMPLEVILLE, efface: false });
 
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Météo' })).toContainText('Commune : Exempleville');
+  await expect(page.getByRole('region', { name: 'Météo', exact: true })).toContainText('Commune : Exempleville');
   expect(erreurs, 'erreurs de la console (une politique de sécurité enfreinte en est une)').toEqual([]);
 });
 

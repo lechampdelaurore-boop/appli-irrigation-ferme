@@ -29,7 +29,7 @@ describe('lire une ligne venue d’ailleurs', () => {
   it('accepte une ligne bien formée', () => {
     assert.deepEqual(lireLigne(ligne(), MAINTENANT), ligne());
     assert.deepEqual(lireLigne(ligne({ efface: true, valeur: null }), MAINTENANT), ligne({ efface: true, valeur: null }));
-    assert.deepEqual(COLLECTIONS_CONNUES, ['reglages', 'releves', 'pluies', 'previsions', 'arrosages']);
+    assert.deepEqual(COLLECTIONS_CONNUES, ['reglages', 'releves', 'pluies', 'previsions', 'arrosages', 'planning']);
   });
 
   it('refuse une collection, un identifiant ou une valeur inconnus ou invalides', () => {
