@@ -608,6 +608,144 @@ body:has(.feuille[open]) {
   display: flex;
 }
 
+/* Graphique de consommation : des bâtons, rien de plus (maquette version 17) */
+.pilules.periodes {
+  gap: var(--e1);
+}
+
+.pilules.periodes button {
+  min-width: var(--cible);
+  padding: 0 var(--e2);
+  white-space: nowrap;
+}
+
+.periode-choisie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+}
+
+.periode-choisie .champ {
+  flex: 1 1 140px;
+}
+
+.graphique-chiffre {
+  min-height: 1.5em;
+  color: var(--ink2);
+}
+
+.graphique-chiffre b {
+  color: var(--ink);
+}
+
+.graphique {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  column-gap: 6px;
+  padding-top: 10px;
+  font-variant-numeric: tabular-nums;
+  --hauteur-graphique: 180px;
+}
+
+/* Les graduations, en face des lignes du fond : en haut, au tiers, aux deux tiers, en bas */
+.graphique-axe {
+  position: relative;
+  height: var(--hauteur-graphique);
+}
+
+.graphique-axe span {
+  position: absolute;
+  right: 0;
+  color: var(--ink2);
+  font: 400 1rem/1.2 var(--f-ui);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.graphique-axe span:nth-child(1) {
+  top: 0;
+}
+
+.graphique-axe span:nth-child(2) {
+  top: 33.333%;
+}
+
+.graphique-axe span:nth-child(3) {
+  top: 66.667%;
+}
+
+.graphique-axe span:nth-child(4) {
+  top: 100%;
+}
+
+.graphique-barres {
+  display: flex;
+  gap: 2px;
+  align-items: stretch;
+  height: var(--hauteur-graphique);
+  border-bottom: 1px solid #999;
+  background: repeating-linear-gradient(to bottom, #e6e6e6 0 1px, transparent 1px 33.333%);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.barre {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.barre i {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  border-radius: 4px 4px 0 0;
+  background: var(--water);
+}
+
+.barre.choisie {
+  background: rgb(31 111 178 / 10%);
+}
+
+.barre.choisie i {
+  background: var(--water-ink);
+}
+
+.graphique-dates {
+  display: flex;
+  grid-column: 2;
+  gap: 2px;
+  margin-top: var(--e1);
+}
+
+/* Une date plus large que sa barre déborde des deux côtés, sauf aux deux bouts du graphique */
+.graphique-dates span {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  color: var(--ink2);
+  font: 400 1rem/1.2 var(--f-ui);
+  white-space: nowrap;
+}
+
+.graphique-dates span:first-child {
+  justify-content: flex-start;
+}
+
+.graphique-dates span:last-child {
+  justify-content: flex-end;
+}
+
+.totaux {
+  margin: 0;
+  padding-left: 1.25em;
+}
+
 /* ===== Ordinateur ===== */
 @media (min-width: 64rem) {
   .cadre,

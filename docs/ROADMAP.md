@@ -21,7 +21,7 @@ porteur ; tout écart se demande avant de commencer.
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
-| 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; reste le graphique et les totaux par mois et par année | Opus 5.5 · Max |
+| 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo | ⬜ | Opus 5.5 · Max |
@@ -51,9 +51,9 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    exprès du porteur : le code qui s'en sert est préparé sans rien créer sur
    Cloudflare.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
-   une seule étape de code à la fois. Étape 4 en cours, par petites PR
-   fusionnées une à une (#10 : relevés, contrôles, historique ; ensuite le
-   graphique et les totaux).
+   une seule étape de code à la fois. Le code de l'étape 4 est fini, en deux
+   PR fusionnées l'une après l'autre (#10 : relevés, contrôles, historique ;
+   #11 : graphique de consommation et totaux) ; l'étape 5 suit.
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2.
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones.
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
@@ -167,7 +167,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   et les rubriques des réglages propres aux autres étapes (météo, semaine,
   alertes, programmateur, alarme, exports).
 
-### Étape 4 — Compteurs 🟡 en cours
+### Étape 4 — Compteurs 🟡 code fini, essai sur le téléphone à faire
 
 - Contrat § 4.6 : deux onglets, relevés à trois décimales, contrôle dans les
   deux sens, compteur remplacé, historique et graphique repliés (bâtons
@@ -180,10 +180,16 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   incohérent refusé dans les deux sens ; historique replié au départ,
   modification et suppression qui recalculent les volumes ; une ligne par
   relevé, synchronisée comme les réglages.
-- **Reste** : le graphique de consommation replié (bâtons, période réglable,
-  un an par défaut, valeur au toucher, « — » sous deux relevés) et les
-  totaux par mois et par année (sous le graphique), dans la PR suivante.
-  L'export tableur des relevés arrive à l'étape 9, avec les mêmes chiffres.
+- **Fait (#11, D-019)** : le graphique de consommation, replié au départ :
+  bâtons par semaine (jusqu'à 100 jours) ou par mois, période réglable
+  (« 1 mois », « 3 mois », « 1 an » par défaut, « Tout », « De… à… »), le
+  volume entre deux relevés réparti sur le temps écoulé, le chiffre d'une
+  barre au toucher et au clavier, « Voir en tableau », « — » sous deux
+  relevés ou pour un volume inconnu ; les totaux par année sous le
+  graphique (`src/metier/consommation.ts`).
+- **Reste** : l'essai sur le téléphone de François, une fois l'appli en
+  ligne. L'export tableur des relevés arrive à l'étape 9, avec les mêmes
+  chiffres.
 
 ### Étape 5 — Météo, pluie, historique ⬜
 

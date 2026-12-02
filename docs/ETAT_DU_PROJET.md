@@ -13,7 +13,7 @@ projet la met à jour.
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
-  squelette de l'appli (#5 à #9) et l'onglet Compteurs en cours (#10).
+  squelette de l'appli (#5 à #9) et l'onglet Compteurs (#10 et #11).
   **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
@@ -91,7 +91,7 @@ projet la met à jour.
   le « vas-y » exprès du porteur** : la création de la base du serveur sur
   Cloudflare, la reprise du matériel et des mm/h depuis le module, le
   stockage des sauvegardes automatiques.
-- **Compteurs, première partie (#10, étape 4, D-018)** : l'onglet Compteurs
+- **Compteurs (#10 et #11, étape 4, D-018 et D-019)** : l'onglet Compteurs
   de la maquette, « Eau potable » et « Forage ». « Nouveau relevé » : date et
   heure préremplies, index lu en m³ à trois décimales (virgule acceptée),
   « Compteur remplacé » et le dernier index de l'ancien compteur
@@ -100,8 +100,11 @@ projet la met à jour.
   incohérent est refusé dans les deux sens, avec un message ; l'historique,
   replié au départ, permet de modifier et de supprimer un relevé, et les
   volumes se recalculent. Les relevés sont gardés dans l'appareil et
-  synchronisés comme les réglages. **Restent** le graphique de consommation
-  et les totaux par mois et par année (PR suivante de l'étape 4).
+  synchronisés comme les réglages. Le graphique de consommation (#11),
+  replié au départ : un an par défaut, une barre par mois ou par semaine, le
+  volume réparti sur le temps écoulé entre deux relevés, le chiffre d'une
+  barre au toucher, « Voir en tableau », « — » pour ce qui n'est pas connu ;
+  les totaux par année dessous. **Le code de l'étape 4 est fini.**
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -136,6 +139,10 @@ projet la met à jour.
   simulée. La PR #10 rejoue en local les mêmes contrôles (tests : 186 ;
   parcours navigateur : 79 réussis, 3 sautés, dont 17 nouveaux pour les
   compteurs ; poids : 28,8 Ko hors polices) et Lighthouse mobile
+  (performance 100, accessibilité 100, sur la page d’accueil). La PR #11
+  rejoue en local les mêmes contrôles (tests : 205 ; parcours navigateur :
+  89 réussis, 3 sautés, dont 10 nouveaux pour le graphique ; poids : 32,0 Ko
+  hors polices) et Lighthouse mobile
   (performance 100, accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
@@ -151,7 +158,7 @@ projet la met à jour.
   reprise des alarmes après un redémarrage (règle testée, non essayée sur un
   téléphone) ; l'usage sur le Samsung Galaxy A16 du porteur, dont la saisie
   d'un relevé (clavier numérique, choix de la date et de l'heure, feuille
-  qui monte du bas, geste « retour »).
+  qui monte du bas, geste « retour ») et le graphique au doigt.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -189,7 +196,7 @@ projet la met à jour.
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
 | Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
-| Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique et totaux à venir |
+| Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -204,5 +211,5 @@ projet la met à jour.
   (#4) ; outillage et signature (D-012) ; squelette de l'appli, première
   partie (#5, D-013) ; serveur et synchronisation préparés (#6, D-014) ;
   ouverture sans réseau (#7, D-015) ; fichier de sauvegarde (#8, D-016) ;
-  « Fermer la session » (#9, D-017) ; compteurs, première partie (#10,
-  D-018).
+  « Fermer la session » (#9, D-017) ; compteurs : relevés et historique
+  (#10, D-018), graphique de consommation et totaux (#11, D-019).
