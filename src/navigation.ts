@@ -31,8 +31,12 @@ export function ecranDeLAdresse(chemin: string): Ecran {
   return trouve ? trouve[0] : 'meteo';
 }
 
-/** Marque des pas d'historique posés par l'appli : « retour » peut alors y revenir. */
-const ETAT_APPLI = { appli: true };
+/**
+ * Marque des pas d'historique posés par l'appli : « retour » peut alors y
+ * revenir. `page` dit quelle page les a posés : rechargée, l'appli est une
+ * autre page.
+ */
+const ETAT_APPLI = { appli: true, page: crypto.randomUUID() };
 
 export function useNavigation() {
   const [ecran, setEcran] = useState<Ecran>(() => ecranDeLAdresse(location.pathname));
@@ -59,5 +63,28 @@ export function useNavigation() {
     setEcran('meteo');
   }, []);
 
-  return { ecran, aller, revenir };
+  /**
+   * Revenir à l'écran précédent sans quitter la page, puis seulement après,
+   * continuer : « retour » attendu jusqu'au bout quand le pas précédent a été
+   * posé par cette page ; sinon (page rechargée entre-temps), l'accueil à la
+   * place de l'écran actuel. Rien ne vient alors couper l'appel de la
+   * passerelle qui suit un départ (D-023).
+   */
+  const revenirSurPlace = useCallback(
+    () =>
+      new Promise<void>((fini) => {
+        if ((history.state as Partial<typeof ETAT_APPLI> | null)?.page === ETAT_APPLI.page) {
+          addEventListener('popstate', () => fini(), { once: true });
+          history.back();
+          return;
+        }
+        history.replaceState(null, '', ADRESSES.meteo);
+        setEcran('meteo');
+        scrollTo(0, 0);
+        fini();
+      }),
+    [],
+  );
+
+  return { ecran, aller, revenir, revenirSurPlace };
 }

@@ -19,7 +19,7 @@ import { dureeEnMinutes } from './duree.ts';
 import { arrondir } from './meteo.ts';
 import { ecrireNombre, lireNombre } from './nombres.ts';
 import { estAuDixieme } from './pluie.ts';
-import { cleDeuxLignes, cleDose, DOSE_MM_MAX, materielDe, MM_PAR_HEURE_MAX, mmParHeureDe, valeurDuReglage, type Facon } from './reglages.ts';
+import { cleDeuxLignes, cleDose, DOSE_MM_MAX, materielDe, MM_PAR_HEURE_MAX, mmParHeureDe, SONNERIES, valeurDuReglage, type Facon, type Sonnerie } from './reglages.ts';
 import { MILLISECONDES_PAR_HEURE, MILLISECONDES_PAR_MINUTE, MILLISECONDES_PAR_SECONDE, MINUTES_PAR_HEURE, MINUTES_PAR_JOUR, SECONDES_PAR_MINUTE } from './temps.ts';
 import { ZONES, zoneParId, type Zone } from './zones.ts';
 
@@ -27,13 +27,14 @@ import { ZONES, zoneParId, type Zone } from './zones.ts';
 export const COLLECTION_ARROSAGES = 'arrosages';
 
 /**
- * Ce qui fait sonner la fin (§ 4.2, étages B et D ; D-004, D-012) :
- * l'Horloge du téléphone réglée par la passerelle, la passerelle elle-même,
- * ou, sans passerelle, l'Horloge réglée à la main par François (l'appli
- * sonne aussi si elle est ouverte à la fin : un simple confort).
+ * Ce qui fait sonner la fin de cet arrosage (§ 4.2, étages B et D ; D-004,
+ * D-012, D-023) : l'Horloge du téléphone réglée par la passerelle, la
+ * passerelle elle-même, ou, sans passerelle, l'Horloge réglée à la main par
+ * François (l'appli sonne aussi si elle est ouverte à la fin : un simple
+ * confort). Les mêmes valeurs que le réglage de la sonnerie.
  */
-export type Alarme = 'horloge' | 'passerelle' | 'sans-passerelle';
-const ALARMES: readonly Alarme[] = ['horloge', 'passerelle', 'sans-passerelle'];
+export type Alarme = Sonnerie;
+const ALARMES: readonly Alarme[] = SONNERIES;
 const FACONS: readonly Facon[] = ['aspersion', 'goutte-a-goutte'];
 
 export type Arrosage = {

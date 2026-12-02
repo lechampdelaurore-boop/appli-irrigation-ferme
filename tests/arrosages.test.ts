@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { arreterPlusTot, arrosagesGardes, demarrerArrosages, finsVues, lecteurDesReglages, marquerVues } from '../src/donnees/arrosages.ts';
+import { arreterPlusTot, arrosagesGardes, demarrerArrosages, finsVues, lecteurDesReglages, marquerVues, passerSansPasserelle } from '../src/donnees/arrosages.ts';
 import { lireLigne } from '../src/donnees/lignes.ts';
 import { Magasin, persistanceEnMemoire } from '../src/donnees/magasin.ts';
 import {
@@ -365,6 +365,40 @@ describe('les arrosages gardés dans l’appareil', () => {
     assert.deepEqual([...finsVues(m)], []);
     await marquerVues(m, [vieux.id, recent.id], finDe(recent.arrosage));
     assert.deepEqual([...finsVues(m)], [recent.id]);
+  });
+
+  it('passer « sans passerelle » : seuls les minuteurs nommés, de cet appareil, encore en cours, confiés à la passerelle', async () => {
+    const { magasin: m, identifiant } = await magasin();
+    const asp = (zone: string) => ({ zone, facon: 'aspersion' as const, mm: 10, mmParHeure: 6 });
+    const [horloge, passerelle] = await demarrerArrosages(m, [asp('B1n'), asp('B2n')], 'horloge', DEBUT, identifiant);
+    const [deja] = await demarrerArrosages(m, [asp('B3n')], 'sans-passerelle', DEBUT, identifiant);
+    const [fini] = await demarrerArrosages(m, [asp('B4n')], 'horloge', DEBUT - 2 * HEURE, identifiant);
+    const [autreNonNomme] = await demarrerArrosages(m, [asp('B5n')], 'passerelle', DEBUT, identifiant);
+    assert.ok(horloge && passerelle && deja && fini && autreNonNomme);
+    await m.appliquerDuServeur(
+      [{ collection: 'arrosages', id: 'venu-d-ailleurs', valeur: { ...horloge.arrosage, zone: 'T1' }, efface: false, modifieLe: DEBUT, appareil: AILLEURS, appareilNom: 'ordinateur' }],
+      {},
+    );
+
+    const ids = [horloge.id, passerelle.id, deja.id, fini.id, 'venu-d-ailleurs', 'inconnu'];
+    const changes = await passerSansPasserelle(m, ids, DEBUT + MINUTE);
+    assert.deepEqual(
+      changes.map((r) => [r.id, r.arrosage.alarme]),
+      [
+        [horloge.id, 'sans-passerelle'],
+        [passerelle.id, 'sans-passerelle'],
+      ],
+    );
+    const alarmes = Object.fromEntries(arrosagesGardes(m).map((r) => [r.id, r.arrosage.alarme]));
+    assert.deepEqual(alarmes, {
+      [horloge.id]: 'sans-passerelle',
+      [passerelle.id]: 'sans-passerelle',
+      [deja.id]: 'sans-passerelle',
+      [fini.id]: 'horloge',
+      [autreNonNomme.id]: 'passerelle',
+      'venu-d-ailleurs': 'horloge',
+    });
+    assert.deepEqual(await passerSansPasserelle(m, ids, DEBUT + MINUTE), [], 'une seconde fois : rien à changer');
   });
 
   it('lit les réglages gardés pour les règles des arrosages', async () => {

@@ -1,7 +1,8 @@
 /**
- * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1 et § 6) :
- * mm/h et doses habituelles par matériel, surfaces des zones, « Deux lignes
- * dans ce bloc », commune de la météo. Chaque réglage est une
+ * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1, § 4.2 et
+ * § 6) : mm/h et doses habituelles par matériel, surfaces des zones, « Deux
+ * lignes dans ce bloc », commune de la météo, ce qui sonne à la fin d'un
+ * arrosage. Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
  * réglage (§ 7, règle b).
@@ -57,9 +58,23 @@ type DefinitionBooleen = { sorte: 'booleen'; libelle: string; defaut: boolean };
 /** Une commune, choisie dans une liste : aucune au départ. */
 type DefinitionLieu = { sorte: 'lieu'; libelle: string; defaut: null };
 
-export type Definition = DefinitionNombre | DefinitionBooleen | DefinitionLieu;
+/** Un choix parmi quelques valeurs écrites en toutes lettres. */
+type DefinitionChoix = { sorte: 'choix'; libelle: string; choix: readonly string[]; defaut: string };
 
-export type ValeurReglage = number | boolean | Lieu | null;
+export type Definition = DefinitionNombre | DefinitionBooleen | DefinitionLieu | DefinitionChoix;
+
+export type ValeurReglage = number | boolean | string | Lieu | null;
+
+/**
+ * Ce qui sonne à la fin d'un arrosage (§ 4.2, étage D ; D-004, D-012,
+ * D-023) : l'Horloge du téléphone, réglée par la passerelle (par défaut,
+ * D-004) ; la passerelle elle-même (le secours mis à l'essai) ; ou, sans
+ * passerelle, l'Horloge réglée à la main. Le choix final revient au porteur,
+ * après son essai sur le téléphone.
+ */
+export const SONNERIES = ['horloge', 'passerelle', 'sans-passerelle'] as const;
+export type Sonnerie = (typeof SONNERIES)[number];
+const SONNERIE_PAR_DEFAUT: Sonnerie = 'horloge';
 
 /** Clés des réglages, construites ici seulement. */
 export const cleMmParHeure = (materiel: Materiel) => `mm-par-heure.${materiel.cle}`;
@@ -68,6 +83,8 @@ export const cleSurface = (zone: Zone) => `surface-m2.${zone.id}`;
 export const cleDeuxLignes = (bloc: string) => `deux-lignes.${bloc}`;
 /** La commune de la météo (§ 4.1) : une donnée de la ferme, jamais écrite dans le dépôt. */
 export const CLE_COMMUNE = 'meteo.commune';
+/** Ce qui sonne à la fin d'un arrosage (§ 4.2, D-023). */
+export const CLE_SONNERIE = 'alarme.sonnerie';
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -94,6 +111,8 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   ]),
   // La commune de la météo : aucune au départ, rien n'est lu avant (§ 4.1, D-020).
   [CLE_COMMUNE, { sorte: 'lieu', libelle: 'commune de la météo', defaut: null }],
+  // Ce qui sonne à la fin d'un arrosage : l'Horloge, réglée par la passerelle, au départ (D-004, D-023).
+  [CLE_SONNERIE, { sorte: 'choix', libelle: 'alarme de fin d’arrosage', choix: SONNERIES, defaut: SONNERIE_PAR_DEFAUT }],
 ]);
 
 /** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
@@ -101,6 +120,7 @@ export function estReglageValide(cle: string, valeur: unknown): boolean {
   const definition = REGLAGES.get(cle);
   if (!definition) return false;
   if (definition.sorte === 'booleen') return typeof valeur === 'boolean';
+  if (definition.sorte === 'choix') return typeof valeur === 'string' && definition.choix.includes(valeur);
   if (valeur === null) return true;
   if (definition.sorte === 'lieu') return estLieuValide(valeur);
   return typeof valeur === 'number' && Number.isFinite(valeur) && valeur > 0 && valeur <= definition.max;
@@ -126,4 +146,10 @@ export function valeurDuReglage(cle: string, lire: (cle: string) => unknown): Va
 export function mmParHeureDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
   const valeur = valeurDuReglage(cleMmParHeure(materielDe(zone, facon)), lire);
   return typeof valeur === 'number' ? valeur : null;
+}
+
+/** Ce qui sonne à la fin d'un arrosage, d'après les réglages (§ 4.2, D-023). */
+export function sonnerieChoisie(lire: (cle: string) => unknown): Sonnerie {
+  const valeur = valeurDuReglage(CLE_SONNERIE, lire);
+  return SONNERIES.find((sonnerie) => sonnerie === valeur) ?? SONNERIE_PAR_DEFAUT;
 }

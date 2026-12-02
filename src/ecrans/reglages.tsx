@@ -1,10 +1,11 @@
 /**
  * Les réglages (cahier des charges, § 6 ; maquette version 17) : la commune
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
- * un bloc », surfaces des 31 zones ; l'état des données de l'appareil ; le
- * fichier de sauvegarde ; le compte (« Fermer la session »). Les autres
- * rubriques de la maquette (semaine, alertes, programmateur, alarme,
- * sauvegarde automatique, exports tableur) arrivent avec leurs étapes.
+ * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; l'état des
+ * données de l'appareil ; le fichier de sauvegarde ; le compte (« Fermer la
+ * session »). Les autres rubriques de la maquette (semaine, alertes,
+ * programmateur, sauvegarde automatique, exports tableur) arrivent avec
+ * leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -25,6 +26,7 @@ import {
   type Materiel,
 } from '../metier/reglages.ts';
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
+import { CarteAlarme } from './alarme.tsx';
 import { CarteMeteo } from './commune.tsx';
 import { CarteCompte } from './compte.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
@@ -244,6 +246,7 @@ export function EcranReglages() {
       <CarteMeteo />
       <CarteMateriel />
       <CarteDeuxLignes />
+      <CarteAlarme />
       <CarteSurfaces />
       <CarteDonnees />
       <CarteFichiers />

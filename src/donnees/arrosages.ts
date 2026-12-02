@@ -1,9 +1,10 @@
 /**
  * Les arrosages au minuteur gardés dans l'appareil (src/metier/arrosages.ts ;
- * D-022) : démarrer, arrêter plus tôt, et retenir, sur cet appareil
- * seulement, les fins déjà vues. Démarrer écrit une ligne par zone, à la même
- * heure ; elle part au serveur comme toute saisie (§ 7), l'autre appareil
- * voit donc les minuteurs en cours.
+ * D-022, D-023) : démarrer, arrêter plus tôt, passer « sans passerelle »
+ * quand elle n'est pas installée, et retenir, sur cet appareil seulement, les
+ * fins déjà vues. Démarrer écrit une ligne par zone, à la même heure ; elle
+ * part au serveur comme toute saisie (§ 7), l'autre appareil voit donc les
+ * minuteurs en cours.
  */
 import { COLLECTION_ARROSAGES, etatDe, estArrosageValide, vusAGarder, type Alarme, type Arrosage, type ArrosageRange } from '../metier/arrosages.ts';
 import type { Facon } from '../metier/reglages.ts';
@@ -57,6 +58,22 @@ export async function arreterPlusTot(magasin: Magasin, id: string, maintenant: n
   const arrete: Arrosage = { ...range.arrosage, arreteLe: Math.max(maintenant, range.arrosage.debut) };
   await magasin.modifier(COLLECTION_ARROSAGES, id, arrete);
   return arrete;
+}
+
+/**
+ * La passerelle n'a pas reçu ces minuteurs : elle n'est pas installée sur ce
+ * téléphone (Chrome a ouvert la page de secours, D-023). Ils passent « sans
+ * passerelle » : l'appli dit de régler l'Horloge à la main, et sonne si elle
+ * est ouverte à la fin. Seuls ceux de cet appareil encore en cours changent ;
+ * rend ceux qui ont changé.
+ */
+export async function passerSansPasserelle(magasin: Magasin, ids: readonly string[], maintenant: number): Promise<ArrosageRange[]> {
+  const concernes = arrosagesGardes(magasin).filter(
+    (r) => ids.includes(r.id) && r.appareil === magasin.appareil.id && r.arrosage.alarme !== 'sans-passerelle' && etatDe(r.arrosage, maintenant) === 'en-cours',
+  );
+  const changes = concernes.map((r): ArrosageRange => ({ ...r, arrosage: { ...r.arrosage, alarme: 'sans-passerelle' } }));
+  await Promise.all(changes.map((r) => magasin.modifier(COLLECTION_ARROSAGES, r.id, r.arrosage)));
+  return changes;
 }
 
 /** Les fins déjà vues sur cet appareil. */

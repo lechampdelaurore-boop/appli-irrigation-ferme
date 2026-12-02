@@ -308,7 +308,8 @@
   min-height: var(--cible);
 }
 
-.case input[type="checkbox"] {
+.case input[type="checkbox"],
+.case input[type="radio"] {
   flex: none;
   width: 28px;
   height: 28px;
@@ -1524,4 +1525,21 @@ body:has(.feuille[open]) {
     padding: 0 10px;
     font-size: 1rem;
   }
+}
+
+/* Le choix de ce qui sonne à la fin d'un arrosage, dans les réglages */
+.choix-sonnerie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choix-sonnerie legend {
+  margin-bottom: var(--e1);
+  padding: 0;
+  font-weight: 700;
 }

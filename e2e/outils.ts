@@ -80,7 +80,8 @@ export function ciblesTropPetites(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const MINIMUM = 48;
     const petites: string[] = [];
-    for (const element of document.querySelectorAll<HTMLElement>('button, a[href], input:not([type="checkbox"]), label.case')) {
+    // Une case à cocher ou à choisir compte avec son libellé : c'est lui, la cible.
+    for (const element of document.querySelectorAll<HTMLElement>('button, a[href], input:not([type="checkbox"]):not([type="radio"]), label.case')) {
       const boite = element.getBoundingClientRect();
       if (boite.width === 0 && boite.height === 0) continue;
       if (boite.height < MINIMUM || boite.width < MINIMUM) {

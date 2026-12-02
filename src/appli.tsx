@@ -9,7 +9,7 @@
 import './appli.css';
 import { useEffect, useState } from 'preact/hooks';
 import { useMagasin } from './donnees/contexte.ts';
-import { FeuilleApresArrosage, MontrerFeuilleContexte, type FeuilleDArrosage } from './ecrans/arrosage.tsx';
+import { FeuilleApresArrosage, MontrerFeuilleContexte, useRetourDeLaPasserelle, type FeuilleDArrosage } from './ecrans/arrosage.tsx';
 import { EcranCompteurs } from './ecrans/compteurs.tsx';
 import { SuiviDesFins } from './ecrans/fin-arrosage.tsx';
 import { EcranIrriguer } from './ecrans/irriguer.tsx';
@@ -77,9 +77,10 @@ function LienIrriguer({ actuel, aller }: { actuel: Ecran; aller: (e: Ecran) => v
 
 export function Appli() {
   const magasin = useMagasin();
-  const { ecran, aller, revenir } = useNavigation();
+  const { ecran, aller, revenir, revenirSurPlace } = useNavigation();
   const maintenant = useMaintenant();
   const [feuille, setFeuille] = useState<FeuilleDArrosage | null>(null);
+  useRetourDeLaPasserelle(setFeuille);
   const titrePleinePage = PLEINES_PAGES[ecran];
 
   return (
@@ -151,7 +152,7 @@ export function Appli() {
             {ecran === 'semaine' && <EcranSemaine />}
             {ecran === 'compteurs' && <EcranCompteurs />}
             {ecran === 'reglages' && <EcranReglages />}
-            {ecran === 'irriguer' && <EcranIrriguer revenir={revenir} />}
+            {ecran === 'irriguer' && <EcranIrriguer revenir={revenirSurPlace} />}
           </main>
         </div>
 

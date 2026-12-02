@@ -98,6 +98,15 @@ source détaillée commit par commit.
   sur 1 h 40 » à chaque départ, et l'appli ouverte sonne à la fin jusqu'à
   « Arrêt » (pas écran verrouillé) ; puis la zone suivante en une touche.
   Dans la Semaine, les arrosages d'aujourd'hui.
+- **Alarme par la passerelle** (#15, D-023) : dans les réglages, « Alarme
+  de fin d'arrosage » : l'Horloge du téléphone réglée par la passerelle
+  (par défaut), la passerelle elle-même (secours à l'essai) ou sans
+  passerelle. Sur un téléphone Android, « Démarrer » confie les minuteurs à
+  la passerelle (un seul lien pour plusieurs zones) et « Arrêter plus tôt »
+  la prévient. Si elle n'est pas installée, Chrome rouvre l'appli, qui dit
+  de régler l'Horloge à la main et propose de télécharger la passerelle.
+  « Essayer l'alarme dans 1 minute » depuis les réglages. Depuis
+  l'ordinateur, l'Horloge se règle à la main, comme avant.
 
 ### Corrigé
 
