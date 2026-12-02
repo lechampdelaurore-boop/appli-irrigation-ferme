@@ -194,3 +194,57 @@ des règles invariantes d'`AGENTS.md`.
   arrive avec l'étape 6 ; les rubriques des réglages propres aux autres
   étapes arrivent avec elles. Comme dans la maquette, la barre du haut n'a pas
   de logo (il reste l'icône de l'appli et de l'onglet).
+
+## D-014 — Serveur et synchronisation : une base Durable Object, derrière la connexion par code
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 3, PR #6), sur l'option recommandée, dans le cadre du contrat § 7 et
+§ 7 quater, de D-005 et de D-013.
+
+- **La base** : un « Durable Object » à base SQLite (classe `Ferme`,
+  `serveur/ferme.ts`), gratuit sur le forfait de base de Cloudflare. Un seul
+  pour la ferme : il traite les demandes une par une, deux appareils ne
+  peuvent pas se marcher dessus. Écartés : D1 (base à créer à part, et un
+  droit de plus pour le jeton de déploiement de D-011) ; KV (ni ordre
+  d'arrivée, ni écriture d'un seul tenant).
+- **Pas encore créée** : la base n'existe que dans l'environnement d'essai
+  local (`env.essai` de `wrangler.jsonc`, jamais déployé). En ligne, sans
+  elle, le serveur répond « base absente », et l'appli dit « Le serveur n'est
+  pas encore en service » en gardant tout dans l'appareil. La créer revient à
+  remonter la liaison `FERME` et sa migration au niveau principal de
+  `wrangler.jsonc`, par une petite PR, **après le « vas-y » exprès du
+  porteur** (D-005) et la connexion par code posée. Le jeton de déploiement
+  de D-011 devrait suffire (Workers Scripts en édition) : non vérifié.
+- **Le serveur** (`serveur/`) : du code pour les seules adresses `/api/*`
+  (`run_worker_first`), les pages restant servies comme fichiers, sans
+  compter. `POST /api/synchro/envoyer` reçoit les saisies et rend celles
+  refusées parce qu'une version plus récente est déjà là, avec cette version ;
+  `GET /api/synchro/recevoir?depuis=N` rend les lignes arrivées après le
+  numéro N ; `GET /api/connexion` ramène à l'appli après la page de connexion.
+  Gardes, dans l'ordre : demande venue de l'appli elle-même ; passée par la
+  connexion par code (Cloudflare remplit `ctx.access` quand Access a admis la
+  personne ; sinon, refus) ; base créée ; 120 demandes par minute au plus ;
+  corps bien formé, 500 lignes et 1 Mo au plus. Réponses jamais mises en
+  cache, sans détail technique. Validation des lignes : celle de l'appli
+  (`src/donnees/lignes.ts`), la même des deux côtés.
+- **La synchronisation** (`src/donnees/synchro.ts`) : recevoir d'abord les
+  lignes arrivées depuis le dernier échange (le serveur les numérote dans
+  leur ordre d'arrivée ; l'appareil garde le numéro de la dernière reçue),
+  puis envoyer les saisies en attente. Un échange au démarrage, deux secondes
+  après une saisie, au retour du réseau, au retour sur l'appli, et toutes les
+  cinq minutes tant qu'elle est à l'écran ; un seul à la fois ; abandonné au
+  bout de 30 secondes. Une saisie ne quitte l'attente que quand le serveur
+  l'a reçue (règle a). Une saisie de cet appareil remplacée par une plus
+  récente faite ailleurs est dite à l'écran jusqu'à « Compris » (règle b).
+  Si la base du serveur a été recréée (son identifiant change), l'appareil
+  lui renvoie tout ce qu'il a ; si l'appli apprend de nouvelles sortes de
+  lignes, elle relit tout le serveur.
+- **À l'écran** : la pastille « Hors réseau » et le message « modifié sur
+  l'ordinateur à 18 h 12 » de la maquette ; un bandeau « Connexion expirée »
+  avec « Se reconnecter » ; l'état des échanges et « Envoyer maintenant »
+  dans « Vos données » des réglages.
+- **Restent ouverts** : « Fermer la session » (maquette, réglages), quand la
+  connexion par code sera posée ; sur la version en ligne, que Cloudflare
+  remplit bien `ctx.access` derrière la protection de l'adresse workers.dev
+  (non vérifié : sinon, le serveur refuse tout, sans risque pour les données,
+  et la protection se pose autrement).

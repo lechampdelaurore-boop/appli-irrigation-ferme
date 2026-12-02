@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { ciblesTropPetites, debordement, ouvrir, surTelephone, textesTropPetits } from './outils.ts';
+import { ciblesTropPetites, debordement, expect, ouvrir, surTelephone, test, textesTropPetits } from './outils.ts';
 
 /**
  * Le cadre de l'appli, servi comme en ligne : aux couleurs de la charte,

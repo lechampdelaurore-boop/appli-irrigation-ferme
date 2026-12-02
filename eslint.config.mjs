@@ -19,6 +19,11 @@ export default defineConfig([
     },
   },
   {
+    // Le serveur, chez Cloudflare : les mêmes objets qu'un « service worker ».
+    files: ['serveur/**'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     // Tests, parcours, scripts et configurations : sous Node.
     files: ['tests/**', 'e2e/**', 'scripts/**', '*.config.*'],
     languageOptions: { globals: globals.node },

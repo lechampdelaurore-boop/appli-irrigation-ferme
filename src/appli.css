@@ -83,6 +83,20 @@
   height: 20px;
 }
 
+/* « Hors réseau », dans la barre du haut */
+.pastille {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--e1);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font: 500 1rem/1.4 var(--f-ui);
+  white-space: nowrap;
+}
+
 /* Onglets du bas (téléphone) */
 .bas {
   position: fixed;
@@ -188,6 +202,15 @@
   border-radius: var(--r);
 }
 
+.bandeau > .pile {
+  flex: 1;
+  min-width: 0;
+}
+
+.bandeau p {
+  margin: 0;
+}
+
 .bandeau.info {
   background: var(--water-bg);
   color: var(--water-ink);
@@ -218,6 +241,7 @@
   color: var(--green);
   font: 700 1rem/1.2 var(--f-ui);
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 

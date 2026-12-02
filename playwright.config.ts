@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Parcours navigateur : l'appli compilée (`pnpm build`), servie par
  * `wrangler dev` comme Cloudflare la servira en ligne (fichiers, en-têtes de
- * sécurité de public/_headers, adresses inconnues). Aucun appel extérieur.
+ * sécurité de public/_headers, adresses inconnues), avec le serveur et une
+ * base locale (environnement « essai » de wrangler.jsonc, jamais déployé ;
+ * une ferme par parcours, voir e2e/outils.ts). Aucun appel extérieur.
  */
 const PORT = 8788;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -37,7 +39,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && pnpm exec wrangler dev --ip 127.0.0.1 --port ${PORT}`,
+    command: `pnpm build && pnpm exec wrangler dev --env essai --ip 127.0.0.1 --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,

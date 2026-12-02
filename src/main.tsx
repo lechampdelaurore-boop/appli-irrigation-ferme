@@ -4,9 +4,11 @@ import './styles/polices.css';
 import './styles/base.css';
 import { Appli } from './appli.tsx';
 import { nomDeCetAppareil } from './donnees/appareil.ts';
-import { MagasinContexte } from './donnees/contexte.ts';
+import { MagasinContexte, SynchroContexte } from './donnees/contexte.ts';
 import { ouvrirIndexedDB } from './donnees/indexeddb.ts';
 import { Magasin, persistanceEnMemoire, type Persistance } from './donnees/magasin.ts';
+import { Synchro } from './donnees/synchro.ts';
+import { transportHttp } from './donnees/transport.ts';
 
 const racine = document.getElementById('appli');
 if (!racine) throw new Error('Point d’ancrage #appli introuvable dans index.html');
@@ -30,12 +32,17 @@ async function demarrer(): Promise<void> {
   magasin.erreur = erreur;
   // Demande au navigateur de ne jamais effacer ces données pour faire de la place (§ 7, règle a).
   void navigator.storage?.persist?.().catch(() => undefined);
+  const synchro = new Synchro(magasin, transportHttp());
   render(
     <MagasinContexte.Provider value={magasin}>
-      <Appli />
+      <SynchroContexte.Provider value={synchro}>
+        <Appli />
+      </SynchroContexte.Provider>
     </MagasinContexte.Provider>,
     ancrage,
   );
+  // En arrière-plan, après le premier affichage : l'écran n'attend jamais le réseau (§ 7 quinquies).
+  synchro.brancher(window);
 }
 
 void demarrer();

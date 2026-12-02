@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
-import { ouvrir } from './outils.ts';
+import { couperLeServeur, expect, ouvrir, test } from './outils.ts';
 
 /**
  * Les réglages des zones et du matériel (cahier des charges, § 2, § 3 et
  * § 6) : saisies vérifiées, gardées dans l'appareil (elles survivent au
- * rechargement de la page) et mises en attente d'envoi (§ 7, règle a).
+ * rechargement de la page) et mises en attente d'envoi (§ 7, règle a) ; le
+ * serveur est coupé là où l'on compte les saisies en attente.
  */
 
 const MM_H_BLOCS = 'mm/h : Aspersion des blocs B et BF';
@@ -22,6 +22,7 @@ test('les mm/h sont inconnus au départ, et le disent', async ({ page }) => {
 });
 
 test('un mm/h noté est gardé dans l’appareil et donne les durées', async ({ page }) => {
+  await couperLeServeur(page);
   await ouvrir(page, '/reglages', 'Réglages');
   const champ = page.getByRole('textbox', { name: MM_H_BLOCS });
   await champ.fill('6,5');
@@ -62,6 +63,7 @@ test('une saisie invalide est refusée, expliquée, et rien n’est gardé', asy
 });
 
 test('les 31 surfaces du plan 2026 sont déjà là, modifiables et gardées', async ({ page }) => {
+  await couperLeServeur(page);
   await ouvrir(page, '/reglages', 'Réglages');
   const repli = page.getByRole('button', { name: 'Surfaces des zones, pour le bilan (31 sur 31)' });
   await expect(repli).toHaveAttribute('aria-expanded', 'false');

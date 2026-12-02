@@ -6,11 +6,16 @@
  *
  * Chaque saisie est aussi mise « en attente d'envoi » : elle y reste jusqu'à
  * ce que le serveur l'ait reçue, même sans réseau ou connexion expirée
- * (§ 7, règle a : une saisie n'est jamais perdue).
+ * (§ 7, règle a : une saisie n'est jamais perdue). Les lignes venues du
+ * serveur ne remplacent la copie de l'appareil que si elles sont plus
+ * récentes (§ 7, règle b).
  */
-import { cleDeLigne, lireLigne, type Json, type Ligne, type NomAppareil } from './lignes.ts';
+import { cleDeLigne, estPlusRecente, lireLigne, type Json, type Ligne, type NomAppareil } from './lignes.ts';
 
 export type Contenu = { lignes: Ligne[]; envois: Ligne[]; etat: [string, Json][] };
+
+/** Une saisie de cet appareil remplacée par celle, plus récente, d'un autre appareil. */
+export type Remplacement = { avant: Ligne; apres: Ligne };
 
 /** Ce qui est écrit d'un coup, en une seule transaction : tout ou rien. */
 export type Lot = {
@@ -57,6 +62,7 @@ export class Magasin {
   readonly #etat = new Map<string, Json>();
   readonly #abonnes = new Set<() => void>();
   #version = 0;
+  #saisies = 0;
   /** Dernière écriture refusée par la mémoire de l'appareil, à montrer à l'écran. */
   erreur: string | null = null;
   readonly appareil: { id: string; nom: NomAppareil };
@@ -88,6 +94,11 @@ export class Magasin {
   /** Augmente à chaque changement : l'écran se redessine quand elle change. */
   get version(): number {
     return this.#version;
+  }
+
+  /** Augmente à chaque saisie faite sur cet appareil (pas aux lignes venues du serveur). */
+  get saisies(): number {
+    return this.#saisies;
   }
 
   ligne(collection: string, id: string): Ligne | undefined {
@@ -130,6 +141,62 @@ export class Magasin {
     await this.#garder({ etat: { [cle]: valeur } });
   }
 
+  /**
+   * Applique des lignes venues du serveur : chacune remplace la copie de
+   * l'appareil si elle est plus récente, et retire alors de l'attente la
+   * saisie qu'elle remplace. `etat` est écrit dans la même transaction (le
+   * curseur de réception, pour ne jamais sauter de ligne). Rend les saisies
+   * de cet appareil remplacées par un autre, pour le dire à l'écran.
+   */
+  async appliquerDuServeur(lignes: readonly Ligne[], etat: Readonly<Record<string, Json>> = {}): Promise<Remplacement[]> {
+    const gardees: Ligne[] = [];
+    const retirees: Pick<Ligne, 'collection' | 'id'>[] = [];
+    const remplacements: Remplacement[] = [];
+    for (const ligne of lignes) {
+      const cle = cleDeLigne(ligne.collection, ligne.id);
+      const avant = this.#lignes.get(cle);
+      if (avant && !estPlusRecente(ligne, avant)) continue;
+      this.#lignes.set(cle, ligne);
+      gardees.push(ligne);
+      const envoi = this.#envois.get(cle);
+      if (envoi && !estPlusRecente(envoi, ligne)) {
+        this.#envois.delete(cle);
+        retirees.push({ collection: ligne.collection, id: ligne.id });
+      }
+      const changee = !avant || avant.efface !== ligne.efface || JSON.stringify(avant.valeur) !== JSON.stringify(ligne.valeur);
+      if (avant && changee && avant.appareil === this.appareil.id && ligne.appareil !== this.appareil.id) remplacements.push({ avant, apres: ligne });
+    }
+    for (const [cle, valeur] of Object.entries(etat)) this.#etat.set(cle, valeur);
+    this.#signaler();
+    await this.#garder({ lignes: gardees, envoisRetires: retirees, etat });
+    return remplacements;
+  }
+
+  /** Le serveur a reçu ces saisies : elles quittent l'attente, sauf si une plus récente les a remplacées entre-temps. */
+  async confirmerEnvois(lignes: readonly Ligne[]): Promise<void> {
+    const retirees: Pick<Ligne, 'collection' | 'id'>[] = [];
+    for (const ligne of lignes) {
+      const cle = cleDeLigne(ligne.collection, ligne.id);
+      const envoi = this.#envois.get(cle);
+      if (envoi && envoi.modifieLe === ligne.modifieLe && envoi.appareil === ligne.appareil) {
+        this.#envois.delete(cle);
+        retirees.push({ collection: ligne.collection, id: ligne.id });
+      }
+    }
+    if (retirees.length === 0) return;
+    this.#signaler();
+    await this.#garder({ envoisRetires: retirees });
+  }
+
+  /** Le serveur a perdu ses données (base recréée) : toutes les lignes de l'appareil repartent. */
+  async remettreToutEnAttente(etat: Readonly<Record<string, Json>> = {}): Promise<void> {
+    const lignes = [...this.#lignes.values()];
+    for (const ligne of lignes) this.#envois.set(cleDeLigne(ligne.collection, ligne.id), ligne);
+    for (const [cle, valeur] of Object.entries(etat)) this.#etat.set(cle, valeur);
+    this.#signaler();
+    await this.#garder({ envois: lignes, etat });
+  }
+
   /** Être prévenu de chaque changement ; rend la fonction qui arrête de prévenir. */
   ecouter(abonne: () => void): () => void {
     this.#abonnes.add(abonne);
@@ -147,6 +214,7 @@ export class Magasin {
     const cle = cleDeLigne(collection, id);
     this.#lignes.set(cle, ligne);
     this.#envois.set(cle, ligne);
+    this.#saisies += 1;
     this.#signaler();
     await this.#garder({ lignes: [ligne], envois: [ligne] });
   }

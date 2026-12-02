@@ -2,7 +2,7 @@
  * Conversions de temps nommées (AGENTS.md : aucun nombre d'unité en dur dans
  * le code métier).
  */
-const MILLISECONDES_PAR_SECONDE = 1000;
+export const MILLISECONDES_PAR_SECONDE = 1000;
 const SECONDES_PAR_MINUTE = 60;
 export const MINUTES_PAR_HEURE = 60;
 const HEURES_PAR_JOUR = 24;

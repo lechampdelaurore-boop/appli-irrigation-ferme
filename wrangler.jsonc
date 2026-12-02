@@ -1,16 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // L'appli de la ferme sur le compte Cloudflare du porteur : des fichiers
-  // statiques (dist/, compilés par `pnpm build`), servis sans code serveur.
+  // statiques (dist/, compilés par `pnpm build`), servis sans code serveur,
+  // et un petit serveur pour les seules adresses /api/* (serveur/index.ts).
   // Forfait gratuit : les demandes de fichiers statiques ne sont ni comptées
   // ni facturées. Créée ou mise à jour par le job « Déploiement Cloudflare »
   // (.github/workflows/ci.yml), après une fusion dans main, contrôles verts.
   "name": "appli-irrigation-ferme",
+  "main": "serveur/index.ts",
   "compatibility_date": "2026-10-23",
   "assets": {
     "directory": "./dist",
     // Une adresse inconnue renvoie l'appli, qui choisit elle-même son écran.
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Seules les adresses du serveur passent par le code.
+    "run_worker_first": ["/api/*"]
   },
   // Une seule adresse publique : https://appli-irrigation-ferme.<sous-domaine>.workers.dev
   "workers_dev": true,
@@ -18,5 +22,22 @@
   // Aucun journal des visites : rien à garder, rien à facturer.
   "observability": {
     "enabled": false
+  },
+  // Aucune base ici : sa création sur Cloudflare attend le « vas-y » exprès
+  // du porteur (D-005, D-014). Sans elle, le serveur répond « base absente »
+  // et l'appli garde tout dans l'appareil, en attente d'envoi.
+  "env": {
+    // Essais sur cette machine seulement (`wrangler dev --env essai`, parcours
+    // navigateur), jamais déployé : une base locale, et la connexion par code
+    // simulée comme si Cloudflare Access avait admis la personne.
+    "essai": {
+      "workers_dev": false,
+      "durable_objects": {
+        "bindings": [{ "name": "FERME", "class_name": "Ferme" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ferme"] }],
+      "vars": { "FERMES_D_ESSAI": "oui" },
+      "access": { "dev": { "aud": "essai-local" } }
+    }
   }
 }

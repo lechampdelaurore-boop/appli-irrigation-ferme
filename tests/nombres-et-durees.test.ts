@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { capitale, ecrireHeure, ecrireJour } from '../src/metier/dates.ts';
+import { capitale, ecrireHeure, ecrireJour, ecrireQuand } from '../src/metier/dates.ts';
 import { dureeEnMinutes, ecrireDuree } from '../src/metier/duree.ts';
 import { ecrireNombre, INCONNU, lireNombre } from '../src/metier/nombres.ts';
 
@@ -104,5 +104,11 @@ describe('dates à l’heure de la ferme (Europe/Paris)', () => {
   it('capitale', () => {
     assert.equal(capitale('mardi 7 juillet'), 'Mardi 7 juillet');
     assert.equal(capitale(''), '');
+  });
+
+  it('« modifié sur l’ordinateur à 18 h 12 » : l’heure seule le jour même, le jour en plus sinon', () => {
+    const modifie = new Date(Date.UTC(2026, 11, 2, 17, 12));
+    assert.equal(ecrireQuand(modifie, new Date(Date.UTC(2026, 11, 2, 22, 59))), 'à 18 h 12');
+    assert.equal(ecrireQuand(modifie, new Date(Date.UTC(2026, 11, 2, 23, 0))), 'le mercredi 2 décembre à 18 h 12', 'minuit passé à Paris');
   });
 });

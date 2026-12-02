@@ -1,5 +1,27 @@
 /** Outils communs des parcours navigateur. */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page, type TestInfo } from '@playwright/test';
+
+/** Ce lancement : les fermes d'essai d'un lancement précédent ne resservent jamais. */
+const LANCEMENT = Date.now().toString(36);
+
+/**
+ * La ferme de ce parcours sur le serveur local (`wrangler dev --env essai`,
+ * qui lit l'en-tête X-Essai-Ferme) : une par parcours, vide au départ, pour
+ * que les parcours menés en même temps ne se mélangent pas.
+ */
+export function fermeDEssai(info: TestInfo): string {
+  return `${LANCEMENT}-${info.testId}`.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 64);
+}
+
+/** Chaque parcours a sa propre ferme. */
+export const test = base.extend({
+  context: async ({ context }, use, info) => {
+    await context.setExtraHTTPHeaders({ 'X-Essai-Ferme': fermeDEssai(info) });
+    await use(context);
+  },
+});
+
+export { expect };
 
 /**
  * Ouvre un écran de l'appli en relevant les erreurs de la console et les
@@ -63,4 +85,16 @@ export function ciblesTropPetites(page: Page): Promise<string[]> {
     }
     return petites;
   });
+}
+
+/** Écrit dans un champ, puis le quitte, comme au clavier. */
+export async function saisir(page: Page, nom: string, valeur: string): Promise<void> {
+  const champ = page.getByRole('textbox', { name: nom });
+  await champ.fill(valeur);
+  await champ.press('Tab');
+}
+
+/** Le serveur injoignable, comme sans réseau, pour les seules adresses /api/. */
+export async function couperLeServeur(page: Page): Promise<void> {
+  await page.route('**/api/**', (route) => route.abort('internetdisconnected'));
 }

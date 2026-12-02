@@ -23,6 +23,7 @@ import {
   type Materiel,
 } from '../metier/reglages.ts';
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
+import { EtatDeLaSynchro } from './synchro.tsx';
 
 const COLLECTION = 'reglages';
 /** La dose de l'exemple de durée, comme dans la maquette : « 10 mm à 6 mm/h = 1 h 40 ». */
@@ -226,9 +227,11 @@ function CarteDonnees() {
   return (
     <section class="bloc" aria-labelledby="titre-donnees">
       <h2 id="titre-donnees">Vos données</h2>
-      <p class="sous">Tout ce que vous notez est gardé dans cet appareil, même sans réseau.</p>
+      <p class="sous">
+        Tout ce que vous notez est gardé dans cet appareil, même sans réseau, puis envoyé au serveur : le téléphone et l’ordinateur ont les mêmes données.
+      </p>
       <p>{enAttente === 0 ? 'Aucune saisie en attente d’envoi.' : `${pluriel(enAttente, 'saisie', 'saisies')} en attente d’envoi au serveur.`}</p>
-      <p class="sous">L’envoi au serveur, pour retrouver les mêmes données sur le téléphone et sur l’ordinateur, arrive avec une prochaine mise à jour de l’appli.</p>
+      <EtatDeLaSynchro />
     </section>
   );
 }
