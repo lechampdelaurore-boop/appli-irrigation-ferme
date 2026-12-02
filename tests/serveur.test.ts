@@ -261,6 +261,18 @@ describe('le serveur, adresse par adresse', () => {
     assert.equal((await serveur.repondre(demande('/api/synchro/recevoir'), env, ACCES)).status, 200);
   });
 
+  it('le plafond vaut pour chaque ferme : un parcours d’essai ne freine pas les autres', async () => {
+    let maintenant = MAINTENANT;
+    const serveur = creerServeur({ horloge: () => maintenant });
+    const essai: Env = { FERME: espaceDeFermes(() => maintenant), FERMES_D_ESSAI: 'oui' };
+    const recevoir = (ferme: string) => serveur.repondre(demande('/api/synchro/recevoir', { headers: { 'X-Essai-Ferme': ferme } }), essai, ACCES);
+    for (let i = 0; i < 120; i += 1) assert.equal((await recevoir('parcours-1')).status, 200);
+    assert.equal((await recevoir('parcours-1')).status, 429);
+    assert.equal((await recevoir('parcours-2')).status, 200, 'une autre ferme a son propre plafond');
+    maintenant += MILLISECONDES_PAR_MINUTE;
+    assert.equal((await recevoir('parcours-1')).status, 200, 'une minute plus tard, la ferme est de nouveau servie');
+  });
+
   it('une panne de la base ne dit rien de technique', async () => {
     const enPanne: FermeDistante = {
       envoyer: () => Promise.reject(new Error('SQLITE_FULL: database or disk is full')),

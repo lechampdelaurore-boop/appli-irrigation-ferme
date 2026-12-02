@@ -111,6 +111,11 @@ export class Magasin {
     return l && !l.efface ? l.valeur : undefined;
   }
 
+  /** Toutes les lignes de l'appareil, effacements compris. */
+  toutesLesLignes(): Ligne[] {
+    return [...this.#lignes.values()];
+  }
+
   /** Les lignes non effacées d'une collection. */
   lignes(collection: string): Ligne[] {
     return [...this.#lignes.values()].filter((l) => l.collection === collection && !l.efface);
@@ -133,6 +138,36 @@ export class Magasin {
   /** Efface une ligne ; l'effacement part vers le serveur comme une saisie. */
   effacer(collection: string, id: string): Promise<void> {
     return this.#saisir(collection, id, null, true);
+  }
+
+  /**
+   * Remplace toutes les données par celles d'une sauvegarde : chaque ligne
+   * donnée devient une saisie de cet appareil, et chaque ligne en place qui
+   * n'y est pas est effacée. Tout est vérifié avant, puis écrit d'un coup
+   * (tout ou rien), et part au serveur comme toute saisie : l'autre appareil
+   * suit. Rend le nombre de saisies faites.
+   */
+  async remplacerTout(lignes: readonly Pick<Ligne, 'collection' | 'id' | 'valeur'>[]): Promise<number> {
+    const maintenant = this.#horloge();
+    const nouvelles = new Map<string, Ligne>();
+    const preparer = (collection: string, id: string, valeur: Json, efface: boolean) => {
+      const ligne = this.#nouvelleSaisie(collection, id, valeur, efface, maintenant);
+      if (!lireLigne(ligne, maintenant)) throw new Error(`Donnée refusée : ${collection} ${id}`);
+      nouvelles.set(cleDeLigne(collection, id), ligne);
+    };
+    for (const { collection, id, valeur } of lignes) preparer(collection, id, valeur, false);
+    for (const [cle, ligne] of this.#lignes) {
+      if (!ligne.efface && !nouvelles.has(cle)) preparer(ligne.collection, ligne.id, null, true);
+    }
+    for (const [cle, ligne] of nouvelles) {
+      this.#lignes.set(cle, ligne);
+      this.#envois.set(cle, ligne);
+    }
+    this.#saisies += 1;
+    this.#signaler();
+    const lot = [...nouvelles.values()];
+    await this.#garder({ lignes: lot, envois: lot });
+    return lot.length;
   }
 
   async ecrireEtat(cle: string, valeur: Json): Promise<void> {
@@ -203,13 +238,20 @@ export class Magasin {
     return () => this.#abonnes.delete(abonne);
   }
 
+  /**
+   * Une saisie de cet appareil. Elle est toujours plus récente que la
+   * précédente de la même ligne, même si deux saisies tombent à la même
+   * milliseconde ou si l'horloge recule.
+   */
+  #nouvelleSaisie(collection: string, id: string, valeur: Json, efface: boolean, maintenant: number): Ligne {
+    const precedente = this.ligne(collection, id);
+    const modifieLe = precedente ? Math.max(maintenant, precedente.modifieLe + 1) : maintenant;
+    return { collection, id, valeur, efface, modifieLe, appareil: this.appareil.id, appareilNom: this.appareil.nom };
+  }
+
   async #saisir(collection: string, id: string, valeur: Json, efface: boolean): Promise<void> {
     const maintenant = this.#horloge();
-    const precedente = this.ligne(collection, id);
-    // Une saisie est toujours plus récente que la précédente sur ce même appareil,
-    // même si deux saisies tombent à la même milliseconde ou si l'horloge recule.
-    const modifieLe = precedente ? Math.max(maintenant, precedente.modifieLe + 1) : maintenant;
-    const ligne: Ligne = { collection, id, valeur, efface, modifieLe, appareil: this.appareil.id, appareilNom: this.appareil.nom };
+    const ligne = this.#nouvelleSaisie(collection, id, valeur, efface, maintenant);
     if (!lireLigne(ligne, maintenant)) throw new Error(`Saisie refusée : ${collection} ${id}`);
     const cle = cleDeLigne(collection, id);
     this.#lignes.set(cle, ligne);

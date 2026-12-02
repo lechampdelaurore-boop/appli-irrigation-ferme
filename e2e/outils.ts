@@ -94,6 +94,35 @@ export async function saisir(page: Page, nom: string, valeur: string): Promise<v
   await champ.press('Tab');
 }
 
+/** Une ligne telle que gardée dans la base de l'appareil (IndexedDB). */
+type LigneGardee = { valeur: unknown; efface: boolean };
+
+/**
+ * La ligne `id` gardée dans la base de l'appareil, ou null. Une saisie y est
+ * écrite juste après s'être affichée : avant de recharger la page, un
+ * parcours attend qu'elle y soit, comme tout geste à vitesse humaine le
+ * laisse faire.
+ */
+export function ligneGardee(page: Page, id: string, collection = 'reglages'): Promise<LigneGardee | null> {
+  return page.evaluate(
+    ([collection, id]) =>
+      new Promise<LigneGardee | null>((ok, echec) => {
+        const ouverture = indexedDB.open('irrigation-ferme');
+        ouverture.onerror = () => echec(ouverture.error);
+        ouverture.onsuccess = () => {
+          const base = ouverture.result;
+          const lecture = base.transaction('lignes').objectStore('lignes').get([collection, id]);
+          lecture.onerror = () => echec(lecture.error);
+          lecture.onsuccess = () => {
+            base.close();
+            ok((lecture.result as LigneGardee | undefined) ?? null);
+          };
+        };
+      }),
+    [collection, id] as const,
+  );
+}
+
 /** Le serveur injoignable, comme sans réseau, pour les seules adresses /api/. */
 export async function couperLeServeur(page: Page): Promise<void> {
   await page.route('**/api/**', (route) => route.abort('internetdisconnected'));

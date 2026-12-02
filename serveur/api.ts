@@ -66,7 +66,11 @@ const ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/synchro/recevoir': 'GET',
 };
 
-/** Frein contre une boucle ou un abus, par instance du Worker. */
+/**
+ * Frein contre une boucle ou un abus, par ferme et par instance du Worker. En
+ * ligne, il n'y a qu'une ferme ; les essais locaux en ont une par parcours,
+ * chacune avec son propre plafond, comme en ligne.
+ */
 const DEMANDES_PAR_MINUTE = 120;
 /** Un envoi de LIGNES_PAR_ECHANGE lignes pèse bien moins. */
 const TAILLE_MAX_OCTETS = 1_000_000;
@@ -159,12 +163,16 @@ type Options = { horloge?: () => number; demandesParMinute?: number };
 export function creerServeur(options: Options = {}): { repondre(requete: Request, env: Env, ctx: Contexte): Promise<Response> } {
   const horloge = options.horloge ?? (() => Date.now());
   const plafond = options.demandesParMinute ?? DEMANDES_PAR_MINUTE;
-  let fenetre = { debut: Number.NEGATIVE_INFINITY, nombre: 0 };
+  /** La minute en cours de chaque ferme : quand elle a commencé, combien de demandes. */
+  const fenetres = new Map<string, { debut: number; nombre: number }>();
 
-  function admettre(): boolean {
+  function admettre(nom: string): boolean {
     const maintenant = horloge();
-    if (maintenant - fenetre.debut >= MILLISECONDES_PAR_MINUTE) fenetre = { debut: maintenant, nombre: 0 };
+    // Les minutes finies sont oubliées : la mémoire reste petite, même avec beaucoup de fermes d'essai.
+    for (const [autre, fenetre] of fenetres) if (maintenant - fenetre.debut >= MILLISECONDES_PAR_MINUTE) fenetres.delete(autre);
+    const fenetre = fenetres.get(nom) ?? { debut: maintenant, nombre: 0 };
     fenetre.nombre += 1;
+    fenetres.set(nom, fenetre);
     return fenetre.nombre <= plafond;
   }
 
@@ -178,8 +186,9 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
     if (!vientDeLAppli(requete, adresse)) return erreur('origine');
     if (!ctx.access) return erreur('acces-absent');
     if (!env.FERME) return erreur('base-absente');
-    if (!admettre()) return erreur('trop-de-demandes');
-    const ferme = env.FERME.get(env.FERME.idFromName(nomDeLaFerme(requete, env)));
+    const nom = nomDeLaFerme(requete, env);
+    if (!admettre(nom)) return erreur('trop-de-demandes');
+    const ferme = env.FERME.get(env.FERME.idFromName(nom));
     try {
       if (adresse.pathname === '/api/synchro/recevoir') {
         const depuis = lireEntier(adresse.searchParams.get('depuis'), 0);
