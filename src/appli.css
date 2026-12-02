@@ -8,8 +8,10 @@
 /* ===== Cadre ===== */
 .cadre {
   min-height: 100dvh;
-  padding-bottom: calc(var(--hauteur-bas) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--hauteur-irriguer) + var(--hauteur-bas) + env(safe-area-inset-bottom, 0px));
   --hauteur-bas: 64px;
+  /* « Irriguer maintenant », au-dessus des onglets : 56 px de bouton et sa marge */
+  --hauteur-irriguer: 64px;
 }
 
 .cadre-reglages {
@@ -20,10 +22,14 @@
   min-width: 0;
 }
 
-.haut {
+/* La barre du haut et les minuteurs en cours restent en vue ensemble */
+.tete {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.haut {
   display: flex;
   align-items: center;
   gap: var(--e2);
@@ -97,17 +103,25 @@
   white-space: nowrap;
 }
 
-/* Onglets du bas (téléphone) */
-.bas {
+/* « Irriguer maintenant » et les onglets, en bas (téléphone) */
+.pied {
   position: fixed;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 10;
-  display: flex;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--card);
   border-top: 1px solid var(--line);
+}
+
+.pied-irriguer {
+  display: flex;
+  padding: var(--e2) var(--e2) 0;
+}
+
+.bas {
+  display: flex;
 }
 
 .onglet-bas {
@@ -947,7 +961,7 @@ body:has(.feuille[open]) {
     color: var(--sur-green);
   }
 
-  .bas,
+  .pied,
   .haut-telephone {
     display: none;
   }
@@ -1073,4 +1087,441 @@ body:has(.feuille[open]) {
 
 .tableau-pluie td:has(.chiffre-modifiable) {
   padding-block: 0;
+}
+
+/* ===== Minuteurs, « Irriguer maintenant » et fin d'arrosage (étape 6 ; maquette version 17) ===== */
+
+/* Les minuteurs en cours, sous la barre du haut */
+.minuteurs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40dvh;
+  padding: 6px var(--e2);
+  overflow: auto;
+  background: var(--card);
+  border-bottom: 3px solid var(--water);
+}
+
+.minuteurs-titre {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--water-ink);
+  font: 500 1rem/1.3 var(--f-ui);
+}
+
+.minuteurs-liste,
+.doses-par-zone,
+.horloges,
+.alarme-liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.minuteurs-liste {
+  gap: 6px;
+}
+
+.minuteur {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--e2);
+  align-items: center;
+  padding: var(--e2) 10px;
+  border: 1.5px solid var(--water);
+  border-radius: var(--r);
+  background: var(--water-bg);
+}
+
+.minuteur-nom,
+.minuteur-court b {
+  font: 700 1.125rem/1.2 var(--f-ui);
+}
+
+.minuteur-detail {
+  color: var(--water-ink);
+}
+
+/* Le temps qui reste : 28 px au moins (§ 7 ter) */
+.minuteur-reste {
+  min-width: 6ch;
+  font: 700 1.75rem/1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.minuteur .minuteur-reste {
+  font-size: 1.875rem;
+}
+
+.minuteur-court {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--water-bg);
+}
+
+.minuteur-avancement {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--card);
+  appearance: none;
+}
+
+.minuteur-avancement::-webkit-progress-bar {
+  border-radius: 3px;
+  background: var(--card);
+}
+
+.minuteur-avancement::-webkit-progress-value {
+  border-radius: 3px;
+  background: var(--water);
+}
+
+.minuteur-avancement::-moz-progress-bar {
+  border-radius: 3px;
+  background: var(--water);
+}
+
+.minuteur-arret {
+  grid-column: 1 / -1;
+  margin-top: var(--e1);
+}
+
+.minuteur-arret .bouton {
+  width: 100%;
+}
+
+/* « Arrêter plus tôt » : le bouton se remplit pendant l'appui long */
+.appui-long {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* La durée du remplissage est celle de l'appui long, donnée par src/ecrans/appui-long.tsx ; relâché, il se vide d'un coup */
+.appui-long-remplissage {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: color-mix(in srgb, var(--bad) 35%, transparent);
+  transition-property: none;
+}
+
+.appui-long.appui .appui-long-remplissage,
+.appui-long.pret .appui-long-remplissage {
+  width: 100%;
+  transition-property: width;
+  transition-timing-function: linear;
+}
+
+/* Sur le rouge qui monte, le texte passe à l'encre, lisible du début à la fin */
+.appui-long.appui,
+.appui-long.pret {
+  color: var(--ink);
+}
+
+.appui-long span {
+  position: relative;
+}
+
+.conseil-appui {
+  margin: 0;
+  color: var(--bad-ink);
+  font-weight: 600;
+}
+
+/* « Irriguer maintenant » : les zones par rangée, comme dans la maquette */
+.choix-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rangee-zones {
+  display: grid;
+  grid-template-columns: 40px repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.rangee-zones.zones-3 {
+  grid-template-columns: 40px repeat(3, minmax(0, 1fr));
+}
+
+.rangee-zones.zones-4 {
+  grid-template-columns: 40px repeat(4, minmax(0, 1fr));
+}
+
+.rangee-zones > b {
+  font: 700 1.0625rem/1.2 var(--f-ui);
+}
+
+.zone-a-choisir {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1.5px solid #8c8c8c;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 1.0625rem/1.2 var(--f-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.zone-a-choisir[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green-bg);
+  font-weight: 700;
+}
+
+.zone-a-choisir:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.zone-a-choisir small {
+  color: var(--water-ink);
+  font: 400 1rem/1.2 var(--f-ui);
+}
+
+.case-zone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--anth);
+  border-radius: 6px;
+  color: var(--sur-green);
+}
+
+.zone-a-choisir.unique .case-zone {
+  border-radius: 50%;
+}
+
+.zone-a-choisir[aria-pressed="true"] .case-zone {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.zones-4 .zone-a-choisir {
+  gap: 3px;
+  padding: 0 3px;
+}
+
+.zones-4 .case-zone {
+  width: 24px;
+  height: 24px;
+}
+
+.dose-de-zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.dose-de-zone:last-child {
+  border-bottom: 0;
+}
+
+.dose-de-zone b {
+  font: 700 1.125rem/1.2 var(--f-ui);
+}
+
+.dose-de-zone .sous,
+.dose-de-zone .refus {
+  grid-column: 1 / -1;
+}
+
+/* La durée et « Démarrer » restent en bas de l'écran */
+.pied-depart {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.pied-depart .bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resume-depart {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resume-chiffre {
+  font: 700 1.75rem/1.15 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* « Réglez votre Horloge » : la durée en très gros (§ 4.2, étage D) */
+.horloge-a-regler {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: var(--e2) 0;
+  border-bottom: 1px solid #eee;
+}
+
+.horloge-a-regler b {
+  flex: 1;
+  min-width: 0;
+  font: 700 1.125rem/1.2 var(--f-ui);
+}
+
+.duree-geante {
+  font: 700 2.5rem/1.1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fins {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* La fin d'un arrosage, appli ouverte : écran rouge jusqu'à « Arrêt » (étage B) */
+.alarme[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--e5);
+  overflow: auto;
+  border: 0;
+  background: var(--alarme);
+  color: var(--sur-alarme);
+  text-align: center;
+  animation: clignote 1s steps(2, jump-none) infinite;
+}
+
+.alarme::backdrop {
+  background: var(--alarme);
+}
+
+@keyframes clignote {
+  from {
+    background: var(--alarme);
+  }
+
+  to {
+    background: var(--alarme-sombre);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alarme[open] {
+    animation: none;
+  }
+}
+
+.alarme h2 {
+  margin: 0;
+  font: 700 2rem/1.1 var(--f-ui);
+}
+
+.alarme p {
+  margin: 0;
+  font: 500 1.125rem/1.3 var(--f-ui);
+}
+
+.alarme .icone {
+  width: 56px;
+  height: 56px;
+}
+
+.alarme-liste {
+  gap: var(--e2);
+  width: 100%;
+  max-width: 360px;
+}
+
+.alarme-liste li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: var(--cible);
+  padding: var(--e1) var(--e1) var(--e1) 14px;
+  border: 2px solid var(--sur-alarme);
+  border-radius: 14px;
+  font: 700 1.25rem/1.2 var(--f-ui);
+  text-align: left;
+}
+
+.alarme-liste .bouton,
+.alarme-arret {
+  border-color: var(--card);
+  background: var(--card);
+  color: var(--bad-ink);
+}
+
+.alarme-arret {
+  width: 100%;
+  max-width: 360px;
+  min-height: 96px;
+  border: 0;
+  border-radius: 20px;
+  font: 700 2rem/1.1 var(--f-ui);
+  cursor: pointer;
+}
+
+/* Les arrosages du jour, dans la Semaine */
+.arrosages-du-jour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sur l'ordinateur : les zones sur deux colonnes ; « Irriguer maintenant » tient dans le menu */
+@media (min-width: 64rem) {
+  .choix-zones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e2) 18px;
+  }
+
+  .cote .bouton.grand {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 1rem;
+  }
 }

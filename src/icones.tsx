@@ -55,6 +55,16 @@ const TRACES = {
       <path d="M13 15l-2 3.5h3L12 22" />
     </>
   ),
+  horloge: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  aspersion: <path d="M12 21v-7M12 14c-2-4-4-5-7-5M12 14c2-4 4-5 7-5M12 14V6" />,
+  goutteAGoutte: <path d="M3 8h18M3 16h18M7 8v8M12 8v8M17 8v8" />,
+  coche: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  deplacer: <path d="M4 8h14l-3-3M20 16H6l3 3" />,
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

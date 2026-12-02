@@ -39,6 +39,11 @@
   --bad-bg: #fbe5e8;
   --bad-ink: #8f1d2a;
 
+  /* L'écran rouge de la fin d'un arrosage, qui clignote d'un rouge à l'autre (étage B) */
+  --alarme: #8f1d2a;
+  --alarme-sombre: #5e121b;
+  --sur-alarme: #fff;
+
   --f-title: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
   --f-ui: "DM Sans", system-ui, sans-serif;
   --f-body: "Open Sans", system-ui, sans-serif;

@@ -13,8 +13,8 @@ projet la met à jour.
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
-  squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11) et la
-  page Météo (#12 et #13). **Aucun secret.**
+  squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
+  page Météo (#12 et #13) et le minuteur (#14). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -129,6 +129,26 @@ projet la met à jour.
   côte à côte, par jour ou par semaine) et son tableau. **Le code de
   l'étape 5 est fini** ; l'export en tableur des pluies arrive avec
   l'étape 9.
+- **Minuteur (#14, étape 6, 1re partie, D-022)** : « Irriguer
+  maintenant », un gros bouton au-dessus des onglets sur le téléphone,
+  dans le menu sur l'ordinateur. À l'aspersion, une zone ; au
+  goutte-à-goutte, plusieurs zones cochées, la même dose ou zone par
+  zone, un minuteur par zone démarrés ensemble. La dose proposée dit d'où
+  elle vient (la dose habituelle, en attendant le planning) ; durée =
+  mm ÷ mm/h ; rien ne démarre sans mm, sans mm/h, au-delà de 24 heures,
+  ni, à l'aspersion, quand l'autre moitié du bloc tourne (D-008, sauf
+  « Deux lignes dans un bloc »). Une ligne par arrosage (collection
+  `arrosages`), la fin calculée : allé au bout, l'arrosage est noté fait à
+  son heure de fin, même appli fermée. Les minuteurs en cours sous la
+  barre du haut, sur les deux appareils ; « Arrêter plus tôt » par un appui
+  long, les mm du temps écoulé notés au dixième, avec le rappel d'arrêter
+  aussi l'Horloge. **Tant que la passerelle n'est pas reliée** (seconde PR
+  de l'étape), chaque départ dit « Réglez votre Horloge sur 1 h 40 » ;
+  l'appli ouverte sonne aussi à la fin (écran rouge, bip, vibration,
+  jusqu'à « Arrêt »), mais ce n'est pas l'alarme : elle ne sonne pas écran
+  verrouillé. Puis la zone suivante en une touche (l'autre moitié du
+  bloc, même dose) ; dans la Semaine, les arrosages d'aujourd'hui. Le
+  soir au programmateur passe à l'étape 7, son rappel à l'étape 8.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -176,7 +196,13 @@ projet la met à jour.
   rejoue en local les mêmes contrôles (tests : 281 ; parcours navigateur :
   113 réussis, 3 sautés, dont 14 nouveaux pour la pluie ; poids : 40,7 Ko
   hors polices) et Lighthouse mobile (performance 100, accessibilité 100,
-  sur la page d’accueil, sans commune choisie).
+  sur la page d’accueil, sans commune choisie). Après sa fusion, les trois
+  jobs de `main` sont verts (déploiement ignoré, faute de jeton). La
+  PR #14 rejoue en local les mêmes contrôles (tests : 314 ; parcours
+  navigateur : 129 réussis, 5 sautés, dont 16 nouveaux pour le minuteur,
+  avec une horloge simulée, et 2 propres à l'ordinateur sautés sur le
+  téléphone ; poids : 48,7 Ko hors polices) et Lighthouse mobile
+  (performance 100, accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -198,7 +224,10 @@ projet la met à jour.
   90 jours passés, D-021) ; les chiffres de la météo comparés à ceux du
   module (recette, point 9) ; la page Météo sur le téléphone du porteur,
   dont « Noter la pluie » (clavier numérique, choix du jour) et
-  l'historique des précipitations au doigt.
+  l'historique des précipitations au doigt ; le minuteur sur le téléphone
+  du porteur : l'appui long au doigt, le son, la vibration et l'écran
+  maintenu allumé sur le Samsung (les parcours navigateur les simulent),
+  l'Horloge réglée à la main, et deux appareils avec le vrai serveur.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -238,6 +267,7 @@ projet la met à jour.
 | Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
+| Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; l'alarme par la passerelle suit (seconde PR) |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -255,4 +285,5 @@ projet la met à jour.
   « Fermer la session » (#9, D-017) ; compteurs : relevés et historique
   (#10, D-018), graphique de consommation et totaux (#11, D-019) ; météo :
   commune, lecture et page Météo (#12, D-020) ; « Noter la pluie » et
-  historique des précipitations (#13, D-021).
+  historique des précipitations (#13, D-021) ; minuteur : « Irriguer
+  maintenant », minuteurs multiples, arrêt plus tôt (#14, D-022).
