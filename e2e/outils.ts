@@ -13,10 +13,15 @@ export function fermeDEssai(info: TestInfo): string {
   return `${LANCEMENT}-${info.testId}`.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 64);
 }
 
-/** Chaque parcours a sa propre ferme. */
+/**
+ * Chaque parcours a sa propre ferme. Aucun ne joint Open-Meteo pour de vrai :
+ * ses demandes sont coupées, sauf dans les parcours qui le simulent
+ * (e2e/open-meteo.ts).
+ */
 export const test = base.extend({
   context: async ({ context }, use, info) => {
     await context.setExtraHTTPHeaders({ 'X-Essai-Ferme': fermeDEssai(info) });
+    await context.route(/^https:\/\/([a-z-]+\.)?open-meteo\.com\//, (route) => route.abort('internetdisconnected'));
     await use(context);
   },
 });

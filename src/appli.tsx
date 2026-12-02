@@ -7,7 +7,8 @@ import './appli.css';
 import { useEffect, useState } from 'preact/hooks';
 import { useMagasin } from './donnees/contexte.ts';
 import { EcranCompteurs } from './ecrans/compteurs.tsx';
-import { EcranMeteo, EcranSemaine } from './ecrans/onglets.tsx';
+import { EcranMeteo } from './ecrans/meteo.tsx';
+import { EcranSemaine } from './ecrans/onglets.tsx';
 import { EcranReglages } from './ecrans/reglages.tsx';
 import { BandeauConnexion, BandeauRemplacements, PastilleHorsReseau } from './ecrans/synchro.tsx';
 import { Icone, type NomIcone } from './icones.tsx';
@@ -109,10 +110,10 @@ export function Appli() {
           </p>
         )}
 
-        <main class="page">
+        <main class={ecran === 'meteo' ? 'page page-large' : 'page'}>
           <BandeauConnexion />
           <BandeauRemplacements />
-          {ecran === 'meteo' && <EcranMeteo ouvrirReglages={() => aller('reglages')} />}
+          {ecran === 'meteo' && <EcranMeteo maintenant={maintenant} ouvrirReglages={() => aller('reglages')} />}
           {ecran === 'semaine' && <EcranSemaine />}
           {ecran === 'compteurs' && <EcranCompteurs />}
           {reglages && <EcranReglages />}

@@ -746,6 +746,157 @@ body:has(.feuille[open]) {
   padding-left: 1.25em;
 }
 
+/* Un texte pour les seuls lecteurs d'écran (la date entière d'un jour abrégé, le temps d'une icône) */
+.pour-lecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* ===== Météo (maquette version 17) ===== */
+.meteo-grille {
+  display: grid;
+  gap: var(--e3);
+}
+
+.meteo-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  min-width: 0;
+}
+
+.entete-bloc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  align-items: center;
+}
+
+.entete-bloc h2 {
+  flex: 1 1 auto;
+}
+
+.ciel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--menu);
+  font: 500 1rem/1.4 var(--f-ui);
+  white-space: nowrap;
+}
+
+.tuile.terre {
+  background: var(--earth);
+}
+
+.tuile.deficit {
+  background: var(--card);
+  border: 2px solid var(--green);
+}
+
+.tableau-meteo {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau-meteo thead th {
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink2);
+  font: 500 1rem/1.25 var(--f-ui);
+  text-align: left;
+}
+
+.tableau-meteo .droite {
+  text-align: right;
+}
+
+.tableau-meteo tbody th,
+.tableau-meteo .jour-meteo td {
+  padding: 10px 2px 2px;
+  white-space: nowrap;
+}
+
+.tableau-meteo tbody th {
+  font: 500 1rem/1.25 var(--f-ui);
+  text-align: left;
+}
+
+.tableau-meteo .ciel-du-jour {
+  width: 26px;
+  line-height: 0;
+}
+
+.tableau-meteo .pluie {
+  color: var(--water-ink);
+  font-weight: 700;
+}
+
+.tableau-meteo .et0 {
+  font-weight: 700;
+}
+
+.tableau-meteo .gel {
+  color: var(--water-ink);
+  font-weight: 700;
+}
+
+.deficit-du-jour {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: var(--deficit-bg);
+  font-weight: 700;
+}
+
+.deficit-du-jour.nul {
+  background: var(--water-bg);
+  color: var(--water-ink);
+}
+
+.tableau-meteo .vent-du-jour td {
+  padding: 2px 2px 10px;
+  border-bottom: 1px solid #eee;
+  color: var(--ink2);
+}
+
+.tableau-meteo tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Les communes trouvées, dans les réglages : une par bouton */
+.communes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bouton.commune {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: var(--e2) var(--e3);
+  text-align: left;
+}
+
+.commune-precision {
+  color: var(--ink2);
+  font-weight: 400;
+}
+
 /* ===== Ordinateur ===== */
 @media (min-width: 64rem) {
   .cadre,
@@ -826,6 +977,15 @@ body:has(.feuille[open]) {
 
   .page {
     padding: 20px 28px var(--e6);
+  }
+
+  .page-large {
+    max-width: 1200px;
+  }
+
+  .meteo-grille {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
   }
 
   .titre-page {

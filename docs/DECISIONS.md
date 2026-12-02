@@ -479,3 +479,71 @@ version 17 (onglet Compteurs, « Graphique de consommation »).
 - **Mêmes chiffres partout** : `src/metier/consommation.ts` est leur seule
   source ; l'export tableur de l'étape 9 les reprendra. Les tests
   n'emploient que des relevés fictifs.
+
+## D-020 — Météo : la commune est un réglage, l'appareil lit Open-Meteo, rien n'est inventé
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 5, PR #12), sur l'option recommandée, dans le cadre du contrat
+§ 4.1, § 6 et § 7 quinquies, et de la maquette version 17 (page Météo).
+
+- **La commune, un réglage** (§ 6 : « commune (pas de choix du modèle de
+  prévision) ») : `meteo.commune`, dans la collection `reglages` (D-013),
+  garde le nom, une précision (le code postal s'il est unique, le
+  département, la région) et la position. Aucune au départ : la vraie
+  commune est une donnée de la ferme, qui n'entre pas dans le dépôt public
+  sans décision du porteur ; il la choisit lui-même dans les réglages, et
+  elle passe à l'autre appareil comme tout réglage. Tant qu'il n'y en a
+  pas, la page Météo invite à la choisir et rien n'est demandé à personne.
+  Elle se cherche par son nom (2 lettres au moins) chez Open-Meteo, en
+  France, parmi les seuls lieux habités (pas un aéroport), et se choisit
+  d'un toucher. Les tests n'emploient qu'une commune fictive. La nouvelle
+  sorte de réglage fait relire une fois tout le serveur aux appareils
+  (D-014).
+- **Lue par l'appareil, en arrière-plan** (§ 4.1, § 7 quinquies) : une
+  seule demande à Open-Meteo, sans cookie et sans passer par le serveur de
+  l'appli, pour la position de la commune : les 7 jours passés,
+  aujourd'hui et les 7 à venir, modèle « Automatique », sans choix. Elle
+  part à l'ouverture de l'appli, au retour sur l'appli, au retour du
+  réseau, au changement de commune et sur « Actualiser » ; l'écran ne
+  l'attend jamais. Une lecture de moins d'un quart d'heure n'est pas
+  refaite, sauf sur « Actualiser » : c'est le milieu entre « à chaque
+  ouverture » (§ 4.1) et « mise en cache une heure » (§ 7 quinquies), qui
+  évite de redemander la même chose à chaque passage d'une appli à l'autre
+  sans laisser une prévision vieillir. Au-delà de 20 secondes, la demande
+  est abandonnée, comme sans réseau.
+- **Gardée dans l'appareil seulement** : la dernière lecture n'est pas
+  envoyée au serveur ; chaque appareil lit la sienne. Sans réseau, elle
+  reste affichée avec son heure (« Pas de réseau. La dernière lecture reste
+  affichée (hier à 7 h 05) »). Elle n'est jamais montrée pour une autre
+  commune que celle des réglages.
+- **Rien d'inventé** : chaque chiffre reçu est vérifié (unité, bornes
+  plausibles, jours qui se suivent) ; un chiffre absent ou hors bornes
+  s'écrit « — », jamais 0. Un jour passé ne compte que s'il était fini à
+  l'heure de la lecture : lu le jour même, ce n'était qu'une prévision, et
+  sa pluie celle d'une demi-journée. Le nom du vent moyen chez Open-Meteo
+  (`wind_speed_10m_mean`) n'a pas pu être essayé en vrai depuis la machine
+  de l'assistant : s'il était refusé, la demande repart sans lui, le vent
+  moyen s'écrit « — » et le reste arrive quand même. Les mm sont arrondis
+  à 0,1 dès la lecture : le cumul est ainsi la somme exacte de la colonne
+  affichée.
+- **Déficit** (D-007) : par jour, ET0 − pluie, jamais sous 0, en plein
+  champ ; en cumul, total de l'ET0 moins total de la pluie, jamais sous 0,
+  en plein champ, et sous tunnel ET0 × 0,80 sans pluie (coefficient du
+  contrat § 4.1, repris tel quel). La pluie prévue compte à 100 %. Un seul
+  jour inconnu rend le cumul « — ».
+- **L'écran**, comme la maquette : aujourd'hui (temps du jour,
+  températures, vent moyen et rafales, pluie prévue, ET0, déficit), les 7
+  prochains et les 7 derniers jours (cumuls en tuiles, puis un tableau jour
+  par jour, le vent sous chaque jour), « Dernière lecture », le nom du
+  modèle et « Actualiser ». Les mm s'écrivent toujours à une décimale
+  (« 0,0 »), comme dans la maquette. Écarts : « Vent 9 km/h du nord »
+  plutôt que « Vent 9 km/h nord » ; la première ligne « Aujourd'hui :
+  10 zones à arroser » arrive avec la Semaine (étape 7), le bandeau des
+  alertes avec l'étape 8.
+- **Sécurité** : la politique de sécurité du site permet à la page de
+  demander des données aux deux seules adresses d'Open-Meteo (prévisions,
+  recherche de commune), et à rien d'autre ; un test vérifie qu'elles sont
+  celles du code. N'y partent que la position de la commune et le nom
+  cherché.
+- **Arrivent ensuite** : « Noter la pluie » et l'historique des
+  précipitations (seconde PR de l'étape 5).

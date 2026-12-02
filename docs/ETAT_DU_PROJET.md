@@ -13,8 +13,8 @@ projet la met à jour.
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
-  squelette de l'appli (#5 à #9) et l'onglet Compteurs (#10 et #11).
-  **Aucun secret.**
+  squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11) et la
+  page Météo (#12). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -52,7 +52,8 @@ projet la met à jour.
   faire : non vérifié.**
 - **Squelette applicatif, première partie (#5, étape 3, D-013)** : le cadre
   de la maquette (trois onglets, Météo, Semaine et Compteurs, vides au
-  départ avec un « Bientôt ici », Compteurs rempli depuis #10 ; les réglages
+  départ avec un « Bientôt ici », Compteurs rempli depuis #10, Météo depuis
+  #12 ; les réglages
   derrière l'engrenage), les 31 zones
   et leurs surfaces du plan 2026, les mm/h et doses habituelles par matériel
   (inconnus, écrits « — », tant que la reprise du module n'est pas faite),
@@ -105,6 +106,20 @@ projet la met à jour.
   volume réparti sur le temps écoulé entre deux relevés, le chiffre d'une
   barre au toucher, « Voir en tableau », « — » pour ce qui n'est pas connu ;
   les totaux par année dessous. **Le code de l'étape 4 est fini.**
+- **Météo, première partie (#12, étape 5, D-020)** : la commune de la
+  météo est un réglage (carte « Météo », en tête des réglages) : cherchée
+  par son nom chez Open-Meteo, choisie d'un toucher ; aucune au départ, et
+  rien n'est demandé à personne tant qu'elle n'est pas choisie. L'appareil
+  lit lui-même Open-Meteo, en arrière-plan (modèle « Automatique », 7 jours
+  passés, aujourd'hui et 7 à venir) et garde la dernière lecture, visible
+  sans réseau avec son heure. La page Météo de la maquette : aujourd'hui,
+  les 7 prochains et les 7 derniers jours, avec le temps du jour, les
+  températures, le vent moyen et les rafales, la pluie, l'ET0 et le
+  déficit (ET0 − pluie), par jour et en cumul, plein champ et sous tunnel
+  (D-007) ; « Dernière lecture », le nom du modèle, « Actualiser ». La
+  politique de sécurité du site permet les deux seules adresses
+  d'Open-Meteo. **Reste à coder** : « Noter la pluie » et l'historique des
+  précipitations (seconde PR de l'étape 5).
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -143,7 +158,11 @@ projet la met à jour.
   rejoue en local les mêmes contrôles (tests : 205 ; parcours navigateur :
   89 réussis, 3 sautés, dont 10 nouveaux pour le graphique ; poids : 32,0 Ko
   hors polices) et Lighthouse mobile
-  (performance 100, accessibilité 100, sur la page d’accueil).
+  (performance 100, accessibilité 100, sur la page d’accueil). La PR #12
+  rejoue en local les mêmes contrôles (tests : 246 ; parcours navigateur :
+  99 réussis, 3 sautés, dont 10 nouveaux pour la météo ; poids : 37,3 Ko
+  hors polices) et Lighthouse mobile (performance 100, accessibilité 100,
+  sur la page d’accueil, sans commune choisie).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -158,7 +177,12 @@ projet la met à jour.
   reprise des alarmes après un redémarrage (règle testée, non essayée sur un
   téléphone) ; l'usage sur le Samsung Galaxy A16 du porteur, dont la saisie
   d'un relevé (clavier numérique, choix de la date et de l'heure, feuille
-  qui monte du bas, geste « retour ») et le graphique au doigt.
+  qui monte du bas, geste « retour ») et le graphique au doigt ; la lecture
+  réelle d'Open-Meteo (injoignable depuis la machine de l'assistant : les
+  parcours navigateur la simulent ; le nom du vent moyen,
+  `wind_speed_10m_mean`, n'a pas été essayé en vrai, D-020) ; les chiffres
+  de la météo comparés à ceux du module (recette, point 9) ; la page Météo
+  sur le téléphone du porteur.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -176,7 +200,7 @@ projet la met à jour.
   mobile) ») : mon accès GitHub ne peut pas modifier la protection. Tant que
   ce n'est pas fait, la CI tourne mais ne bloque pas la fusion ; (4) essayer
   l'appli sur son téléphone : connexion par code, installation, icône
-  « Arrosage » ; (5) **installer la passerelle et faire l'essai de l'alarme**
+  « Arrosage », puis choisir sa commune dans les réglages (carte « Météo ») ; (5) **installer la passerelle et faire l'essai de l'alarme**
   (30 minutes, téléphone seul, guide `appli-simplifiee/passerelle/essai-du-matin.md`),
   puis dire laquelle des deux façons de sonner il garde.
 - **Ce qui attend un « vas-y » exprès du porteur** : la création de la base
@@ -197,6 +221,7 @@ projet la met à jour.
 | Registres (cinq fichiers) | ✅ posés (#1) |
 | Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
+| Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie » et historique des précipitations à venir |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -212,4 +237,5 @@ projet la met à jour.
   partie (#5, D-013) ; serveur et synchronisation préparés (#6, D-014) ;
   ouverture sans réseau (#7, D-015) ; fichier de sauvegarde (#8, D-016) ;
   « Fermer la session » (#9, D-017) ; compteurs : relevés et historique
-  (#10, D-018), graphique de consommation et totaux (#11, D-019).
+  (#10, D-018), graphique de consommation et totaux (#11, D-019) ; météo :
+  commune, lecture et page Météo (#12, D-020).

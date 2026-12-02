@@ -3,6 +3,7 @@
  * « 18 h 12 »), toujours à l'heure de la ferme (Europe/Paris), quel que soit
  * le fuseau de l'appareil.
  */
+import { ajouterJours, ecrireJourEtDate } from './calendrier.ts';
 import { FUSEAU_DE_LA_FERME } from './temps.ts';
 
 const JOUR = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: FUSEAU_DE_LA_FERME });
@@ -43,6 +44,16 @@ export function dateHeureDeLaFerme(date: Date): string {
 /** La première lettre en capitale (« Mardi 7 juillet »). */
 export function capitale(texte: string): string {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
+/** « aujourd’hui à 13 h 58 », « hier à 7 h 05 », « le lundi 30 novembre à 7 h 05 » */
+export function ecrireQuandProche(heure: Date, maintenant: Date): string {
+  const jour = jourEnChiffres(heure);
+  const aujourdHui = jourEnChiffres(maintenant);
+  const aLHeure = `à ${ecrireHeure(heure)}`;
+  if (jour === aujourdHui) return `aujourd’hui ${aLHeure}`;
+  if (jour === ajouterJours(aujourdHui, -1)) return `hier ${aLHeure}`;
+  return `le ${ecrireJourEtDate(jour)} ${aLHeure}`;
 }
 
 /** « à 18 h 12 » le jour même, « le mardi 1 décembre à 18 h 12 » un autre jour. */
