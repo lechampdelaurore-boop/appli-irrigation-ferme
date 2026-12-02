@@ -363,3 +363,66 @@ connexion »).
   plus du texte de la maquette. **Non vérifié** tant que la connexion par
   code n'est pas posée : la page montrée par Cloudflare, le retour vers la
   page de connexion, l'effet sur le module et sur l'autre appareil.
+
+## D-018 — Compteurs : l'index noté, le reste calculé
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 4, PR #10), sur l'option recommandée, dans le cadre du contrat § 4.6
+et de la maquette version 17 (onglet Compteurs, « Nouveau relevé »,
+« Supprimer ce relevé ? »).
+
+- **Une ligne par relevé** : collection `releves` (D-013), identifiant tiré
+  au hasard. Un relevé garde le compteur (eau potable ou forage), la date et
+  l'heure à la ferme, à la minute, l'index lu en m³ (trois décimales au
+  plus, le litre ; 99 999 999,999 au plus), la case « compteur remplacé »,
+  le dernier index de l'ancien compteur (facultatif, seulement pour un
+  compteur remplacé) et une note (500 caractères au plus). La même règle
+  vaut pour l'appli, le serveur et le fichier de sauvegarde
+  (`src/metier/compteurs.ts`, seule source des règles des compteurs). La
+  nouvelle collection fait relire une fois tout le serveur aux appareils
+  (D-014).
+- **Calculé, jamais écrit à côté** : le volume depuis le relevé précédent,
+  le nombre de jours et la moyenne par jour se recalculent à chaque
+  affichage à partir des relevés. Une correction ou une suppression, sur cet
+  appareil ou sur l'autre, recalcule donc tout, sans chiffre périmé. Le
+  contrat dit « affichés et gardés » : chaque relevé de l'historique les
+  montre, et l'export tableur (étape 9) les reprendra de la même règle.
+  Écarté : les écrire dans la ligne du relevé, ce qui ferait deux vérités à
+  tenir d'accord.
+- **Les jours** se comptent sur l'horloge de la ferme, où chaque jour fait
+  24 heures : un relevé de 7 h 50 est à 7 jours pile de celui de 7 h 50 la
+  semaine d'avant, changement d'heure ou pas. Ils s'écrivent à une décimale
+  (« 6,5 jours »). La moyenne s'écrit « — » sous un jour d'écart (§ 4.6).
+- **Au litre près, sans arrondi en douce** : un volume est arrondi au litre
+  (trois décimales) pour effacer les poussières de calcul ; un index tapé
+  avec plus de trois décimales est refusé, avec ce qu'il faut écrire, jamais
+  arrondi.
+- **Contrôle dans les deux sens** (§ 4.6) : un index ne peut être plus petit
+  que celui du relevé précédent, ni plus grand que celui du relevé suivant,
+  y compris pour un relevé ancien ajouté ou corrigé. Sont refusés aussi un
+  second relevé du même compteur à la même minute et une date à venir. Le
+  message cite le relevé en cause, avec sa date et son index, et dit quoi
+  vérifier ; rien n'est gardé.
+- **Compteur remplacé** : l'index noté est celui du nouveau compteur, compté
+  depuis zéro ; le volume vaut le dernier index de l'ancien compteur moins
+  l'index précédent, plus le nouvel index. Sans ce dernier index
+  (facultatif), le volume de ce relevé s'écrit « — », jamais un zéro
+  inventé ; les relevés suivants se calculent normalement.
+- **Une contradiction venue d'ailleurs** (deux appareils, une suppression)
+  n'est pas refusée après coup : le volume s'écrit « — » et l'historique dit
+  « ce relevé contredit le relevé d'avant : vérifiez-le ». Avant de
+  supprimer un relevé dont l'absence créerait une telle contradiction (celui
+  d'un compteur remplacé, surtout), la confirmation le dit.
+- **L'écran**, comme la maquette : deux onglets, « Eau potable » et
+  « Forage » ; en tuiles, le dernier index et le volume depuis le relevé
+  d'avant ; « Nouveau relevé » ; l'historique replié au départ, du plus
+  récent au plus ancien, avec « Modifier » et « Supprimer » à chaque relevé.
+  Les feuilles qui montent du bas sont des dialogues du navigateur : Échap
+  et le geste « retour » d'Android les ferment, et le focus revient au
+  bouton qui les a ouvertes. Le bandeau de la synchronisation nomme le
+  relevé : « Relevé « Eau potable » du 24 novembre modifié sur l'ordinateur
+  à 18 h 12 ».
+- **Arrivent ensuite** : le graphique de consommation et les totaux par
+  mois et par année (PR suivante de l'étape 4) ; l'export tableur des
+  relevés (étape 9). Les tests n'emploient que des relevés fictifs ; aucun
+  relevé réel n'entre dans le dépôt sans décision du porteur (AGENTS.md).

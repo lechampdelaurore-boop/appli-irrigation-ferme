@@ -1,7 +1,8 @@
 /**
- * Les trois onglets (cahier des charges, § 6). Leur contenu arrive étape par
- * étape (docs/ROADMAP.md) : en attendant, chaque onglet dit en une phrase ce
- * qu'il montrera, sans rien inventer.
+ * Les onglets Météo et Semaine (cahier des charges, § 6). Leur contenu arrive
+ * étape par étape (docs/ROADMAP.md) : en attendant, chaque onglet dit en une
+ * phrase ce qu'il montrera, sans rien inventer. L'onglet Compteurs a son
+ * propre fichier (compteurs.tsx).
  */
 import { Icone } from '../icones.tsx';
 
@@ -30,17 +31,6 @@ export function EcranSemaine() {
       <h1 class="titre-page">Semaine</h1>
       <section class="bloc">
         <p>Bientôt ici : le planning de la semaine, en deux listes (aspersion et goutte-à-goutte), avec les cases « fait ».</p>
-      </section>
-    </>
-  );
-}
-
-export function EcranCompteurs() {
-  return (
-    <>
-      <h1 class="titre-page">Compteurs</h1>
-      <section class="bloc">
-        <p>Bientôt ici : les relevés des compteurs d’eau potable et de forage.</p>
       </section>
     </>
   );

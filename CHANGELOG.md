@@ -54,6 +54,14 @@ source détaillée commit par commit.
   « Compte » ; les saisies en attente partent d'abord, puis Cloudflare
   Access ferme la session et montre la page de connexion ; les données
   restent dans l'appareil.
+- **Compteurs, première partie** (#10, D-018) : l'onglet Compteurs, comme
+  la maquette, avec « Eau potable » et « Forage ». « Nouveau relevé » : date
+  et heure préremplies, index lu en m³ à trois décimales, virgule acceptée,
+  « Compteur remplacé » et le dernier index de l'ancien compteur, note.
+  L'appli calcule le volume depuis le relevé précédent, les jours et la
+  moyenne par jour ; un index incohérent est refusé dans les deux sens, avec
+  un message ; l'historique, replié au départ, permet de modifier et de
+  supprimer un relevé, et les volumes se recalculent.
 
 ### Corrigé
 

@@ -2,7 +2,7 @@
 
 Application web simplifiée pour piloter l'irrigation d'une seule ferme : météo avec évapotranspiration, minuteur « irriguer maintenant » avec alarme, planning de la semaine par zone, et relevés des compteurs d'eau.
 
-Ce dépôt est séparé du module d'irrigation pour Ouvre ta ferme. Il contient le socle technique (outils, contrôles automatiques, charte) et le début du squelette de l'appli : trois onglets, les réglages des 31 zones et du matériel, les données gardées dans l'appareil et leur synchronisation avec un petit serveur (dossier `serveur/`), l'ouverture de l'appli sans réseau (dossier `src/hors-reseau/`), le fichier de sauvegarde (exporter, importer) et « Fermer la session ». Les fonctions arrivent étape par étape (`docs/ROADMAP.md`).
+Ce dépôt est séparé du module d'irrigation pour Ouvre ta ferme. Il contient le socle technique (outils, contrôles automatiques, charte) et le début du squelette de l'appli : trois onglets, les réglages des 31 zones et du matériel, les données gardées dans l'appareil et leur synchronisation avec un petit serveur (dossier `serveur/`), l'ouverture de l'appli sans réseau (dossier `src/hors-reseau/`), le fichier de sauvegarde (exporter, importer) et « Fermer la session ». L'onglet Compteurs est le premier rempli : relevés de l'eau potable et du forage, contrôles, historique. Les fonctions arrivent étape par étape (`docs/ROADMAP.md`).
 
 Le dossier `passerelle-android/` contient la petite application Android qui fait sonner la fin des minuteurs, écran verrouillé et sans réseau (prototype ; voir son README).
 

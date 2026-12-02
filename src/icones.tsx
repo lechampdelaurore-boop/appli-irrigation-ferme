@@ -28,6 +28,9 @@ const TRACES = {
   horsReseau: <path d="M3 3l18 18M8.5 8.5A7 7 0 0 0 5 12M12 18.5h.01M2 8.8a15 15 0 0 1 4-2.4M10 5.1a15 15 0 0 1 12 3.7" />,
   goutte: <path d="M12 3c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z" />,
   actualiser: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  crayon: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  croix: <path d="M6 6l12 12M18 6L6 18" />,
 } as const;
 
 export type NomIcone = keyof typeof TRACES;
