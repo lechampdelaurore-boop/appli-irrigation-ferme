@@ -10,7 +10,7 @@
  * serveur ne remplacent la copie de l'appareil que si elles sont plus
  * récentes (§ 7, règle b).
  */
-import { cleDeLigne, estPlusRecente, lireLigne, type Json, type Ligne, type NomAppareil } from './lignes.ts';
+import { cleDeLigne, COLLECTIONS_AUTOMATIQUES, estPlusRecente, lireLigne, type Json, type Ligne, type NomAppareil } from './lignes.ts';
 
 export type Contenu = { lignes: Ligne[]; envois: Ligne[]; etat: [string, Json][] };
 
@@ -181,7 +181,8 @@ export class Magasin {
    * l'appareil si elle est plus récente, et retire alors de l'attente la
    * saisie qu'elle remplace. `etat` est écrit dans la même transaction (le
    * curseur de réception, pour ne jamais sauter de ligne). Rend les saisies
-   * de cet appareil remplacées par un autre, pour le dire à l'écran.
+   * de cet appareil remplacées par un autre, pour le dire à l'écran (pas
+   * celles que l'appli écrit seule, D-021).
    */
   async appliquerDuServeur(lignes: readonly Ligne[], etat: Readonly<Record<string, Json>> = {}): Promise<Remplacement[]> {
     const gardees: Ligne[] = [];
@@ -199,7 +200,8 @@ export class Magasin {
         retirees.push({ collection: ligne.collection, id: ligne.id });
       }
       const changee = !avant || avant.efface !== ligne.efface || JSON.stringify(avant.valeur) !== JSON.stringify(ligne.valeur);
-      if (avant && changee && avant.appareil === this.appareil.id && ligne.appareil !== this.appareil.id) remplacements.push({ avant, apres: ligne });
+      const annoncee = !COLLECTIONS_AUTOMATIQUES.has(ligne.collection);
+      if (avant && changee && annoncee && avant.appareil === this.appareil.id && ligne.appareil !== this.appareil.id) remplacements.push({ avant, apres: ligne });
     }
     for (const [cle, valeur] of Object.entries(etat)) this.#etat.set(cle, valeur);
     this.#signaler();

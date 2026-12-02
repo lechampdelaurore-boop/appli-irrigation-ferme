@@ -1,7 +1,8 @@
 /**
  * Couleurs de la charte (cahier des charges, § 7 bis) : textes et chiffres à
- * 7:1 au moins sur leur fond, boutons à 4,5:1 au moins. Les couleurs sont lues
- * dans src/styles/jetons.css, seule source des jetons.
+ * 7:1 au moins sur leur fond, boutons à 4,5:1 au moins, barres d'un graphique
+ * à 3:1 au moins (WCAG 1.4.11). Les couleurs sont lues dans
+ * src/styles/jetons.css, seule source des jetons.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { test } from 'node:test';
 
 const TEXTE = 7;
 const BOUTON = 4.5;
+const GRAPHIQUE = 3;
 
 function jetons(css: string): Map<string, string> {
   const couleurs = new Map<string, string>();
@@ -63,6 +65,7 @@ const PAIRES: [string, string, number, string][] = [
   ['sur-green', 'green', BOUTON, 'bouton principal'],
   ['green', 'green-bg', BOUTON, 'bouton secondaire'],
   ['green', 'card', BOUTON, 'bouton à contour vert'],
+  ['prevue', 'card', GRAPHIQUE, 'barre « prévue » de l’historique des précipitations'],
 ];
 
 for (const [avant, fond, minimum, emploi] of PAIRES) {

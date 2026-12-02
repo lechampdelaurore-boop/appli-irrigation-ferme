@@ -1,12 +1,16 @@
 /**
- * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1 ; maquette
- * version 17) : aujourd'hui, les 7 prochains jours et les 7 derniers jours,
- * avec la pluie, l'ET0 (eau qui s'évapore), les températures, le vent et le
- * déficit (ET0 − pluie, D-007), puis l'heure de la dernière lecture et
- * « Actualiser ». Une donnée absente s'écrit « — ».
+ * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1 et § 4.8 ;
+ * maquette version 17) : aujourd'hui, les 7 prochains jours et les 7 derniers
+ * jours, avec la pluie, l'ET0 (eau qui s'évapore), les températures, le vent
+ * et le déficit (ET0 − pluie, D-007), où une pluie notée au pluviomètre
+ * remplace l'estimation du modèle ; « Noter la pluie » ; l'historique des
+ * précipitations ; puis l'heure de la dernière lecture et « Actualiser ».
+ * Une donnée absente s'écrit « — ».
  */
 import { Fragment, type ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { useMagasin, useMeteo } from '../donnees/contexte.ts';
+import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatMeteo } from '../donnees/meteo.ts';
 import { Icone, type NomIcone } from '../icones.tsx';
 import { ajouterJours, ecrireJourCourt, ecrireJourEtDate } from '../metier/calendrier.ts';
@@ -29,19 +33,43 @@ import {
   type LectureMeteo,
   type SorteDeCiel,
 } from '../metier/meteo.ts';
-import { ecrireNombre } from '../metier/nombres.ts';
+import { ecrireNombre, pluriel } from '../metier/nombres.ts';
+import {
+  COLLECTION_PLUIES,
+  COLLECTION_PREVISIONS,
+  estPluieNoteeValide,
+  estPluiePrevueValide,
+  pluieRetenue,
+  type PluieNotee,
+  type SourcesDePluie,
+} from '../metier/pluie.ts';
+import { HistoriqueDesPluies } from './historique-pluie.tsx';
+import { FeuillePluie } from './pluie.tsx';
 
 const ICONES_DU_CIEL: Readonly<Record<SorteDeCiel, NomIcone>> = { soleil: 'soleil', nuages: 'meteo', pluie: 'pluie', neige: 'neige', orage: 'orage' };
 
-/** Un jour à l'écran : sa date, et ses chiffres s'ils sont connus. */
-type JourAffiche = { jour: string; chiffres: JourMeteo | null };
+/** Un jour à l'écran : sa date, ses chiffres s'ils sont connus, et la pluie notée au pluviomètre, s'il y en a une. */
+type JourAffiche = { jour: string; chiffres: JourMeteo | null; mesureeMm: number | null };
 
 /** `nombre` jours d'affilée à partir d'aujourd'hui plus `decalage` jours. */
-function joursDe(lecture: LectureMeteo, aujourdHui: string, decalage: number, nombre: number): JourAffiche[] {
+function joursDe(lecture: LectureMeteo, aujourdHui: string, decalage: number, nombre: number, mesurees: ReadonlyMap<string, number>): JourAffiche[] {
   return Array.from({ length: nombre }, (_, i) => {
     const jour = ajouterJours(aujourdHui, decalage + i);
-    return { jour, chiffres: chiffresDuJour(lecture, jour, aujourdHui) };
+    return { jour, chiffres: chiffresDuJour(lecture, jour, aujourdHui), mesureeMm: mesurees.get(jour) ?? null };
   });
+}
+
+/** La pluie d'un jour dans le déficit : la mesurée si elle est notée, sinon celle du modèle (§ 4.8). */
+const pluieDuJour = (j: JourAffiche) => pluieRetenue(j.chiffres?.pluieMm ?? null, j.mesureeMm);
+
+/** Les pluies notées au pluviomètre, par jour. */
+function pluiesNotees(magasin: Magasin): Map<string, PluieNotee> {
+  return new Map(magasin.lignes(COLLECTION_PLUIES).flatMap(({ id, valeur }) => (estPluieNoteeValide(id, valeur) ? [[id, valeur] as const] : [])));
+}
+
+/** Les pluies prévues gardées la veille, par jour. */
+function pluiesPrevues(magasin: Magasin): Map<string, number> {
+  return new Map(magasin.lignes(COLLECTION_PREVISIONS).flatMap(({ id, valeur }) => (estPluiePrevueValide(id, valeur) ? [[id, valeur.mm] as const] : [])));
 }
 
 function Tuile({ classe, chiffre, children }: { classe?: string; chiffre: string; children: ComponentChildren }) {
@@ -55,11 +83,12 @@ function Tuile({ classe, chiffre, children }: { classe?: string; chiffre: string
 
 const mm = (valeur: number | null) => `${ecrireMm(valeur)} mm`;
 
-function CarteAujourdHui({ aujourdHui, chiffres }: { aujourdHui: string; chiffres: JourMeteo | null }) {
+function CarteAujourdHui({ aujourdHui, jour }: { aujourdHui: string; jour: JourAffiche }) {
+  const { chiffres } = jour;
   const ciel = cielDu(chiffres?.code ?? null);
   const direction = directionDuVent(chiffres?.directionDeg ?? null);
   const et0 = chiffres?.et0Mm ?? null;
-  const pluie = chiffres?.pluieMm ?? null;
+  const pluie = pluieDuJour(jour);
   return (
     <section class="bloc" aria-labelledby="meteo-aujourd-hui">
       <div class="entete-bloc">
@@ -74,13 +103,13 @@ function CarteAujourdHui({ aujourdHui, chiffres }: { aujourdHui: string; chiffre
       <div class="tuiles">
         <Tuile chiffre={`${ecrireDegres(chiffres?.tMinC ?? null)} à ${ecrireDegres(chiffres?.tMaxC ?? null)}°`}>Températures</Tuile>
         <Tuile chiffre={ecrireKmH(chiffres?.ventKmH ?? null)}>{`Vent${direction ? ` ${direction}` : ''}, rafales jusqu’à ${ecrireKmH(chiffres?.rafalesKmH ?? null)}`}</Tuile>
-        <Tuile classe="eau" chiffre={mm(pluie)}>
-          Pluie prévue
+        <Tuile classe="eau" chiffre={mm(pluie.mm)}>
+          {pluie.mesuree ? 'Pluie mesurée aujourd’hui' : 'Pluie prévue'}
         </Tuile>
         <Tuile classe="terre" chiffre={mm(et0)}>
           <b>ET0</b> (eau qui s’évapore)
         </Tuile>
-        <Tuile classe="deficit" chiffre={mm(deficitDuJour(et0, pluie))}>
+        <Tuile classe="deficit" chiffre={mm(deficitDuJour(et0, pluie.mm))}>
           <b>Déficit</b> (ET0 − pluie)
         </Tuile>
       </div>
@@ -108,10 +137,12 @@ function TuilesDuCumul({ cumul, quoi }: { cumul: Cumul; quoi: string }) {
   );
 }
 
-function LignesDuJour({ jour, chiffres }: JourAffiche) {
+function LignesDuJour(affiche: JourAffiche) {
+  const { jour, chiffres } = affiche;
   const ciel = cielDu(chiffres?.code ?? null);
   const tMin = chiffres?.tMinC ?? null;
-  const deficit = deficitDuJour(chiffres?.et0Mm ?? null, chiffres?.pluieMm ?? null);
+  const pluie = pluieDuJour(affiche);
+  const deficit = deficitDuJour(chiffres?.et0Mm ?? null, pluie.mm);
   const direction = directionDuVent(chiffres?.directionDeg ?? null);
   return (
     <>
@@ -129,7 +160,7 @@ function LignesDuJour({ jour, chiffres }: JourAffiche) {
           )}
         </td>
         <td class={estGel(tMin) ? 'droite gel' : 'droite'}>{`${ecrireDegres(tMin)}/${ecrireDegres(chiffres?.tMaxC ?? null)}°`}</td>
-        <td class="droite pluie">{ecrireMm(chiffres?.pluieMm ?? null)}</td>
+        <td class="droite pluie">{ecrireMm(pluie.mm)}</td>
         <td class="droite et0">{ecrireMm(chiffres?.et0Mm ?? null)}</td>
         <td class="droite">
           <span class={deficit === 0 ? 'deficit-du-jour nul' : 'deficit-du-jour'}>{ecrireMm(deficit)}</span>
@@ -137,6 +168,12 @@ function LignesDuJour({ jour, chiffres }: JourAffiche) {
       </tr>
       <tr class="vent-du-jour">
         <td colSpan={6}>
+          {pluie.mesuree && (
+            <>
+              <b class="pluie-mesuree">pluie mesurée</b>
+              {' · '}
+            </>
+          )}
           {`Vent ${ecrireKmH(chiffres?.ventKmH ?? null)}${direction ? ` ${direction}` : ''}, rafales `}
           <b>{ecrireKmH(chiffres?.rafalesKmH ?? null)}</b>
         </td>
@@ -181,7 +218,7 @@ function TableauDesJours({ titre, jours }: { titre: string; jours: readonly Jour
 }
 
 function CarteDesJours({ titre, quoi, jours, children }: { titre: string; quoi: string; jours: readonly JourAffiche[]; children: ComponentChildren }) {
-  const cumul = cumulDuDeficit(jours.map((j) => ({ et0Mm: j.chiffres?.et0Mm ?? null, pluieMm: j.chiffres?.pluieMm ?? null })));
+  const cumul = cumulDuDeficit(jours.map((j) => ({ et0Mm: j.chiffres?.et0Mm ?? null, pluieMm: pluieDuJour(j).mm })));
   return (
     <section class="bloc" aria-label={titre}>
       <h2>{titre}</h2>
@@ -261,9 +298,71 @@ function SansCommune({ ouvrirReglages }: { ouvrirReglages: () => void }) {
   );
 }
 
+/** Ce que dit la carte des 7 derniers jours de sa pluie : estimée par le modèle, ou mesurée au pluviomètre (maquette). */
+function LegendeDesDerniersJours({ jours }: { jours: readonly JourAffiche[] }) {
+  const mesurees = jours.filter((j) => j.mesureeMm !== null).length;
+  const remplace = ' Une pluie notée remplace l’estimation dans le déficit.';
+  if (mesurees === 0) {
+    return (
+      <>
+        Cette pluie est <b>estimée par le modèle météo</b>, pas mesurée par votre pluviomètre.{remplace}
+      </>
+    );
+  }
+  if (mesurees === jours.length) {
+    return (
+      <>
+        Chaque jour a sa <b>pluie mesurée</b> à votre pluviomètre : elle remplace l’estimation du modèle dans le déficit.
+      </>
+    );
+  }
+  return (
+    <>
+      {`${pluriel(mesurees, 'jour', 'jours')} avec la `}
+      <b>pluie mesurée</b> à votre pluviomètre ; les autres jours, la pluie est <b>estimée par le modèle météo</b>.{remplace}
+    </>
+  );
+}
+
+type FeuilleOuverte = { quoi: 'noter' } | { quoi: 'modifier'; jour: string; pluie: PluieNotee };
+
+/** « Noter la pluie », son message, l'historique des précipitations et la feuille ouverte. */
+function Pluies({ sources, pluies, aujourdHui }: { sources: SourcesDePluie; pluies: ReadonlyMap<string, PluieNotee>; aujourdHui: string }) {
+  const [feuille, setFeuille] = useState<FeuilleOuverte | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const ouvrir = (f: FeuilleOuverte) => {
+    setMessage(null);
+    setFeuille(f);
+  };
+  const garde = (texte: string) => {
+    setFeuille(null);
+    setMessage(texte);
+  };
+  const modifier = (jour: string) => {
+    const pluie = pluies.get(jour);
+    if (pluie) ouvrir({ quoi: 'modifier', jour, pluie });
+  };
+  return (
+    <>
+      <button type="button" class="bouton principal grand" onClick={() => ouvrir({ quoi: 'noter' })}>
+        <Icone nom="pluie" petite />
+        Noter la pluie
+      </button>
+      {message && (
+        <p class="statut" role="status">
+          {message}
+        </p>
+      )}
+      <HistoriqueDesPluies sources={sources} aujourdHui={aujourdHui} modifier={modifier} />
+      {feuille?.quoi === 'noter' && <FeuillePluie aujourdHui={aujourdHui} fermer={() => setFeuille(null)} garde={garde} />}
+      {feuille?.quoi === 'modifier' && <FeuillePluie modifiee={feuille} aujourdHui={aujourdHui} fermer={() => setFeuille(null)} garde={garde} />}
+    </>
+  );
+}
+
 export function EcranMeteo({ maintenant, ouvrirReglages }: { maintenant: Date; ouvrirReglages: () => void }) {
-  // La lecture est gardée dans le magasin : chaque changement redessine la page.
-  useMagasin();
+  // La lecture et les pluies sont gardées dans le magasin : chaque changement redessine la page.
+  const magasin = useMagasin();
   const meteo = useMeteo();
   const lecture = meteo.lecture;
   const aujourdHui = jourEnChiffres(maintenant);
@@ -275,31 +374,33 @@ export function EcranMeteo({ maintenant, ouvrirReglages }: { maintenant: Date; o
       </>
     );
   }
-  if (!lecture) {
-    return (
-      <>
-        <h1 class="titre-page">Météo</h1>
-        <CarteDeLaLecture lecture={null} maintenant={maintenant} />
-      </>
-    );
-  }
+  const pluies = pluiesNotees(magasin);
+  const mesurees = new Map([...pluies].map(([jour, pluie]) => [jour, pluie.mm]));
+  const derniers = lecture ? joursDe(lecture, aujourdHui, -JOURS_PASSES, JOURS_PASSES, mesurees) : null;
+  // Une seule mise en page, pour que « Noter la pluie » garde sa feuille ouverte quand la première lecture arrive.
   return (
     <>
       <h1 class="titre-page">Météo</h1>
-      <BandeauDeLaLecture etat={meteo.etat} lecture={lecture} maintenant={maintenant} />
+      {lecture && <BandeauDeLaLecture etat={meteo.etat} lecture={lecture} maintenant={maintenant} />}
       <div class="meteo-grille">
+        {lecture && (
+          <div class="meteo-colonne">
+            <CarteAujourdHui aujourdHui={aujourdHui} jour={{ jour: aujourdHui, chiffres: chiffresDuJour(lecture, aujourdHui, aujourdHui), mesureeMm: mesurees.get(aujourdHui) ?? null }} />
+            <CarteDesJours titre={`Les ${JOURS_A_VENIR} prochains jours`} quoi="prévu" jours={joursDe(lecture, aujourdHui, 1, JOURS_A_VENIR, mesurees)}>
+              Chiffres en mm. <b>Déficit = ET0 − pluie</b> : l’eau que la pluie n’a pas rendue. 0 quand la pluie couvre l’évaporation. Le cumul compte toute la
+              pluie de la période : un jour très pluvieux y compense des jours secs, il peut donc être plus petit que la somme de la colonne.
+            </CarteDesJours>
+          </div>
+        )}
         <div class="meteo-colonne">
-          <CarteAujourdHui aujourdHui={aujourdHui} chiffres={chiffresDuJour(lecture, aujourdHui, aujourdHui)} />
-          <CarteDesJours titre={`Les ${JOURS_A_VENIR} prochains jours`} quoi="prévu" jours={joursDe(lecture, aujourdHui, 1, JOURS_A_VENIR)}>
-            Chiffres en mm. <b>Déficit = ET0 − pluie</b> : l’eau que la pluie n’a pas rendue. 0 quand la pluie couvre l’évaporation. Le cumul compte toute la
-            pluie de la période : un jour très pluvieux y compense des jours secs, il peut donc être plus petit que la somme de la colonne.
-          </CarteDesJours>
-        </div>
-        <div class="meteo-colonne">
-          <CarteDesJours titre={`Les ${JOURS_PASSES} derniers jours`} quoi={`des ${JOURS_PASSES} jours`} jours={joursDe(lecture, aujourdHui, -JOURS_PASSES, JOURS_PASSES)}>
-            Cette pluie est <b>estimée par le modèle météo</b>, pas mesurée par votre pluviomètre.
-          </CarteDesJours>
-          <CarteDeLaLecture lecture={lecture} maintenant={maintenant} />
+          {derniers && (
+            <CarteDesJours titre={`Les ${JOURS_PASSES} derniers jours`} quoi={`des ${JOURS_PASSES} jours`} jours={derniers}>
+              <LegendeDesDerniersJours jours={derniers} />
+            </CarteDesJours>
+          )}
+          {!lecture && <CarteDeLaLecture lecture={null} maintenant={maintenant} />}
+          <Pluies sources={{ lecture, prevues: pluiesPrevues(magasin), mesurees }} pluies={pluies} aujourdHui={aujourdHui} />
+          {lecture && <CarteDeLaLecture lecture={lecture} maintenant={maintenant} />}
         </div>
       </div>
     </>

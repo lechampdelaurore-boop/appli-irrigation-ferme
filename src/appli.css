@@ -1008,3 +1008,69 @@ body:has(.feuille[open]) {
     border-radius: 20px;
   }
 }
+
+/* ===== Pluie : « Noter la pluie » et l'historique des précipitations (maquette version 17) ===== */
+.pluie-mesuree {
+  color: var(--water-ink);
+}
+
+.legende-pluie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+  align-items: center;
+  color: var(--ink2);
+}
+
+.legende-pluie span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.carre-legende {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* Prévue (orange) et mesurée (bleu eau) côte à côte, sur une même barre */
+.barre.pluie {
+  gap: 1px;
+}
+
+.barre.pluie i {
+  flex: 1 1 0;
+  max-width: 14px;
+  border-radius: 3px 3px 0 0;
+}
+
+.barre.pluie i.prevue,
+.carre-legende.prevue {
+  background: var(--prevue);
+}
+
+.barre.pluie i.mesuree,
+.carre-legende.mesuree {
+  background: var(--water);
+}
+
+/* Une pluie notée, dans le tableau : la toucher la modifie. Ses chiffres restent alignés à droite, comme ceux des autres lignes. */
+.chiffre-modifiable {
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--water-ink);
+  font: 700 1rem/1.2 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tableau-pluie td:has(.chiffre-modifiable) {
+  padding-block: 0;
+}

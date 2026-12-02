@@ -16,9 +16,14 @@ import { FUSEAU_DE_LA_FERME } from './temps.ts';
 export const ADRESSE_DES_PREVISIONS = 'https://api.open-meteo.com/v1/forecast';
 export const ADRESSE_DES_COMMUNES = 'https://geocoding-api.open-meteo.com/v1/search';
 
-/** Les jours lus d'un coup (§ 4.1) : les 7 derniers, aujourd'hui et les 7 à venir. */
+/** Les jours montrés (§ 4.1) : les 7 derniers, aujourd'hui et les 7 à venir. */
 export const JOURS_PASSES = 7;
 export const JOURS_A_VENIR = 7;
+/**
+ * Les jours passés lus d'un coup, dans la même demande : assez pour
+ * l'historique des précipitations, 90 jours au plus (§ 4.8).
+ */
+export const JOURS_D_HISTORIQUE = 90;
 
 /** Sous tunnel, l'ET0 compte à 80 % et la pluie n'entre pas (§ 4.1, validé par François le 1/12). */
 export const COEFFICIENT_SOUS_TUNNEL = 0.8;
@@ -62,7 +67,7 @@ type Borne = {
 
 /** Bornes de bon sens : au-delà, un chiffre reçu est tenu pour absent. */
 const ET0_MM_MAX = 30;
-const PLUIE_MM_MAX = 2000;
+export const PLUIE_MM_MAX = 2000;
 const TEMPERATURE_C_MIN = -90;
 const TEMPERATURE_C_MAX = 60;
 const VENT_KM_H_MAX = 500;
@@ -96,7 +101,7 @@ function estObjet(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-function arrondir(valeur: number, decimales: number): number {
+export function arrondir(valeur: number, decimales: number): number {
   const facteur = 10 ** decimales;
   return Math.round(valeur * facteur) / facteur;
 }
@@ -108,10 +113,10 @@ function chiffre(x: unknown, borne: Borne): number | null {
 }
 
 /**
- * L'adresse de la lecture d'une commune : 7 jours passés, aujourd'hui et 7 à
- * venir, en jours de la ferme, avec le modèle « Automatique » d'Open-Meteo
- * (aucun modèle nommé : § 4.1). `complete` à `false` laisse de côté les
- * chiffres facultatifs.
+ * L'adresse de la lecture d'une commune : les 90 jours passés (pour
+ * l'historique des précipitations), aujourd'hui et 7 à venir, en jours de la
+ * ferme, avec le modèle « Automatique » d'Open-Meteo (aucun modèle nommé :
+ * § 4.1). `complete` à `false` laisse de côté les chiffres facultatifs.
  */
 export function adresseDesPrevisions(lieu: Lieu, complete = true): string {
   const chiffres = LISTE_DES_CHIFFRES.filter((c) => complete || !CHIFFRES_FACULTATIFS.has(c));
@@ -120,7 +125,7 @@ export function adresseDesPrevisions(lieu: Lieu, complete = true): string {
     longitude: String(lieu.longitude),
     daily: chiffres.map((c) => CHIFFRES[c].nom).join(','),
     timezone: FUSEAU_DE_LA_FERME,
-    past_days: String(JOURS_PASSES),
+    past_days: String(JOURS_D_HISTORIQUE),
     forecast_days: String(JOURS_A_VENIR + 1),
   });
   return `${ADRESSE_DES_PREVISIONS}?${parametres}`;

@@ -76,6 +76,15 @@ source détaillée commit par commit.
   temps du jour, températures, vent moyen et rafales, pluie, ET0 (eau qui
   s'évapore) et déficit (ET0 − pluie), par jour et en cumul, plein champ et
   sous tunnel ; « Actualiser ». Une donnée absente s'écrit « — ».
+- **« Noter la pluie » et historique des précipitations** (#13, D-021) : la
+  pluie lue au pluviomètre (aujourd'hui, hier ou un autre jour passé, avec
+  une note) remplace l'estimation du modèle pour ce jour dans le déficit,
+  et l'écran dit « pluie mesurée » ; elle se modifie, change de jour ou se
+  supprime. L'appli garde chaque jour la pluie prévue pour le lendemain.
+  L'historique, replié au départ : 7, 30 ou 90 jours, aujourd'hui compris ;
+  pluie prévue, estimée et mesurée, jamais mélangées ; totaux des seuls
+  jours connus (une pluie non notée n'est pas un zéro) ; graphique en
+  bâtons, le chiffre d'un jour au toucher, et son tableau.
 
 ### Corrigé
 

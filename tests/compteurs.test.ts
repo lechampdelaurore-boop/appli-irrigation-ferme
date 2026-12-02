@@ -105,7 +105,7 @@ describe('deux compteurs, des relevés bien formés (§ 4.6)', () => {
   });
 
   it('une ligne de relevé est lue par les mêmes règles que les réglages, des deux côtés', () => {
-    assert.deepEqual(COLLECTIONS_CONNUES, ['reglages', 'releves']);
+    assert.ok(COLLECTIONS_CONNUES.includes('releves'));
     assert.ok(lireLigne(ligne(releve()), MAINTENANT_MS));
     assert.ok(lireLigne(ligne(null, { efface: true }), MAINTENANT_MS), 'un relevé supprimé');
     assert.equal(lireLigne(ligne(releve({ indexM3: -1 })), MAINTENANT_MS), null);
