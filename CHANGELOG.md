@@ -50,6 +50,10 @@ source détaillée commit par commit.
   d'un tel fichier, après confirmation, sur le téléphone et sur l'ordinateur
   (après un échange abouti avec le serveur) ; un fichier abîmé, ou qui n'est
   pas une sauvegarde de l'appli, est refusé sans rien changer.
+- **« Fermer la session »** (#9, D-017) : dans les réglages, carte
+  « Compte » ; les saisies en attente partent d'abord, puis Cloudflare
+  Access ferme la session et montre la page de connexion ; les données
+  restent dans l'appareil.
 
 ### Corrigé
 

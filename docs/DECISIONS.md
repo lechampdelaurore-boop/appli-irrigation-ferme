@@ -334,3 +334,32 @@ l'import : ce qui suit le fixe.
   ensemble, ils frôlaient le plafond commun (114 demandes en 25 secondes
   avec ceux de l'import). Avant de recharger la page, un parcours attend
   que la saisie soit écrite dans l'appareil.
+
+## D-017 — « Fermer la session » : Cloudflare ferme, puis la page de connexion
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 3, PR #9), sur l'option recommandée, dans le cadre du contrat
+§ 7 quater (« vous pouvez « Fermer la session » depuis les réglages ») et de
+la maquette version 17 (réglages, « Compte » : « ce bouton montre la page de
+connexion »).
+
+- **Le bouton** mène à l'adresse de Cloudflare Access qui ferme la session
+  (`/cdn-cgi/access/logout`, sur le domaine de l'appli), avec retour vers
+  `/api/connexion` (paramètre `returnTo`) : Cloudflare efface le témoin de
+  connexion, puis montre la page de connexion, qui ramène à l'appli après un
+  nouveau code. Ces deux adresses passent toujours par le réseau, jamais par
+  la réserve de l'appareil (D-015).
+- **D'abord les saisies** : avant de fermer, l'appli envoie les saisies en
+  attente ; celles qui ne partent pas restent dans l'appareil et partiront
+  après la reconnexion (§ 7, règle a). Sans réseau, la page de Cloudflare
+  est hors d'atteinte : l'appli le dit et ne fait rien.
+- **Les données restent dans l'appareil** : leur copie sert à ouvrir
+  l'appli sans réseau (§ 7). Écarté : tout effacer à la fermeture, qui
+  perdrait les saisies pas encore parties et l'usage sans réseau.
+- **Portée** : d'après la documentation de Cloudflare (« Session
+  management »), la fermeture « revokes the user's session across all
+  applications » ; le module d'irrigation, protégé sur le même compte,
+  demandera donc aussi un nouveau code. La carte le dit, sous le bouton, en
+  plus du texte de la maquette. **Non vérifié** tant que la connexion par
+  code n'est pas posée : la page montrée par Cloudflare, le retour vers la
+  page de connexion, l'effet sur le module et sur l'autre appareil.

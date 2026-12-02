@@ -5,6 +5,7 @@
  * remplacé une saisie de cet appareil (« modifié sur l'ordinateur à
  * 18 h 12 »). Jamais rien de technique.
  */
+import { ADRESSE_DE_CONNEXION } from '../donnees/connexion.ts';
 import { useMagasin, useSynchro } from '../donnees/contexte.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
@@ -38,7 +39,7 @@ export function BandeauConnexion() {
         <p>
           <b>Connexion expirée.</b> Vos saisies restent dans cet appareil ; elles partiront après la reconnexion.
         </p>
-        <a class="bouton" href="/api/connexion">
+        <a class="bouton" href={ADRESSE_DE_CONNEXION}>
           Se reconnecter
         </a>
       </div>
