@@ -181,9 +181,10 @@ export type RefusDeDepart = { raison: 'tourne-deja'; zone: Zone } | { raison: 'a
  */
 export function refusDeDepart(zone: Zone, facon: Facon, enCours: readonly Arrosage[], deuxLignes: DeuxLignes): RefusDeDepart | null {
   if (enCours.some((a) => a.zone === zone.id)) return { raison: 'tourne-deja', zone };
-  if (facon !== 'aspersion' || deuxLignes(zone.bloc)) return null;
+  // Un bloc fleurs ou un tunnel n'a pas d'autre moitié : « Deux lignes dans un bloc » ne le concerne pas.
   const autre = autreMoitie(zone);
-  if (autre && enCours.some((a) => a.zone === autre.id && a.facon === 'aspersion')) return { raison: 'autre-moitie', zone: autre };
+  if (facon !== 'aspersion' || !autre || deuxLignes(zone.bloc)) return null;
+  if (enCours.some((a) => a.zone === autre.id && a.facon === 'aspersion')) return { raison: 'autre-moitie', zone: autre };
   return null;
 }
 

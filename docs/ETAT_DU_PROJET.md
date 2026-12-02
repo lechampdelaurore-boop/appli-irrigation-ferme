@@ -14,8 +14,9 @@ projet la met à jour.
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
-  page Météo (#12 et #13), le minuteur (#14), l'alarme par la
-  passerelle (#15) et le planning de la semaine (#16). **Aucun secret.**
+  page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
+  par la passerelle (#15) et le planning de la semaine (#16). **Aucun
+  secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -138,7 +139,9 @@ projet la met à jour.
   elle vient (la dose habituelle, en attendant le planning) ; durée =
   mm ÷ mm/h ; rien ne démarre sans mm, sans mm/h, au-delà de 24 heures,
   ni, à l'aspersion, quand l'autre moitié du bloc tourne (D-008, sauf
-  « Deux lignes dans un bloc »). Une ligne par arrosage (collection
+  « Deux lignes dans un bloc » ; un tunnel ou un bloc fleurs, sans autre
+  moitié, n'est pas concerné : #17 corrige leur départ à l'aspersion, qui
+  cassait l'écran). Une ligne par arrosage (collection
   `arrosages`), la fin calculée : allé au bout, l'arrosage est noté fait à
   son heure de fin, même appli fermée. Les minuteurs en cours sous la
   barre du haut, sur les deux appareils ; « Arrêter plus tôt » par un appui
@@ -252,7 +255,11 @@ projet la met à jour.
   mêmes contrôles (tests : 359 ; parcours navigateur : 150 réussis,
   12 sautés, dont 14 nouveaux pour le planning ; poids : 58,3 Ko hors
   polices) et Lighthouse mobile (performance 100, accessibilité 100, sur
-  la page d’accueil).
+  la page d’accueil). La PR #17 rejoue en local lint, typage, tests (360,
+  dont un nouveau qui échouait avant la correction), code mort,
+  compilation, poids (58,3 Ko hors polices), vérification Cloudflare à
+  blanc et parcours navigateur (152 réussis, 12 sautés, dont 2 nouveaux) ;
+  Lighthouse, sans changement de la page d’accueil, est joué par la CI.
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -354,4 +361,5 @@ projet la met à jour.
 - **2 décembre 2026** — planning de la semaine, 1re partie : les deux
   listes en deux étapes, totaux et parts, « Régler d'un coup », « Toute la
   semaine », déficit de la semaine et option « Proposer les mm d'après la
-  météo » (#16, D-024).
+  météo » (#16, D-024) ; correction du minuteur : l'aspersion d'un tunnel
+  ou d'un bloc fleurs démarre (#17).

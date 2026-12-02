@@ -183,6 +183,16 @@ describe('nord et sud d’un bloc : jamais ensemble à l’aspersion (§ 4.2 poi
     assert.equal(refusDeDepart(zone('B1n'), 'aspersion', [arrosage({ zone: 'B1s', facon: 'goutte-a-goutte' })], sansDeuxLignes), null);
     assert.equal(refusDeDepart(zone('B1n'), 'aspersion', [arrosage({ zone: 'B2s' }), arrosage({ zone: 'T1' })], sansDeuxLignes), null);
   });
+
+  it('un tunnel ou un bloc fleurs démarre à l’aspersion : sans autre moitié, « Deux lignes » ne le concerne pas', () => {
+    // Ces blocs n'ont pas de réglage « Deux lignes » : le lire était une erreur, qui empêchait tout départ.
+    for (const id of ['T1', 'T4', 'BF1']) {
+      assert.equal(refusDeDepart(zone(id), 'aspersion', [arrosage({ zone: 'B1s' })], sansDeuxLignes), null, id);
+      assert.deepEqual(refusDeDepart(zone(id), 'aspersion', [arrosage({ zone: id })], sansDeuxLignes), { raison: 'tourne-deja', zone: zone(id) }, id);
+    }
+    const depart = preparerDepart(zone('T2'), 'aspersion', '6', reglages({ [cleMmParHeure(materielDe(zone('T2'), 'aspersion'))]: 6 }), []);
+    assert.equal(depart.ok, true);
+  });
 });
 
 describe('« Irriguer maintenant » : dose proposée, mm tapés, départ (§ 4.2 points 1 et 2)', () => {

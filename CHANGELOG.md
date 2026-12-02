@@ -123,6 +123,12 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **L'aspersion d'un tunnel ou d'un bloc fleurs démarre** (#17) : choisir
+  T1 à T4 ou un bloc fleurs à l'aspersion dans « Irriguer maintenant »
+  cassait l'écran, et rien ne démarrait : l'appli lisait le réglage « Deux
+  lignes dans un bloc », qui n'existe que pour les blocs B. La règle « nord
+  et sud jamais ensemble » ne regarde plus que les blocs qui ont deux
+  moitiés. Trouvé en reliant le planning au minuteur (étape 7).
 - **Écran redessiné même après un changement très rapide** (#6) : un
   changement survenu entre l'affichage et le début de l'écoute (un échange
   avec le serveur fini en quelques millièmes de seconde, au démarrage)
