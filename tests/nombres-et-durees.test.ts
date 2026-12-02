@@ -4,9 +4,9 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { capitale, ecrireHeure, ecrireJour, ecrireQuand } from '../src/metier/dates.ts';
+import { capitale, ecrireHeure, ecrireJour, ecrireQuand, jourEnChiffres } from '../src/metier/dates.ts';
 import { dureeEnMinutes, ecrireDuree } from '../src/metier/duree.ts';
-import { ecrireNombre, INCONNU, lireNombre } from '../src/metier/nombres.ts';
+import { ecrireNombre, INCONNU, lireNombre, pluriel } from '../src/metier/nombres.ts';
 
 describe('lire une saisie', () => {
   it('virgule ou point, espaces ignorés', () => {
@@ -50,6 +50,12 @@ describe('écrire un nombre', () => {
 
   it('se relit tel quel', () => {
     for (const n of [6, 6.5, 103.125, 2846.25, 100000]) assert.deepEqual(lireNombre(ecrireNombre(n)), { ok: true, valeur: n });
+  });
+
+  it('le mot s’accorde au nombre', () => {
+    assert.equal(pluriel(0, 'saisie', 'saisies'), '0 saisie');
+    assert.equal(pluriel(1, 'saisie', 'saisies'), '1 saisie');
+    assert.equal(pluriel(2, 'saisie', 'saisies'), '2 saisies');
   });
 });
 
@@ -110,5 +116,11 @@ describe('dates à l’heure de la ferme (Europe/Paris)', () => {
     const modifie = new Date(Date.UTC(2026, 11, 2, 17, 12));
     assert.equal(ecrireQuand(modifie, new Date(Date.UTC(2026, 11, 2, 22, 59))), 'à 18 h 12');
     assert.equal(ecrireQuand(modifie, new Date(Date.UTC(2026, 11, 2, 23, 0))), 'le mercredi 2 décembre à 18 h 12', 'minuit passé à Paris');
+  });
+
+  it('le jour en chiffres, dans l’ordre qui se trie, à l’heure de Paris', () => {
+    assert.equal(jourEnChiffres(new Date(Date.UTC(2026, 11, 1, 22, 59))), '2026-12-01');
+    assert.equal(jourEnChiffres(new Date(Date.UTC(2026, 11, 1, 23, 0))), '2026-12-02', 'minuit passé à Paris');
+    assert.equal(jourEnChiffres(new Date(Date.UTC(2027, 6, 7, 21, 59))), '2027-07-07', 'heure d’été');
   });
 });

@@ -287,3 +287,50 @@ fichiers sont gardés dans le téléphone).
 - **Parcours navigateur** : le service worker est coupé partout, sauf dans
   `e2e/hors-reseau.spec.ts`, pour que les autres parcours voient le réseau
   tel quel.
+
+## D-016 — Fichier de sauvegarde : tout exporter ; l'import remplace tout
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 3, PR #8), sur l'option recommandée, dans le cadre du contrat § 4.9
+(« Exporter mes données » / « Importer ») et de la maquette version 17
+(réglages, « Fichiers et tableurs »). Le contrat ne dit pas ce que fait
+l'import : ce qui suit le fixe.
+
+- **Le fichier** : `irrigation-ferme-AAAA-MM-JJ.json`, lisible par un humain,
+  avec toutes les données en place de l'appli (les réglages aujourd'hui ; les
+  données des étapes suivantes y entreront sans changer de forme), l'heure de
+  l'export et l'appareil qui l'a fait. Il est préparé dans le navigateur et
+  rangé avec les téléchargements : rien ne passe par le serveur.
+- **L'import remplace tout, après confirmation** (« Remplacer toutes les
+  données de l'appli par celles de ce fichier ? », avec l'heure et l'appareil
+  de la sauvegarde) : chaque donnée du fichier redevient une saisie de cet
+  appareil, faite à l'instant ; toute donnée absente du fichier est effacée.
+  Tout est vérifié avant, par les règles de la saisie (D-013), puis écrit
+  d'un coup : une seule donnée illisible, et rien ne change. Écarté :
+  mélanger le fichier aux données en place, qui laisserait en place l'erreur
+  à réparer. Pour revenir en arrière, il suffit d'importer un fichier exporté
+  avant.
+- **Les deux appareils** : l'import part au serveur comme toute saisie, et
+  l'autre appareil suit (« modifié sur l'ordinateur à … », D-014). Pour
+  remplacer aussi ce que l'autre appareil a noté, l'import commence par un
+  échange avec le serveur et ne se fait que s'il aboutit ; sans réseau, avec
+  une connexion expirée ou un serveur qui ne répond pas, rien ne change et
+  l'appli dit quoi faire. Tant que le serveur n'est pas en service (base non
+  créée, D-014), chaque appareil garde ses propres données : l'import ne
+  remplace que celles de cet appareil, et le dit.
+- **Fichier refusé**, chaque fois avec « Rien n'a été changé » : plus de
+  10 Mo, pas une sauvegarde de l'appli, venu d'une version plus récente de
+  l'appli, ou abîmé.
+- **Le rappel d'export** arrive avec l'étape 9. Le contrat (§ 4.9) dit « une
+  fois par mois », la maquette version 17 « Rappel chaque semaine pour le
+  fichier » : à trancher par le porteur d'ici là ; recommandation : une fois
+  par mois, comme le contrat. La phrase de la maquette « La copie automatique
+  protège déjà d'un téléphone perdu » attend la copie automatique (stockage
+  des sauvegardes, 🔶 « vas-y » exprès) ; d'ici là, l'appli dit seulement
+  « Le fichier protège d'une erreur : gardez-le en lieu sûr ».
+- **Parcours navigateur** : le plafond de 120 demandes par minute (D-014)
+  se compte désormais par ferme. En ligne, il n'y a qu'une ferme : rien ne
+  change. Dans les parcours, chacun a sa ferme d'essai, donc son plafond ;
+  ensemble, ils frôlaient le plafond commun (114 demandes en 25 secondes
+  avec ceux de l'import). Avant de recharger la page, un parcours attend
+  que la saisie soit écrite dans l'appareil.

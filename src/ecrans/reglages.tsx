@@ -1,15 +1,16 @@
 /**
  * Les réglages (cahier des charges, § 6 ; maquette version 17) touchant aux
  * zones et au matériel : mm/h et doses habituelles par matériel, « Deux
- * lignes dans un bloc », surfaces des 31 zones ; et l'état des données de
- * l'appareil. Les autres rubriques de la maquette (météo, semaine, alertes,
- * programmateur, alarme, sauvegarde, exports) arrivent avec leurs étapes.
+ * lignes dans un bloc », surfaces des 31 zones ; l'état des données de
+ * l'appareil ; le fichier de sauvegarde. Les autres rubriques de la maquette
+ * (météo, semaine, alertes, programmateur, alarme, sauvegarde automatique,
+ * exports tableur) arrivent avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
-import { ecrireNombre, INCONNU, lireNombre } from '../metier/nombres.ts';
+import { ecrireNombre, INCONNU, lireNombre, pluriel } from '../metier/nombres.ts';
 import {
   cleDeuxLignes,
   cleDose,
@@ -23,15 +24,12 @@ import {
   type Materiel,
 } from '../metier/reglages.ts';
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
+import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
 
 const COLLECTION = 'reglages';
 /** La dose de l'exemple de durée, comme dans la maquette : « 10 mm à 6 mm/h = 1 h 40 ». */
 const MM_DE_L_EXEMPLE = 10;
-
-function pluriel(nombre: number, singulier: string, plurielDuMot: string): string {
-  return `${nombre} ${nombre > 1 ? plurielDuMot : singulier}`;
-}
 
 /** Un champ de chiffre lié à un réglage : la saisie est vérifiée, puis gardée dans l'appareil. */
 function useChampNombre(cle: string) {
@@ -243,6 +241,7 @@ export function EcranReglages() {
       <CarteDeuxLignes />
       <CarteSurfaces />
       <CarteDonnees />
+      <CarteFichiers />
     </>
   );
 }

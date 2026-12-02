@@ -20,13 +20,13 @@ porteur ; tout écart se demande avant de commencer.
 | --- | --- | --- | --- |
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; restent export et import ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; reste « Fermer la session » ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo | ⬜ | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
-| 9 · Exports et bilan | Exports CSV, bilan de saison, import et rappel mensuel | ⬜ | Opus 5.5 · Max |
+| 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
 Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
@@ -45,7 +45,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 3. **Étape 3**, après l'étape 1 (elle en dépend) : en cours, par petites PR
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
    l'appareil ; #6 : serveur et synchronisation ; #7 : ouverture sans
-   réseau ; puis export et import d'un fichier). La création de la base du serveur, la
+   réseau ; #8 : export et import d'un fichier ; puis « Fermer la
+   session »). La création de la base du serveur, la
    reprise du matériel et le stockage des sauvegardes attendent le « vas-y »
    exprès du porteur : le code qui s'en sert est préparé sans rien créer sur
    Cloudflare.
@@ -147,8 +148,13 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   réseau, et sans réseau ; le serveur et la connexion par code passent
   toujours par le réseau ; une nouvelle version sert dès l'ouverture
   suivante.
-- **Reste** : export et import d'un fichier, « Fermer la session » (avec la
-  connexion par code). **🔶 « vas-y » exprès** :
+- **Fait (#8, D-016)** : le fichier de sauvegarde. « Exporter toutes mes
+  données (fichier) » range toutes les données dans un fichier daté ;
+  « Importer un fichier de données » les remplace toutes, après
+  confirmation, sur les deux appareils (après un échange abouti avec le
+  serveur) ; un fichier abîmé ou étranger est refusé sans rien changer.
+- **Reste** : « Fermer la session » (avec la connexion par code). **🔶
+  « vas-y » exprès** :
   création de la base du serveur sur Cloudflare (une petite PR remonte la
   liaison `FERME` dans `wrangler.jsonc`, D-014), reprise du matériel et des
   mm/h depuis le module, stockage des sauvegardes automatiques.
@@ -195,7 +201,10 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 ### Étape 9 — Exports et bilan ⬜
 
 - Contrat § 4.9 : exports CSV (arrosages, compteurs, bilan), bilan de saison
-  par zone et par façon d'arroser, mm et m³, rappel mensuel d'export.
+  par zone et par façon d'arroser, mm et m³, rappel d'export (une fois par
+  mois au contrat, chaque semaine sur la maquette : 🔶 à trancher par le
+  porteur, D-016). L'export et l'import de toutes les données sont faits à
+  l'étape 3 (#8).
 
 ### Étape 10 — Recette finale ⬜
 

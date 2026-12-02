@@ -13,7 +13,7 @@ projet la met à jour.
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4) et le
-  squelette de l'appli en cours (#5, #6, #7). **Aucun secret.**
+  squelette de l'appli en cours (#5 à #8). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -67,14 +67,25 @@ projet la met à jour.
   l'appareil, jusqu'au « vas-y » du porteur.
 - **Ouverture sans réseau (#7, étape 3, D-015)** : un service worker
   (`src/hors-reseau/`) garde dans l'appareil la page et les fichiers de
-  l'appli (9 fichiers, environ 145 Ko) ; après une première visite, l'appli
-  s'ouvre sans réseau, à toutes ses adresses, en moins d'une seconde dans les
-  parcours navigateur ; le serveur et la connexion par code passent toujours
-  par le réseau ; une nouvelle version sert dès l'ouverture suivante.
-  **Restent pour l'étape 3** : l'export et l'import d'un fichier, « Fermer
-  la session » ; **attendent le « vas-y » exprès du porteur** : la création
-  de la base du serveur sur Cloudflare, la reprise du matériel et des mm/h
-  depuis le module, le stockage des sauvegardes automatiques.
+  l'appli (9 fichiers, environ 155 Ko avec #8) ; après une première visite,
+  l'appli s'ouvre sans réseau, à toutes ses adresses, en moins d'une seconde
+  dans les parcours navigateur ; le serveur et la connexion par code passent
+  toujours par le réseau ; une nouvelle version sert dès l'ouverture
+  suivante.
+- **Fichier de sauvegarde (#8, étape 3, D-016)** : dans les réglages,
+  « Fichiers et tableurs » : « Exporter toutes mes données (fichier) »
+  range toutes les données dans un fichier daté, avec les téléchargements ;
+  « Importer un fichier de données » les remplace toutes par celles d'un tel
+  fichier, après confirmation, sur les deux appareils (l'import attend un
+  échange abouti avec le serveur ; tant que la base n'est pas créée, il ne
+  vaut que pour l'appareil, et le dit). Un fichier abîmé ou étranger est
+  refusé sans rien changer. Le rappel d'export arrive avec l'étape 9 : une
+  fois par mois au contrat, chaque semaine sur la maquette, **à trancher par
+  le porteur** (recommandation : une fois par mois). **Reste pour l'étape
+  3** : « Fermer la session » ; **attendent le « vas-y » exprès du
+  porteur** : la création de la base du serveur sur Cloudflare, la reprise
+  du matériel et des mm/h depuis le module, le stockage des sauvegardes
+  automatiques.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -95,9 +106,18 @@ projet la met à jour.
   100). La PR #7 rejoue en local les mêmes contrôles (tests : 134 ;
   parcours navigateur : 52, dont l'ouverture sans réseau avec le vrai
   service worker ; poids : service worker compris) et Lighthouse mobile.
+  La PR #8 rejoue en local les mêmes contrôles (tests : 150 ; parcours
+  navigateur : 58 réussis, 2 propres à l'ordinateur sautés sur le
+  téléphone ; poids : 24,2 Ko hors polices) et Lighthouse mobile
+  (performance 100, accessibilité 100). Elle rend sûrs quatre parcours des
+  réglages qui rechargeaient la page avant que la saisie soit écrite dans
+  l'appareil (2 à 3 échecs sur 50 essais, avant comme après #8), et compte
+  le plafond de demandes du serveur par ferme (D-016) : les parcours, une
+  ferme d'essai chacun, ne se freinent plus entre eux.
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
-  (rien n'est encore en ligne), dont l'ouverture sans réseau et l'arrivée
-  d'une nouvelle version ; le serveur chez Cloudflare (la base n'est
+  (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
+  d'une nouvelle version, et l'export et l'import d'un fichier
+  (téléchargement et choix du fichier sous Android) ; le serveur chez Cloudflare (la base n'est
   pas créée ; `ctx.access` derrière la protection de l'adresse, droits du
   jeton pour la base) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
   la page et notification échouées écran verrouillé, Horloge depuis Chrome
@@ -141,7 +161,7 @@ projet la met à jour.
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import à suivre |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » à suivre |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -155,4 +175,4 @@ projet la met à jour.
 - **Nuit du 1er au 2 décembre 2026** — prototype de la passerelle Android
   (#4) ; outillage et signature (D-012) ; squelette de l'appli, première
   partie (#5, D-013) ; serveur et synchronisation préparés (#6, D-014) ;
-  ouverture sans réseau (#7, D-015).
+  ouverture sans réseau (#7, D-015) ; fichier de sauvegarde (#8, D-016).

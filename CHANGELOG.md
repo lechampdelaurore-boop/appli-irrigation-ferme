@@ -44,6 +44,12 @@ source détaillée commit par commit.
   visite, elle s'ouvre sans réseau, à toutes ses adresses, en moins d'une
   seconde ; une nouvelle version sert dès l'ouverture suivante. Le serveur
   et la connexion par code passent toujours par le réseau.
+- **Fichier de sauvegarde** (#8, D-016) : dans les réglages, « Exporter
+  toutes mes données (fichier) » range toutes les données dans un fichier
+  daté ; « Importer un fichier de données » les remplace toutes par celles
+  d'un tel fichier, après confirmation, sur le téléphone et sur l'ordinateur
+  (après un échange abouti avec le serveur) ; un fichier abîmé, ou qui n'est
+  pas une sauvegarde de l'appli, est refusé sans rien changer.
 
 ### Corrigé
 

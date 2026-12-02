@@ -31,3 +31,8 @@ export function ecrireNombre(valeur: number | null | undefined, decimalesMax = 3
   if (valeur === null || valeur === undefined || !Number.isFinite(valeur)) return INCONNU;
   return valeur.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: decimalesMax });
 }
+
+/** « 1 saisie », « 3 saisies » : le nombre et le mot, accordé (au singulier jusqu'à 1). */
+export function pluriel(nombre: number, singulier: string, plurielDuMot: string): string {
+  return `${nombre} ${nombre > 1 ? plurielDuMot : singulier}`;
+}
