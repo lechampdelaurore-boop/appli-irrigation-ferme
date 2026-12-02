@@ -46,6 +46,8 @@ test('les polices comptent à part, pour leur taille ; le reste compressé', () 
     'apple-touch-icon.png': incompressible(50_000),
     'assets/index.js': 'x'.repeat(10_000),
     'assets/texte.woff2': incompressible(1_000),
+    'sw.js': 'self;',
+    'robots.txt': 'User-agent: *',
   });
   const bilan = peser(dist);
   assert.deepEqual(bilan.fichiers.map((f) => f.chemin), [
@@ -54,6 +56,7 @@ test('les polices comptent à part, pour leur taille ; le reste compressé', () 
     'favicon.svg',
     'index.html',
     'manifest.webmanifest',
+    'sw.js',
   ]);
   assert.equal(bilan.polices, 1_000);
   assert.ok(bilan.horsPolices < 10_000, 'le code répétitif est compté compressé');

@@ -1,0 +1,11 @@
+{
+  // Le service worker (src/hors-reseau/sw.ts) tourne hors de toute page : il
+  // est vérifié avec les types d'un service worker, pas ceux d'une page.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/hors-reseau/sw.ts"],
+  "exclude": []
+}

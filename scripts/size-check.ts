@@ -3,11 +3,12 @@
  * 150 Ko compressés au plus hors polices, 100 Ko au plus pour les polices.
  *
  * Lit la compilation (dist/, après `pnpm build`). Compte, hors polices, la
- * page, tout ce que la compilation met dans dist/assets (même un code qui ne
- * serait chargé que plus tard : le budget reste prudent) et ce que la page
- * nomme dans son en-tête (icônes de l'onglet, manifeste), chaque fichier
- * compressé en gzip comme le serveur l'envoie au pire. Les polices (WOFF2,
- * déjà compressées) comptent pour leur taille. Échoue au-delà d'un budget.
+ * page, tout ce que la compilation met dans dist/assets et le service worker
+ * (même un code chargé seulement après l'affichage : le budget reste
+ * prudent), et ce que la page nomme dans son en-tête (icônes de l'onglet,
+ * manifeste), chaque fichier compressé en gzip comme le serveur l'envoie au
+ * pire. Les polices (WOFF2, déjà compressées) comptent pour leur taille.
+ * Échoue au-delà d'un budget.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -45,6 +46,8 @@ function fichiersDuDossier(dossier: string): string[] {
 export function peser(dist: string): Bilan {
   const page = join(dist, 'index.html');
   const chemins = new Set<string>([page, ...fichiersDuDossier(join(dist, 'assets'))]);
+  const serviceWorker = join(dist, 'sw.js');
+  if (existsSync(serviceWorker)) chemins.add(serviceWorker);
   for (const chemin of fichiersDeLEnTete(readFileSync(page, 'utf8'))) {
     if (!existsSync(join(dist, chemin))) throw new Error(`La page nomme ${chemin}, absent de la compilation.`);
     chemins.add(join(dist, chemin));

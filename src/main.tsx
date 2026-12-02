@@ -9,6 +9,7 @@ import { ouvrirIndexedDB } from './donnees/indexeddb.ts';
 import { Magasin, persistanceEnMemoire, type Persistance } from './donnees/magasin.ts';
 import { Synchro } from './donnees/synchro.ts';
 import { transportHttp } from './donnees/transport.ts';
+import { inscrireLeServiceWorker } from './hors-reseau/inscription.ts';
 
 const racine = document.getElementById('appli');
 if (!racine) throw new Error('Point d’ancrage #appli introuvable dans index.html');
@@ -41,8 +42,12 @@ async function demarrer(): Promise<void> {
     </MagasinContexte.Provider>,
     ancrage,
   );
+  // Repère de mesure : l'appli est à l'écran (§ 7 quinquies, « ouverture sans réseau ≤ 1 s »).
+  performance.mark('appli-affichee');
   // En arrière-plan, après le premier affichage : l'écran n'attend jamais le réseau (§ 7 quinquies).
   synchro.brancher(window);
+  // Les fichiers de l'appli gardés dans l'appareil, pour l'ouvrir sans réseau (src/hors-reseau/).
+  if (import.meta.env.PROD) void inscrireLeServiceWorker(window);
 }
 
 void demarrer();

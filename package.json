@@ -9,10 +9,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node --experimental-strip-types scripts/reserve.ts",
     "preview": "wrangler dev --port 8787",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "test": "node --test --experimental-strip-types \"tests/*.test.ts\"",
     "knip": "knip",
     "size:check": "node --experimental-strip-types scripts/size-check.ts",

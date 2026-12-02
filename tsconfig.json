@@ -18,5 +18,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["src", "serveur", "tests", "e2e", "scripts", "*.ts"]
+  "include": ["src", "serveur", "tests", "e2e", "scripts", "*.ts"],
+  // Vérifié à part, avec les types d'un service worker : tsconfig.sw.json.
+  "exclude": ["src/hors-reseau/sw.ts"]
 }
