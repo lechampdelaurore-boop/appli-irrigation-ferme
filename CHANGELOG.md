@@ -62,6 +62,12 @@ source détaillée commit par commit.
   moyenne par jour ; un index incohérent est refusé dans les deux sens, avec
   un message ; l'historique, replié au départ, permet de modifier et de
   supprimer un relevé, et les volumes se recalculent.
+- **Graphique de consommation** (#11, D-019) : sous l'historique des
+  relevés, replié au départ ; un simple graphique en bâtons, un an par
+  défaut (« 1 mois », « 3 mois », « Tout », « De… à… » aussi), une barre par
+  mois ou par semaine ; le volume entre deux relevés réparti sur le temps
+  écoulé ; le chiffre d'une barre au toucher ; « Voir en tableau » ; les
+  totaux par année dessous. Ce qui n'est pas connu s'écrit « — ».
 
 ### Corrigé
 

@@ -426,3 +426,56 @@ et de la maquette version 17 (onglet Compteurs, « Nouveau relevé »,
   mois et par année (PR suivante de l'étape 4) ; l'export tableur des
   relevés (étape 9). Les tests n'emploient que des relevés fictifs ; aucun
   relevé réel n'entre dans le dépôt sans décision du porteur (AGENTS.md).
+
+## D-019 — Graphique de consommation : le volume réparti sur le temps, « — » plutôt qu'un total faux
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 4, PR #11), sur l'option recommandée, dans le cadre du contrat § 4.6
+(« un simple graphique en bâtons, rien de plus ») et de la maquette
+version 17 (onglet Compteurs, « Graphique de consommation »).
+
+- **Répartition** : le volume entre deux relevés est réparti sur le temps
+  écoulé entre eux, à la minute, sur l'horloge de la ferme (D-018) ; une
+  barre en reçoit la part du temps qu'elle partage avec cet intervalle. Les
+  barres se partagent la période sans trou ni double compte : leur somme
+  est le total de la période. Rien n'est compté avant le premier relevé ni
+  après le dernier, et l'écran le dit sous le graphique ; une barre que nul
+  relevé n'encadre s'écrit « pas de relevé ». Avec moins de deux relevés, le
+  graphique dit « — » et pourquoi.
+- **Volume inconnu** : un intervalle au volume inconnu (compteur remplacé
+  sans le dernier index de l'ancien, relevé qui contredit le précédent,
+  D-018) rend « — » toute barre, tout total de période et tout total
+  d'année qu'il touche. Écarté : additionner le reste, ce qui donnerait un
+  total trop petit présenté comme juste (une donnée absente reste « — »,
+  AGENTS.md). L'écran dit pourquoi et renvoie à l'historique ; noter le
+  dernier index de l'ancien compteur rend tout connu.
+- **Périodes** (maquette) : « 1 mois » (la semaine en cours et les 4
+  d'avant), « 3 mois » (la semaine en cours et les 12 d'avant), « 1 an »
+  par défaut (le mois en cours et les 11 d'avant), « Tout » (depuis le
+  premier relevé), « De… à… » (deux dates, remises dans l'ordre, sans jour
+  à venir). Jusqu'à 100 jours, une barre par semaine, du lundi au dimanche ;
+  au-delà, une barre par mois. Une barre ne compte que les jours de la
+  période.
+- **Chiffres** : un chiffre après la virgule (la centaine de litres) pour
+  les deux compteurs ; écart à la maquette, qui écrivait le forage sans
+  décimale : un petit volume de forage sur une semaine s'y écrirait « 0 ».
+  La seconde tuile donne la moyenne en m³ par jour sur le temps compté de
+  la période, au litre près comme dans l'historique ; écart à la maquette
+  (« par mois » ou « par semaine ») : une moyenne par mois compterait comme
+  entiers le premier mois et le mois en cours, qui ne le sont pas.
+- **Toucher** : sur le téléphone, douze barres font chacune moins de 48 px
+  de large (§ 7 bis). Ce n'est donc pas chaque barre qui est un bouton,
+  mais tout le graphique, une seule grande cible : le doigt posé, ou glissé,
+  choisit la barre dessous, et son chiffre s'écrit au-dessus du graphique.
+  Au clavier et pour un lecteur d'écran, le graphique est un curseur
+  (flèches, début, fin) qui dit le nom et le chiffre de la barre. « Voir en
+  tableau » donne tous les chiffres. Écart à la maquette : la valeur de la
+  plus haute barre n'est pas écrite au-dessus d'elle (elle pouvait sortir
+  du cadre sur le téléphone) ; elle se lit au toucher et dans le tableau.
+- **Totaux** : par année sous le graphique, d'après tous les relevés,
+  chacun avec les relevés qui le bornent quand ils tombent dans l'année
+  (« 2026 : 341,0 m³ (du 5 janvier au 30 novembre) ») ; par mois, ce sont
+  les barres de « 1 an » et leur tableau.
+- **Mêmes chiffres partout** : `src/metier/consommation.ts` est leur seule
+  source ; l'export tableur de l'étape 9 les reprendra. Les tests
+  n'emploient que des relevés fictifs.
