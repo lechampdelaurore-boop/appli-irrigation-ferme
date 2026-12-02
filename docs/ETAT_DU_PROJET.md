@@ -13,7 +13,7 @@ projet la met à jour.
 - **Le dépôt existe depuis le 1er décembre 2026** (public, PolyForm Shield,
   `main` protégée, D-002) ; il contient le README, la licence, le socle (#2),
   les cinq registres (#1), le prototype de la passerelle Android (#4) et le
-  squelette de l'appli en cours (#5, #6). **Aucun secret.**
+  squelette de l'appli en cours (#5, #6, #7). **Aucun secret.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -64,10 +64,16 @@ projet la met à jour.
   expirée » et « Se reconnecter ». **La base n'est pas créée sur
   Cloudflare** : en ligne, le serveur répond « base absente » et l'appli dit
   « Le serveur n'est pas encore en service », en gardant tout dans
-  l'appareil, jusqu'au « vas-y » du porteur. **Restent pour l'étape 3** :
-  l'ouverture sans réseau, l'export et l'import d'un fichier, « Fermer la
-  session » ; **attendent le « vas-y » exprès du porteur** : la création de
-  la base du serveur sur Cloudflare, la reprise du matériel et des mm/h
+  l'appareil, jusqu'au « vas-y » du porteur.
+- **Ouverture sans réseau (#7, étape 3, D-015)** : un service worker
+  (`src/hors-reseau/`) garde dans l'appareil la page et les fichiers de
+  l'appli (9 fichiers, environ 145 Ko) ; après une première visite, l'appli
+  s'ouvre sans réseau, à toutes ses adresses, en moins d'une seconde dans les
+  parcours navigateur ; le serveur et la connexion par code passent toujours
+  par le réseau ; une nouvelle version sert dès l'ouverture suivante.
+  **Restent pour l'étape 3** : l'export et l'import d'un fichier, « Fermer
+  la session » ; **attendent le « vas-y » exprès du porteur** : la création
+  de la base du serveur sur Cloudflare, la reprise du matériel et des mm/h
   depuis le module, le stockage des sauvegardes automatiques.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
@@ -86,9 +92,12 @@ projet la met à jour.
   sur une vraie base SQLite en mémoire ; poids : 21,8 Ko hors polices ;
   parcours navigateur : 48, avec le serveur et sa base locale, et deux
   appareils simulés) et Lighthouse mobile (performance 100, accessibilité
-  100).
+  100). La PR #7 rejoue en local les mêmes contrôles (tests : 134 ;
+  parcours navigateur : 52, dont l'ouverture sans réseau avec le vrai
+  service worker ; poids : service worker compris) et Lighthouse mobile.
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
-  (rien n'est encore en ligne) ; le serveur chez Cloudflare (la base n'est
+  (rien n'est encore en ligne), dont l'ouverture sans réseau et l'arrivée
+  d'une nouvelle version ; le serveur chez Cloudflare (la base n'est
   pas créée ; `ctx.access` derrière la protection de l'adresse, droits du
   jeton pour la base) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
   la page et notification échouées écran verrouillé, Horloge depuis Chrome
@@ -132,7 +141,7 @@ projet la met à jour.
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; sans réseau, export et import à suivre |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import à suivre |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -145,4 +154,5 @@ projet la met à jour.
   (#1) ; socle technique fusionné (#2) ; journal du déploiement filtré (#3).
 - **Nuit du 1er au 2 décembre 2026** — prototype de la passerelle Android
   (#4) ; outillage et signature (D-012) ; squelette de l'appli, première
-  partie (#5, D-013) ; serveur et synchronisation préparés (#6, D-014).
+  partie (#5, D-013) ; serveur et synchronisation préparés (#6, D-014) ;
+  ouverture sans réseau (#7, D-015).

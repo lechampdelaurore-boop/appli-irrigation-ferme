@@ -28,6 +28,9 @@ export default defineConfig({
     video: 'off',
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
+    // Sans le service worker, chaque parcours voit le réseau tel quel ; ceux
+    // de l'ouverture sans réseau le permettent (e2e/hors-reseau.spec.ts).
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },

@@ -39,6 +39,11 @@ source détaillée commit par commit.
   expirée » et « Se reconnecter ». La base n'est pas encore créée sur
   Cloudflare : elle attend le « vas-y » du porteur, et l'appli dit d'ici là
   « Le serveur n'est pas encore en service ».
+- **Ouverture sans réseau** (#7, D-015) : un service worker garde dans
+  l'appareil la page et les fichiers de l'appli ; après une première
+  visite, elle s'ouvre sans réseau, à toutes ses adresses, en moins d'une
+  seconde ; une nouvelle version sert dès l'ouverture suivante. Le serveur
+  et la connexion par code passent toujours par le réseau.
 
 ### Corrigé
 

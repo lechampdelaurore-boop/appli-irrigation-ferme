@@ -11,6 +11,23 @@ import { expect, fermeDEssai, ouvrir, saisir, surTelephone, test } from './outil
 const MM_H_BLOCS = 'mm/h : Aspersion des blocs B et BF';
 const MM_H_GOUTTE = 'mm/h : Goutte-à-goutte';
 
+/** L'heure du dernier échange abouti, lue dans la mémoire de l'appareil (src/donnees/indexeddb.ts) ; `null` avant. */
+function lireDernierEchange(): Promise<unknown> {
+  return new Promise((ok, echec) => {
+    const ouverture = indexedDB.open('irrigation-ferme');
+    ouverture.onerror = () => echec(ouverture.error);
+    ouverture.onsuccess = () => {
+      const base = ouverture.result;
+      const lecture = base.transaction('etat').objectStore('etat').get('synchro.dernier-echange');
+      lecture.onerror = () => echec(lecture.error);
+      lecture.onsuccess = () => {
+        base.close();
+        ok(lecture.result ?? null);
+      };
+    };
+  });
+}
+
 /** Un ordinateur et un téléphone (écran tactile), sur la même ferme. */
 async function deuxAppareils(browser: Browser, ferme: string): Promise<{ ordinateur: BrowserContext; telephone: BrowserContext }> {
   const commun = {
@@ -52,10 +69,8 @@ test('un échange fini avant que l’écran n’écoute se voit quand même', as
   // Horloge de la page arrêtée : l'écran s'affiche et l'échange se fait, mais l'écran ne commence à écouter qu'à la reprise de l'horloge.
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
-  const recu = page.waitForResponse('**/api/synchro/recevoir**');
   await page.goto('/reglages');
-  await recu;
-  await page.waitForTimeout(500);
+  await expect.poll(() => page.evaluate(lireDernierEchange), { message: 'l’échange est fini' }).not.toBeNull();
   await expect(page.getByText('Pas encore d’échange avec le serveur.'), 'l’écran n’a pas encore été redessiné').toBeVisible();
   await page.clock.resume();
   await expect(page.getByText('À jour avec le serveur.')).toBeVisible();

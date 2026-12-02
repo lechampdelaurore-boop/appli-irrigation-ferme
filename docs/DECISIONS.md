@@ -248,3 +248,42 @@ l'étape 3, PR #6), sur l'option recommandée, dans le cadre du contrat § 7 et
   remplit bien `ctx.access` derrière la protection de l'adresse workers.dev
   (non vérifié : sinon, le serveur refuse tout, sans risque pour les données,
   et la protection se pose autrement).
+
+## D-015 — Ouverture sans réseau : un service worker écrit à la main
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 3, PR #7), sur l'option recommandée, dans le cadre du contrat § 7 et
+§ 7 quinquies (« ouverture sans réseau ≤ 1 s », appli installable dont les
+fichiers sont gardés dans le téléphone).
+
+- **Un service worker** (`src/hors-reseau/sw.ts`), petit programme que le
+  navigateur garde et lance devant chaque page de l'appli. À son
+  installation, il garde dans l'appareil (sa « réserve ») la page et les
+  fichiers de cette version : code, style, polices, icônes de l'onglet,
+  manifeste (9 fichiers, environ 145 Ko). Ensuite, toute adresse de l'appli
+  ouvre la page gardée sans attendre le réseau ; les données viennent de la
+  copie dans l'appareil (D-013), et la synchronisation se fait en
+  arrière-plan (D-014). Les grandes icônes de l'écran d'accueil ne sont pas
+  gardées : elles ne servent pas à ouvrir l'appli.
+- **Écrit à la main, sans bibliothèque** (Workbox écarté : une dépendance de
+  plus pour une soixantaine de lignes). Ses règles vivent à part et sont
+  testées (`src/hors-reseau/regles.ts`) ; il est vérifié avec les types d'un
+  service worker (`tsconfig.sw.json`).
+- **Jamais le serveur ni la connexion** : `/api/` et `/cdn-cgi/` (Cloudflare
+  Access) passent toujours par le réseau, comme les autres sites ; « Se
+  reconnecter » atteint donc toujours la page de connexion.
+- **Mise à jour** : après `vite build`, `scripts/reserve.ts` inscrit dans
+  `/sw.js` la liste des fichiers à garder et leur empreinte ; une nouvelle
+  version de l'appli change donc `/sw.js`. Le navigateur le relit à chaque
+  ouverture et à chaque retour sur l'appli, installe la nouvelle version en
+  arrière-plan (fichiers relus sur le serveur, jamais dans le cache du
+  navigateur, pour que la page gardée aille avec ses fichiers), puis efface
+  l'ancienne réserve : la nouvelle version sert dès l'ouverture suivante.
+  L'appli ne se recharge jamais d'elle-même sous les doigts.
+- **Connexion expirée** : l'appli s'ouvre quand même depuis l'appareil, et
+  l'échange avec le serveur le dit (« Connexion expirée », « Se
+  reconnecter », D-014). Une nouvelle version ne s'installe qu'avec une
+  connexion valide ; sinon l'ancienne reste, entière.
+- **Parcours navigateur** : le service worker est coupé partout, sauf dans
+  `e2e/hors-reseau.spec.ts`, pour que les autres parcours voient le réseau
+  tel quel.
