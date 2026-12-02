@@ -7,14 +7,22 @@
  */
 import { ADRESSE_DE_CONNEXION } from '../donnees/connexion.ts';
 import { useMagasin, useSynchro } from '../donnees/contexte.ts';
+import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
+import { ecrireJourDuMois } from '../metier/calendrier.ts';
+import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
 import { ecrireQuand } from '../metier/dates.ts';
 import { REGLAGES } from '../metier/reglages.ts';
 
-function nomDeLaLigne({ collection, id }: RemplacementVu): string {
-  if (collection === 'reglages') return `Réglage « ${REGLAGES.get(id)?.libelle ?? id} »`;
-  return id;
+/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié » : ce qui a changé, en mots. */
+function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
+  if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
+  if (r.collection === COLLECTION_RELEVES) {
+    const releve = magasin.valeur(r.collection, r.id);
+    return estReleveValide(releve) ? `Relevé « ${nomDuCompteur(releve.compteur)} » du ${ecrireJourDuMois(releve.dateHeure)} modifié` : 'Un relevé de compteur supprimé';
+  }
+  return `${r.id} modifié`;
 }
 
 /** La pastille de la barre du haut, comme dans la maquette. */
@@ -52,7 +60,7 @@ const REMPLACEMENTS_MONTRES = 3;
 
 /** Une saisie de cet appareil remplacée par une plus récente faite ailleurs (§ 7, règle b). */
 export function BandeauRemplacements() {
-  useMagasin();
+  const magasin = useMagasin();
   const synchro = useSynchro();
   const remplacements = synchro.remplacements;
   if (remplacements.length === 0) return null;
@@ -65,7 +73,7 @@ export function BandeauRemplacements() {
       <div class="pile">
         {montres.map((r) => (
           <p key={`${r.collection}/${r.id}`}>
-            <b>{`${nomDeLaLigne(r)} modifié sur ${r.appareilNom === 'téléphone' ? 'le téléphone' : 'l’ordinateur'} ${ecrireQuand(new Date(r.modifieLe), maintenant)}.`}</b>
+            <b>{`${ceQuiAChange(r, magasin)} sur ${r.appareilNom === 'téléphone' ? 'le téléphone' : 'l’ordinateur'} ${ecrireQuand(new Date(r.modifieLe), maintenant)}.`}</b>
           </p>
         ))}
         {autres > 0 && <p>{autres === 1 ? 'Et une autre ligne.' : `Et ${autres} autres lignes.`}</p>}

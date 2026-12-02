@@ -6,7 +6,8 @@
 import './appli.css';
 import { useEffect, useState } from 'preact/hooks';
 import { useMagasin } from './donnees/contexte.ts';
-import { EcranCompteurs, EcranMeteo, EcranSemaine } from './ecrans/onglets.tsx';
+import { EcranCompteurs } from './ecrans/compteurs.tsx';
+import { EcranMeteo, EcranSemaine } from './ecrans/onglets.tsx';
 import { EcranReglages } from './ecrans/reglages.tsx';
 import { BandeauConnexion, BandeauRemplacements, PastilleHorsReseau } from './ecrans/synchro.tsx';
 import { Icone, type NomIcone } from './icones.tsx';

@@ -9,6 +9,7 @@
  * puis, à égalité exacte, sur l'identifiant de l'appareil, pour que les deux
  * appareils et le serveur tranchent tous de la même façon.
  */
+import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
 import { estReglageValide } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
 
@@ -35,6 +36,8 @@ export type Ligne = {
 /** Les collections connues et la validation de leurs valeurs ; chaque étape y ajoute les siennes. */
 const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean>> = {
   reglages: (id, valeur) => estReglageValide(id, valeur),
+  // Les relevés des compteurs (étape 4, D-018) : un relevé par ligne.
+  [COLLECTION_RELEVES]: (_id, valeur) => estReleveValide(valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);

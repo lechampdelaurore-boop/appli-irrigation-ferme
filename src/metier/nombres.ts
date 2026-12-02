@@ -26,10 +26,11 @@ export function lireNombre(saisie: string): Lecture {
 /**
  * Écrit un nombre à la française, avec au plus `decimalesMax` décimales et
  * sans zéro inutile (« 6 », « 6,5 », « 103,125 ») ; « — » s'il est inconnu.
+ * Avec `decimalesMin`, les zéros sont gardés jusque-là (« 1 219,000 »).
  */
-export function ecrireNombre(valeur: number | null | undefined, decimalesMax = 3): string {
+export function ecrireNombre(valeur: number | null | undefined, decimalesMax = 3, decimalesMin = 0): string {
   if (valeur === null || valeur === undefined || !Number.isFinite(valeur)) return INCONNU;
-  return valeur.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: decimalesMax });
+  return valeur.toLocaleString('fr-FR', { minimumFractionDigits: decimalesMin, maximumFractionDigits: decimalesMax });
 }
 
 /** « 1 saisie », « 3 saisies » : le nombre et le mot, accordé (au singulier jusqu'à 1). */
