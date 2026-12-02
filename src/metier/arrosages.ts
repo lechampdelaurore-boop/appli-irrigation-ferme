@@ -14,6 +14,7 @@
  * Ce fichier est la seule source de ces règles : l'appli, le serveur et le
  * fichier de sauvegarde valident les arrosages par les mêmes fonctions.
  */
+import { estJour, lundiDe } from './calendrier.ts';
 import { jourEnChiffres } from './dates.ts';
 import { dureeEnMinutes } from './duree.ts';
 import { arrondir } from './meteo.ts';
@@ -50,6 +51,13 @@ export type Arrosage = {
   /** L'heure de « Arrêter plus tôt » ; `null` tant que le minuteur n'a pas été arrêté. */
   arreteLe: number | null;
   alarme: Alarme;
+  /**
+   * Le jour du planning pour lequel cet arrosage compte, quand ce n'est pas
+   * celui du départ : une ligne d'un jour passé de la semaine, démarrée
+   * depuis « zones d'hier restent à faire » (D-025). Absent : le jour du
+   * départ, à la ferme.
+   */
+  jour?: string;
 };
 
 /** Un arrosage gardé dans l'appareil : son identifiant, sa valeur et l'appareil qui l'a écrit le dernier. */
@@ -69,6 +77,7 @@ const FIN_RECENTE_MS = 12 * MILLISECONDES_PAR_HEURE;
 const SONNERIE_EN_RETARD_MAX_MS = 2 * MILLISECONDES_PAR_MINUTE;
 
 const CLES = ['alarme', 'arreteLe', 'debut', 'facon', 'mm', 'mmParHeure', 'zone'].join();
+const CLES_AVEC_JOUR = ['alarme', 'arreteLe', 'debut', 'facon', 'jour', 'mm', 'mmParHeure', 'zone'].join();
 
 function estObjet(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -90,9 +99,32 @@ export function finDe(arrosage: Arrosage): number {
   return arrosage.debut + dureeDe(arrosage) * MILLISECONDES_PAR_MINUTE;
 }
 
+/** Le jour du planning pour lequel un arrosage compte : le sien s'il est noté, sinon celui de son départ, à la ferme. */
+export function jourDeLArrosage(arrosage: Pick<Arrosage, 'debut' | 'jour'>): string {
+  return arrosage.jour ?? jourEnChiffres(new Date(arrosage.debut));
+}
+
+/** Un jour noté sur un arrosage : un jour passé de la semaine de son départ (D-025). */
+function estJourDuPlanning(jour: unknown, debut: number): jour is string {
+  if (!estJour(jour)) return false;
+  const jourDuDepart = jourEnChiffres(new Date(debut));
+  return jour < jourDuDepart && lundiDe(jour) === lundiDe(jourDuDepart);
+}
+
+/**
+ * Le jour du planning à noter sur un arrosage qui part à `debut` : seulement
+ * un jour passé de sa semaine (D-025) ; sinon rien, et il compte pour le
+ * jour de son départ (une ligne de dimanche démarrée le lundi, par exemple).
+ */
+export function jourANoter(jour: string | undefined, debut: number): string | undefined {
+  return estJourDuPlanning(jour, debut) ? jour : undefined;
+}
+
 /** Vrai pour un arrosage bien formé (la même règle pour l'appli, le serveur et le fichier de sauvegarde). */
 export function estArrosageValide(valeur: unknown): valeur is Arrosage {
-  if (!estObjet(valeur) || Object.keys(valeur).sort().join() !== CLES) return false;
+  if (!estObjet(valeur)) return false;
+  const cles = Object.keys(valeur).sort().join();
+  if (cles !== CLES && cles !== CLES_AVEC_JOUR) return false;
   const { zone, facon, mm, mmParHeure, debut, arreteLe, alarme } = valeur;
   if (typeof zone !== 'string' || !zoneParId(zone)) return false;
   if (!(FACONS as readonly unknown[]).includes(facon) || !(ALARMES as readonly unknown[]).includes(alarme)) return false;
@@ -101,6 +133,7 @@ export function estArrosageValide(valeur: unknown): valeur is Arrosage {
   const minutes = dureeEnMinutes(mm, mmParHeure);
   if (minutes === null || minutes > DUREE_MAX_MINUTES) return false;
   if (typeof debut !== 'number' || !Number.isSafeInteger(debut) || debut <= 0) return false;
+  if (cles === CLES_AVEC_JOUR && !estJourDuPlanning(valeur.jour, debut)) return false;
   if (arreteLe === null) return true;
   return typeof arreteLe === 'number' && Number.isSafeInteger(arreteLe) && arreteLe >= debut && arreteLe < debut + minutes * MILLISECONDES_PAR_MINUTE;
 }
@@ -198,9 +231,10 @@ export function messageDuRefus(refus: RefusDeDepart): string {
 export type DoseProposee = { mm: number | null; origine: string };
 
 /**
- * Sans planning de la semaine (étape 7), la seule dose connue est la dose
- * habituelle du matériel, un total de la semaine, à corriger si besoin,
- * comme dans la maquette. Sans dose habituelle, rien n'est proposé.
+ * Pour une zone qui n'est pas au planning de la semaine, la seule dose connue
+ * est la dose habituelle du matériel, un total de la semaine, à corriger si
+ * besoin, comme dans la maquette (la dose du planning : src/metier/cases.ts).
+ * Sans dose habituelle, rien n'est proposé.
  */
 export function doseProposee(zone: Zone, facon: Facon, lire: (cle: string) => unknown): DoseProposee {
   const dose = doseHabituelleDe(zone, facon, lire);
@@ -245,10 +279,6 @@ export function arrosagesEnCours(tous: readonly ArrosageRange[], maintenant: num
   return tous.filter((r) => etatDe(r.arrosage, maintenant) === 'en-cours').sort((a, b) => finDe(a.arrosage) - finDe(b.arrosage));
 }
 
-/** Les arrosages commencés un jour à la ferme (« 2026-12-02 »), du plus ancien au plus récent. */
-export function arrosagesDuJour(tous: readonly ArrosageRange[], jour: string): ArrosageRange[] {
-  return tous.filter((r) => jourEnChiffres(new Date(r.arrosage.debut)) === jour).sort((a, b) => a.arrosage.debut - b.arrosage.debut);
-}
 
 /**
  * Les fins à montrer sur cet appareil : les minuteurs qu'il a démarrés, allés
@@ -277,9 +307,9 @@ export type ZoneSuivante = { zone: Zone; mm: number; deplacer: boolean };
 /**
  * À la fin d'un minuteur d'aspersion sur une moitié de bloc, l'autre moitié,
  * avec la même dose, si elle ne tourne pas et n'a pas déjà été arrosée à
- * l'aspersion le même jour. La zone suivante du planning du jour viendra
- * avec la Semaine (étape 7). `deplacer` : le matériel est à déplacer, sauf
- * « Deux lignes dans ce bloc ».
+ * l'aspersion le même jour (D-022). Pour une ligne du planning, c'est le
+ * planning du jour qui décide (src/metier/cases.ts, D-025). `deplacer` : le
+ * matériel est à déplacer, sauf « Deux lignes dans ce bloc ».
  */
 export function zoneSuivante(fini: Arrosage, tous: readonly Arrosage[], deuxLignes: DeuxLignes, maintenant: number): ZoneSuivante | null {
   const zone = zoneParId(fini.zone);

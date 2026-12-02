@@ -896,3 +896,87 @@ première PR, #16), sur l'option recommandée, dans le cadre du contrat
   le déficit de la semaine suivante calculé dès que la prévision la couvre
   (le dimanche), au lieu d'être toujours « — » ; l'interrupteur de l'option
   aussi dans les réglages (carte « Proposer les mm d'après la météo »).
+
+## D-025 — Cases « fait » : l'arrosé calculé depuis les minuteurs, la case cochée = arrosé tel que prévu ; le minuteur relié à sa ligne
+
+Prise le 2 décembre 2026 par l'assistant (fil de l'étape 7, deuxième PR,
+#18), sur l'option recommandée, dans le cadre du contrat § 4.2 points 1
+et 3, § 4.2 ter et § 4.4, de D-008, D-022 et D-024, et de la maquette
+version 17 (Semaine, « Toute la semaine » ; « Irriguer maintenant »).
+
+- **Prévu et arrosé** (§ 4.4) : chaque ligne du planning (une zone, une
+  façon, un jour) porte le prévu, sa part du total de la semaine (D-024),
+  et l'arrosé. **L'arrosé n'est jamais écrit à la fin d'un minuteur : il
+  se calcule** à partir des arrosages au minuteur de cette zone, de cette
+  façon, commencés ce jour-là (`src/metier/cases.ts`), comme la fin d'un
+  arrosage (D-022). Allé au bout, le minuteur coche sa ligne tout seul,
+  même appli fermée, sur les deux appareils ; arrêté plus tôt, la ligne est
+  « en partie : 3 mm sur 6 mm », avec « Reste 3 mm (30 min), ou cochez si
+  cela suffit » et « Démarrer le reste ».
+- **Une case cochée à la main est une ligne de données** (collection
+  `coches`), dont l'identifiant est celui de la ligne du planning
+  (`2026-12-02.aspersion.B1n`) : « fait », avec les mm notés à la main, ou
+  « fait un autre jour » (plus bas). Ses règles sont communes à l'appli, au
+  serveur et au fichier de sauvegarde. La liste des collections change :
+  les appareils relisent une fois tout le serveur (D-014) ; version des
+  règles 5.
+- **Cocher = « arrosé tel que prévu »** (§ 4.4) : sans minuteur, la ligne
+  compte son prévu (« coché à la main », « programmateur » pour
+  l'aspersion de nuit) ; en partie, elle garde les mm du minuteur et se
+  complète jusqu'au prévu (« arrosé 6 mm (minuteur, puis coché à la
+  main) »). **Écart à la maquette**, qui garde « en partie » une fois la
+  case cochée : le contrat l'emporte.
+- **Décocher** une ligne cochée à la main l'efface sans question.
+  Décocher une ligne remplie par un minuteur demande confirmation
+  (« Décocher T1 ? Les mm notés par le minuteur seront effacés. ») puis
+  efface ses arrosages finis ou arrêtés, et sa case : un arrosage noté fait
+  peut désormais s'effacer (complète D-022). Pendant qu'un minuteur tourne,
+  la case ne bouge pas et le dit : « Le minuteur tourne : la ligne se
+  cochera seule à la fin. »
+- **Le minuteur relié à sa ligne** (§ 4.2 point 1) : « Démarrer » sur une
+  ligne d'aujourd'hui ou d'un jour passé de la semaine lance le minuteur
+  avec sa part (ou son reste). Une ligne d'un jour passé démarrée
+  aujourd'hui note le jour de sa ligne sur l'arrosage (champ `jour`,
+  accepté seulement pour un jour passé de la même semaine que le départ) :
+  elle compte pour son jour, pas « hors planning » aujourd'hui. Une ligne
+  d'un jour à venir n'a pas de « Démarrer » ; l'aspersion de nuit non plus
+  (programmateur, § 4.2 bis). Un minuteur sur une zone déjà faite
+  aujourd'hui ajoute ses mm à sa ligne.
+- **Aujourd'hui en tête de « Toute la semaine »** (maquette) : les zones
+  d'hier qui restent à faire (lignes de jour des jours passés de la
+  semaine, pas faites ; démarrées aujourd'hui, elles y restent jusqu'à la
+  fin du minuteur ; l'aspersion de nuit a sa propre question le lendemain
+  matin, PR 3), l'aspersion de nuit du soir (« Ce soir, au
+  programmateur » : pas de minuteur ni d'alarme, chaque ligne se coche à
+  la main ; la carte complète arrive avec la PR 3), l'aspersion de jour
+  (les tunnels, chacun avec son « Démarrer »), le goutte-à-goutte du jour
+  (§ 4.2 ter : on coche ceux qu'on branche ensemble, « Démarrer les 2
+  ensemble », un minuteur et une alarme pour chacun ; « Fait à la main »
+  pour un autre ; « En cours », « Faits aujourd'hui ») et les arrosages
+  hors planning du jour. Puis les jours suivants et les jours passés ; sur
+  l'ordinateur, les sept jours en colonnes, une tuile par ligne qui se
+  coche d'une touche. Sous les listes, « 14 faites sur 22 cette semaine »
+  et « 2 zones d'hier restent à faire ».
+- **Hors planning** : un arrosage au minuteur sans ligne ce jour-là est
+  noté sous son jour, « hors planning », pour information, sans case. Si
+  la zone est prévue un autre jour de la même semaine, pas encore
+  commencé, l'appli propose à la fin de cocher cette ligne-là (« T3 était
+  prévue jeudi 3 décembre … Cocher la ligne de jeudi 3 décembre »), le
+  jour à venir le plus proche d'abord, sinon le jour passé le plus proche ;
+  la ligne dit alors « fait mardi 1er décembre, hors planning ».
+- **« Irriguer maintenant » propose la dose du planning** (§ 4.2 point 1) :
+  prévue aujourd'hui, la part du jour, ou le reste d'une ligne en partie
+  (« Proposé : la part du jour. ») ; prévue un autre jour seulement, la
+  part d'un jour de la zone ; pas au planning de la semaine, la dose
+  habituelle (D-022). Un bandeau dit ce que l'arrosage fera au planning :
+  la ligne du jour remplie ; prévue ce soir au programmateur, elle sort de
+  la liste du soir ; déjà faite, ses mm s'ajoutent ; prévue un autre jour,
+  l'appli proposera de cocher ce jour-là.
+- **La zone suivante** (§ 4.2 point 3) : après un arrosage hors planning,
+  l'autre moitié du bloc avec la même dose (D-022) ; sinon, la zone
+  suivante du planning du jour, à l'aspersion de jour, pas encore faite,
+  avec sa part (« Zone suivante du jour : T1, 6 mm prévus. ») : ce sont
+  les tunnels, les blocs passant de nuit au programmateur.
+- **Repoussé** : la carte « Ce soir, au programmateur » complète (ordre
+  des vannes, durées, total) et « Fait cette nuit ? » (PR 3) ; la semaine
+  suivante et la reprise automatique (PR 4).

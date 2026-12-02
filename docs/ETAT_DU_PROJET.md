@@ -15,8 +15,13 @@ projet la met à jour.
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
   page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
-  par la passerelle (#15) et le planning de la semaine (#16). **Aucun
-  secret.**
+  par la passerelle (#15) et le planning de la semaine (#16 et #18).
+  **Aucun secret.**
+- **Développement en pause depuis le 2 décembre 2026**, à la demande du
+  porteur, pour garder du forfait : rien n'est en cours. La reprise se
+  fait sur son « vas-y », à la PR 3 de l'étape 7 (« Ce soir, au
+  programmateur » et « Fait cette nuit ? », D-024), puis la PR 4 (la
+  semaine suivante et la reprise automatique).
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -186,10 +191,32 @@ projet la met à jour.
   d'après la météo », éteinte par défaut, écrit son chiffre à côté de
   celui du porteur, avec « Prendre ce chiffre ». « Toute la semaine » :
   aujourd'hui, les jours suivants, les jours passés, avec les zones, leurs
-  parts et leurs durées, et les zones cochées sans jour signalées. **Restent
-  pour l'étape 7** : les cases « fait » et le minuteur relié au planning,
-  « Ce soir, au programmateur », la semaine suivante et la reprise
-  automatique (une PR chacun).
+  parts et leurs durées, et les zones cochées sans jour signalées.
+- **Planning de la semaine, 2e partie (#18, étape 7, D-025)** : les
+  cases « fait ». Chaque ligne du planning dit son prévu et son arrosé ;
+  l'arrosé se calcule à partir des minuteurs, jamais écrit : allé au bout,
+  le minuteur coche sa ligne tout seul, même appli fermée ; arrêté plus
+  tôt, la ligne est « en partie : 3 mm sur 6 mm », avec « Démarrer le
+  reste », ou se coche si cela suffit. Cocher = arrosé tel que prévu (une
+  ligne de la collection `coches`) ; décocher une ligne remplie par un
+  minuteur efface ses mm, après confirmation ; « 14 faites sur 22 cette
+  semaine » et « 2 zones d'hier restent à faire ». « Toute la semaine »
+  s'ouvre sur les cartes d'aujourd'hui : les zones d'hier à faire, « Ce
+  soir, au programmateur » (pas de minuteur, chaque ligne cochée à la
+  main en attendant la carte complète de la PR 3), l'aspersion de jour
+  (les tunnels, avec « Démarrer »), le goutte-à-goutte du jour (cocher
+  ceux qu'on branche ensemble, « Démarrer les 2 ensemble », un minuteur et
+  une alarme pour chacun, « Fait à la main ») et les arrosages hors
+  planning ; puis les jours suivants et les jours passés ; sur
+  l'ordinateur, les sept jours en colonnes, une tuile par ligne.
+  « Irriguer maintenant » propose la part du jour et dit ce que
+  l'arrosage fera au planning ; arrosée hors planning, une zone prévue un
+  autre jour de la semaine peut cocher ce jour-là ; à la fin d'un tunnel,
+  la zone suivante du planning du jour. Une ligne d'hier démarrée
+  aujourd'hui compte pour son jour (`jour` noté sur l'arrosage ; version
+  des règles 5). **Restent pour l'étape 7** : « Ce soir, au
+  programmateur » complet et « Fait cette nuit ? » (PR 3), la semaine
+  suivante et la reprise automatique (PR 4).
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -260,6 +287,10 @@ projet la met à jour.
   compilation, poids (58,3 Ko hors polices), vérification Cloudflare à
   blanc et parcours navigateur (152 réussis, 12 sautés, dont 2 nouveaux) ;
   Lighthouse, sans changement de la page d’accueil, est joué par la CI.
+  La PR #18 rejoue en local les mêmes contrôles (tests : 387 ; parcours
+  navigateur : 164 réussis, 12 sautés, dont 12 nouveaux pour les cases
+  « fait » ; poids : 63,6 Ko hors polices) et Lighthouse mobile
+  (performance 100, accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -293,7 +324,9 @@ projet la met à jour.
   le planning de la semaine sur le téléphone du porteur (les pastilles des
   jours et les « − » « + » au doigt, le clavier des mm, la feuille des
   parts), et le déficit de la semaine calculé sur une vraie lecture
-  d'Open-Meteo (les parcours navigateur la simulent).
+  d'Open-Meteo (les parcours navigateur la simulent) ; les cases « fait »
+  au doigt sur le téléphone, et une ligne cochée seule par un minuteur
+  fini appli fermée, vue sur les deux appareils avec le vrai serveur.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -337,7 +370,7 @@ projet la met à jour.
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
-| Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; restent les cases « fait » et le minuteur relié, le soir au programmateur, la semaine suivante et la reprise automatique |
+| Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; ⏸ en pause à la demande de François ; restent le soir au programmateur, la semaine suivante et la reprise automatique |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -362,4 +395,6 @@ projet la met à jour.
   listes en deux étapes, totaux et parts, « Régler d'un coup », « Toute la
   semaine », déficit de la semaine et option « Proposer les mm d'après la
   météo » (#16, D-024) ; correction du minuteur : l'aspersion d'un tunnel
-  ou d'un bloc fleurs démarre (#17).
+  ou d'un bloc fleurs démarre (#17) ; cases « fait » et minuteur relié au
+  planning (#18, D-025) ; développement mis en pause à la demande du
+  porteur, pour garder du forfait.

@@ -5,12 +5,17 @@
  * à écrire (src/metier/arrosages.ts). Si l'appli est ouverte à ce moment-là
  * et que la passerelle ne sonne pas, elle sonne : écran rouge, bip en boucle
  * et vibration jusqu'à « Arrêt », jamais d'arrêt tout seul, ni par « retour ».
- * Une fin remarquée plus tard (appli rouverte) est dite sans sonner. Puis, en
- * une touche, la zone suivante : l'autre moitié du bloc, avec la même dose.
+ * Une fin remarquée plus tard (appli rouverte) est dite sans sonner. Puis,
+ * pour un arrosage hors planning d'une zone prévue un autre jour, l'appli
+ * propose de cocher ce jour-là (§ 4.4) ; enfin, en une touche, la zone
+ * suivante : l'autre moitié du bloc, ou la zone suivante du planning du jour
+ * (D-022, D-025).
  */
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { arrosagesGardes, finsVues, lecteurDesReglages, marquerVues } from '../donnees/arrosages.ts';
+import { cocherUnAutreJour, lignesDeLaSemaine } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
+import type { Magasin } from '../donnees/magasin.ts';
 import { Icone } from '../icones.tsx';
 import {
   arrosagesEnCours,
@@ -18,13 +23,15 @@ import {
   ecrireMmDArrosage,
   finDe,
   finsAMontrer,
+  jourDeLArrosage,
   lireDeuxLignes,
   preparerDepart,
   zoneSuivante,
   type ArrosageRange,
-  type ZoneSuivante,
 } from '../metier/arrosages.ts';
-import { ecrireHeure } from '../metier/dates.ts';
+import { ecrireJourEtDate, lundiDe } from '../metier/calendrier.ts';
+import { ligneDUnAutreJour, zoneSuivanteDuPlanning, type Ligne, type Suivante } from '../metier/cases.ts';
+import { ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { zoneParId } from '../metier/zones.ts';
 import { useDemarrer } from './arrosage.tsx';
 import { Feuille } from './feuille.tsx';
@@ -111,13 +118,46 @@ function FeuilleFin({ fins, voir }: { fins: readonly ArrosageRange[]; voir: () =
   );
 }
 
-/** « Zone suivante » : l'autre moitié du bloc, avec la même dose, en une touche (§ 4.2 point 3). */
-function FeuilleZoneSuivante({ suivante, fermer }: { suivante: ZoneSuivante; fermer: () => void }) {
+/**
+ * « B1 nord était prévue mercredi 2 décembre » : arrosée aujourd'hui hors
+ * planning, la zone a une ligne un autre jour de la semaine ; l'appli
+ * propose de la cocher, pour ne pas arroser deux fois (§ 4.4, maquette).
+ */
+function FeuilleAutreJour({ fini, ligne, fermer }: { fini: ArrosageRange; ligne: Ligne; fermer: () => void }) {
+  const magasin = useMagasin();
+  const jour = ecrireJourEtDate(ligne.jour);
+  return (
+    <Feuille titre={`${ligne.zone.nom} était prévue ${jour}`} fermer={fermer}>
+      <p class="sous">{`Vous venez de l’arroser aujourd’hui (${ecrireMmDArrosage(fini.arrosage.mm)} mm, notés « hors planning »). Cocher la ligne de ${jour}, pour ne pas l’arroser deux fois ?`}</p>
+      <button
+        type="button"
+        class="bouton principal grand"
+        onClick={() => {
+          fermer();
+          void cocherUnAutreJour(magasin, ligne, jourDeLArrosage(fini.arrosage));
+        }}
+      >
+        {`Cocher la ligne de ${jour}`}
+      </button>
+      <button type="button" class="bouton contour plein" onClick={fermer}>
+        {`Non, garder ${jour}`}
+      </button>
+    </Feuille>
+  );
+}
+
+/**
+ * « Zone suivante » (§ 4.2 point 3) : l'autre moitié du bloc, avec la même
+ * dose ; « Zone suivante du jour » : la zone suivante du planning du jour,
+ * avec sa dose prévue. En une touche.
+ */
+function FeuilleZoneSuivante({ suivante, fermer }: { suivante: Suivante; fermer: () => void }) {
   const magasin = useMagasin();
   const demarrer = useDemarrer();
   const [refus, setRefus] = useState<string | null>(null);
-  const { zone, mm, deplacer } = suivante;
-  const dose = `${ecrireMmDArrosage(mm)} mm (même dose)`;
+  const { zone, mm, deplacer, duJour } = suivante;
+  const dose = `${ecrireMmDArrosage(mm)} mm ${duJour ? 'prévus' : '(même dose)'}`;
+  const texte = deplacer ? `Déplacez le matériel, puis ${zone.nom}, ${dose}.` : `${zone.nom}, ${dose}.`;
 
   const lancer = async () => {
     const enCours = arrosagesEnCours(arrosagesGardes(magasin), Date.now()).map((r) => r.arrosage);
@@ -131,10 +171,10 @@ function FeuilleZoneSuivante({ suivante, fermer }: { suivante: ZoneSuivante; fer
   };
 
   return (
-    <Feuille titre="Zone suivante" fermer={fermer}>
+    <Feuille titre={duJour ? 'Zone suivante du jour' : 'Zone suivante'} fermer={fermer}>
       <div class="bandeau info">
-        <Icone nom="deplacer" />
-        <p>{deplacer ? `Déplacez le matériel, puis ${zone.nom}, ${dose}.` : `${zone.nom}, ${dose}.`}</p>
+        <Icone nom={deplacer ? 'deplacer' : 'aspersion'} />
+        <p>{texte}</p>
       </div>
       {refus && (
         <p class="refus" role="alert">
@@ -151,10 +191,38 @@ function FeuilleZoneSuivante({ suivante, fermer }: { suivante: ZoneSuivante; fer
   );
 }
 
+/** Ce que l'appli propose après les fins vues : cocher la ligne d'un autre jour, puis la zone suivante. */
+type Apres = { autreJour: { fini: ArrosageRange; ligne: Ligne } | null; suivante: Suivante | null };
+
+/**
+ * Ce qui suit des fins vues (§ 4.2 point 3, § 4.4) : la première fin hors
+ * planning d'une zone prévue un autre jour de sa semaine, et la zone
+ * suivante, d'après la dernière fin.
+ */
+function apresLesFins(magasin: Magasin, vues: readonly ArrosageRange[], maintenant: number): Apres {
+  const aujourdHui = jourEnChiffres(new Date(maintenant));
+  const semaineDe = (f: ArrosageRange) => lignesDeLaSemaine(magasin, lundiDe(jourDeLArrosage(f.arrosage)), maintenant);
+  const autreJour = vues.flatMap((fini) => {
+    const ligne = ligneDUnAutreJour(fini.arrosage, semaineDe(fini));
+    return ligne ? [{ fini, ligne }] : [];
+  })[0];
+  const tous = arrosagesGardes(magasin);
+  const arrosages = tous.map((r) => r.arrosage);
+  const enCours = arrosagesEnCours(tous, maintenant).map((r) => r.arrosage);
+  const deuxLignes = lireDeuxLignes(lecteurDesReglages(magasin));
+  const semaine = lignesDeLaSemaine(magasin, lundiDe(aujourdHui), maintenant);
+  const proposees = vues.flatMap((f) => {
+    const moitie = zoneSuivante(f.arrosage, arrosages, deuxLignes, maintenant);
+    const suivante = zoneSuivanteDuPlanning(f.arrosage, moitie, semaine, enCours, aujourdHui);
+    return suivante ? [suivante] : [];
+  });
+  return { autreJour: autreJour ?? null, suivante: proposees.at(-1) ?? null };
+}
+
 /** Suit les minuteurs de cet appareil, sur tous les écrans : la fin, l'alarme, la zone suivante. */
 export function SuiviDesFins() {
   const magasin = useMagasin();
-  const [suivante, setSuivante] = useState<ZoneSuivante | null>(null);
+  const [apres, setApres] = useState<Apres>({ autreJour: null, suivante: null });
   const sonnees = useRef(new Set<string>());
   const maintenant = Date.now();
   const tous = arrosagesGardes(magasin);
@@ -172,17 +240,14 @@ export function SuiviDesFins() {
     const ids = vues.map((f) => f.id);
     for (const id of ids) sonnees.current.delete(id);
     await marquerVues(magasin, ids, Date.now());
-    const tous = arrosagesGardes(magasin).map((r) => r.arrosage);
-    const deuxLignes = lireDeuxLignes(lecteurDesReglages(magasin));
-    const proposees = vues.map((f) => zoneSuivante(f.arrosage, tous, deuxLignes, Date.now())).filter((s) => s !== null);
-    const derniere = proposees.at(-1);
-    if (derniere) setSuivante(derniere);
+    setApres(apresLesFins(magasin, vues, Date.now()));
   };
 
   if (quiSonnent.length > 0) {
     return <AlarmeDeLAppli fins={quiSonnent} arreter={(ids) => void voir(quiSonnent.filter((f) => ids.includes(f.id)))} />;
   }
   if (calmes.length > 0) return <FeuilleFin fins={calmes} voir={() => void voir(calmes)} />;
-  if (suivante) return <FeuilleZoneSuivante suivante={suivante} fermer={() => setSuivante(null)} />;
+  if (apres.autreJour) return <FeuilleAutreJour fini={apres.autreJour.fini} ligne={apres.autreJour.ligne} fermer={() => setApres({ ...apres, autreJour: null })} />;
+  if (apres.suivante) return <FeuilleZoneSuivante suivante={apres.suivante} fermer={() => setApres({ autreJour: null, suivante: null })} />;
   return null;
 }

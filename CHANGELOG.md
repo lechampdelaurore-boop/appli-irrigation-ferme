@@ -120,6 +120,18 @@ source détaillée commit par commit.
   mm d'après la météo », éteinte par défaut, écrit son chiffre à côté du
   vôtre, avec « Prendre ce chiffre ». « Toute la semaine » réunit les deux
   listes, jour par jour, et signale une zone cochée sans jour.
+- **Cases « fait » et minuteur relié au planning** (#18, D-025) : chaque
+  ligne dit son prévu et son arrosé ; allé au bout, le minuteur coche sa
+  ligne tout seul ; arrêté plus tôt, elle est « en partie », avec
+  « Démarrer le reste » ; cocher = arrosé tel que prévu ; décocher une
+  ligne remplie par un minuteur efface ses mm, après confirmation.
+  « Toute la semaine » s'ouvre sur aujourd'hui : zones d'hier à faire,
+  « Ce soir, au programmateur », aspersion de jour avec « Démarrer »,
+  goutte-à-goutte du jour branché ensemble, arrosages hors planning ; sur
+  l'ordinateur, les sept jours en colonnes ; « 14 faites sur 22 cette
+  semaine ». « Irriguer maintenant » propose la part du jour ; une zone
+  prévue un autre jour, arrosée hors planning, peut cocher ce jour-là ;
+  la zone suivante du planning du jour.
 
 ### Corrigé
 

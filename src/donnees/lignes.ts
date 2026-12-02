@@ -10,6 +10,7 @@
  * appareils et le serveur tranchent tous de la même façon.
  */
 import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
+import { COLLECTION_COCHES, estCocheValide } from '../metier/cases.ts';
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
 import { COLLECTION_PLANNING, estPlanValide } from '../metier/planning.ts';
 import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
@@ -48,6 +49,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_ARROSAGES]: (_id, valeur) => estArrosageValide(valeur),
   // Le planning de la semaine (étape 7, D-024) : une ligne par zone, par liste et par semaine.
   [COLLECTION_PLANNING]: (id, valeur) => estPlanValide(id, valeur),
+  // Les cases « fait » cochées à la main (étape 7, D-025) : une ligne par ligne du planning.
+  [COLLECTION_COCHES]: (id, valeur) => estCocheValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
@@ -68,8 +71,9 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * Version 2 : le réglage « commune de la météo » (étape 5).
  * Version 3 : le réglage « alarme de fin d'arrosage » (étape 6, D-023).
  * Version 4 : le réglage « proposer les mm d'après la météo » (étape 7, D-024).
+ * Version 5 : le jour du planning noté sur un arrosage (étape 7, D-025).
  */
-const VERSION_DES_REGLES = 4;
+const VERSION_DES_REGLES = 5;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

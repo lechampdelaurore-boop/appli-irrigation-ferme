@@ -1502,16 +1502,6 @@ body:has(.feuille[open]) {
   cursor: pointer;
 }
 
-/* Les arrosages du jour, dans la Semaine */
-.arrosages-du-jour {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Sur l'ordinateur : les zones sur deux colonnes ; « Irriguer maintenant » tient dans le menu */
 @media (min-width: 64rem) {
   .choix-zones {
@@ -1869,7 +1859,7 @@ body:has(.feuille[open]) {
   align-items: center;
 }
 
-/* « Toute la semaine » : les jours, l'un sous l'autre sur le téléphone */
+/* « Toute la semaine » : les jours, l'un sous l'autre sur le téléphone, en sept colonnes sur l'ordinateur */
 .jour-de-la-semaine.aujourdhui {
   outline: 2px solid var(--green);
 }
@@ -1878,7 +1868,36 @@ body:has(.feuille[open]) {
   font-size: 1rem;
 }
 
-.lignes-du-jour {
+.jours-de-la-semaine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.chiffre-de-ligne {
+  color: var(--ink);
+}
+
+/* Le compteur de la semaine, sous les onglets */
+.compte-de-la-semaine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin: 0;
+}
+
+.compte-de-la-semaine .etiquette {
+  margin-left: 0;
+}
+
+.etiquette.eau {
+  background: var(--water-bg);
+  color: var(--water-ink);
+}
+
+/* Les lignes à cocher (maquette version 17) : la case, la zone, le prévu et l'arrosé, puis « Démarrer » */
+.lignes-a-cocher,
+.tuiles-du-jour {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -1886,28 +1905,190 @@ body:has(.feuille[open]) {
   list-style: none;
 }
 
-.ligne-du-jour {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.ligne-a-cocher {
+  display: grid;
+  grid-template-columns: var(--cible) minmax(0, 1fr) auto;
+  gap: var(--e1) 10px;
+  align-items: center;
+  min-height: 56px;
   padding: 6px 0;
   border-bottom: 1px solid #eee;
 }
 
-.ligne-du-jour:last-child {
+.ligne-a-cocher:last-child {
   border-bottom: 0;
 }
 
-.ligne-du-jour > b {
-  font: 700 1.125rem/1.25 var(--f-ui);
-}
-
-.ligne-du-jour .sous {
+.ligne-a-cocher .sous {
   font-variant-numeric: tabular-nums;
 }
 
-.chiffre-de-ligne {
+/* L'icône d'une ligne sur la même ligne que sa façon (les icônes sont des blocs, src/styles/base.css). */
+.meta-de-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+
+.nom-de-ligne {
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.ligne-a-cocher.faite .nom-de-ligne {
+  color: var(--ink2);
+}
+
+.actions-de-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 6px;
+}
+
+.case-fait {
+  display: grid;
+  place-items: center;
+  width: var(--cible);
+  height: var(--cible);
+  padding: 0;
+  border: 2px solid var(--anth);
+  border-radius: var(--e3);
+  background: var(--card);
+  color: var(--sur-green);
+  font: 700 1.125rem/1 var(--f-ui);
+  cursor: pointer;
+}
+
+.case-fait[aria-checked="true"] {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.case-fait[aria-checked="mixed"],
+.tuile-a-cocher[aria-checked="mixed"] .boite {
+  border-color: var(--prevue);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.case-fait:disabled {
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+/* Un arrosage hors planning : une marque, pas une case */
+.hors-planning .case-fait,
+.hors-planning .boite {
+  border-style: dashed;
+  border-color: var(--ink2);
+  background: var(--tile);
+  color: var(--ok-ink);
+  cursor: default;
+}
+
+/* Aujourd'hui : les cartes du jour, sur deux colonnes sur l'ordinateur */
+.cartes-du-jour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e3);
+  align-items: start;
+}
+
+.titre-avec-icone {
+  display: flex;
+  gap: var(--e2);
+  align-items: center;
+}
+
+.bloc h4 {
+  margin: var(--e1) 0 0;
+  font: 700 1rem/1.25 var(--f-ui);
+}
+
+/* Les tuiles des sept colonnes (ordinateur) : toute la tuile se coche */
+.tuiles-du-jour {
+  gap: 6px;
+}
+
+.tuile-a-cocher,
+.tuile-de-ligne.hors-planning {
+  display: flex;
+  gap: var(--e2);
+  align-items: flex-start;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--e2);
+  border: 1.5px solid #bbb;
+  border-radius: 10px;
+  background: var(--card);
   color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tuile-de-ligne.hors-planning {
+  border-style: dashed;
+  cursor: default;
+}
+
+.tuile-a-cocher[aria-checked="true"] {
+  border-color: var(--line);
+  background: #f0f0f0;
+}
+
+.tuile-a-cocher b,
+.tuile-de-ligne b {
+  display: block;
+  font: 700 1.0625rem/1.25 var(--f-ui);
+  overflow-wrap: anywhere;
+}
+
+.tuile-a-cocher .sous,
+.tuile-de-ligne .sous {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1);
+  align-items: center;
+}
+
+.boite {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--anth);
+  border-radius: 6px;
+  color: var(--sur-green);
+  font: 700 1rem/1 var(--f-ui);
+}
+
+.tuile-a-cocher[aria-checked="true"] .boite {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+@media (min-width: 64rem) {
+  .cartes-du-jour {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartes-du-jour .sur-deux-colonnes {
+    grid-column: 1 / -1;
+  }
+
+  .sept-jours {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--e2);
+    align-items: start;
+  }
+
+  .sept-jours .bloc {
+    padding: var(--e2);
+  }
 }
 
 /* Sur l'ordinateur : la ligne d'une zone en colonnes, comme dans la maquette */

@@ -4,15 +4,21 @@
  * prévu. Aucune zone n'est choisie à l'ouverture. À l'aspersion, une seule
  * zone ; au goutte-à-goutte, on coche plusieurs zones, la même dose pour
  * toutes ou zone par zone, et « Démarrer » lance un minuteur par zone. La
- * dose proposée dit d'où elle vient. Rien ne démarre tant qu'une zone, ses mm
- * ou son mm/h posent problème : l'écran dit quoi corriger.
+ * dose proposée dit d'où elle vient : la part du jour, la part d'un jour de
+ * la zone, ou la dose habituelle (D-025) ; une zone prévue aujourd'hui
+ * remplit sa ligne, une zone prévue un autre jour se le voit rappeler. Rien
+ * ne démarre tant qu'une zone, ses mm ou son mm/h posent problème : l'écran
+ * dit quoi corriger.
  */
 import { useId, useState } from 'preact/hooks';
 import { arrosagesGardes, lecteurDesReglages } from '../donnees/arrosages.ts';
+import { lignesDeLaSemaine } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
-import { arrosagesEnCours, doseProposee, ecrireMmDArrosage, preparerDepart, type Depart } from '../metier/arrosages.ts';
-import { capitale, ecrireHeure } from '../metier/dates.ts';
+import { arrosagesEnCours, ecrireMmDArrosage, preparerDepart, type Depart } from '../metier/arrosages.ts';
+import { ecrireJourEtDate, lundiDe } from '../metier/calendrier.ts';
+import { doseAProposer, estFaite, estLigneDeNuit, type DoseAProposer, type LigneEtEtat } from '../metier/cases.ts';
+import { capitale, ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { ecrireDuree } from '../metier/duree.ts';
 import { ecrireNombre, INCONNU } from '../metier/nombres.ts';
 import type { Facon } from '../metier/reglages.ts';
@@ -21,7 +27,6 @@ import { BLOCS_B, ZONES, zoneParId, type Zone } from '../metier/zones.ts';
 import { useDemarrer, type DepartPret } from './arrosage.tsx';
 import { useTicTac } from './temps-qui-passe.ts';
 
-type Lire = (cle: string) => unknown;
 
 /** Les rangées de la maquette : « B1 » nord et sud, …, puis les blocs fleurs, puis les tunnels. */
 const RANGEES: readonly { titre: string; zones: readonly Zone[] }[] = [
@@ -30,16 +35,31 @@ const RANGEES: readonly { titre: string; zones: readonly Zone[] }[] = [
   { titre: 'T', zones: ZONES.filter((z) => z.famille === 'T') },
 ];
 
-/** La dose proposée, écrite comme dans un champ (« 6,5 ») ; vide sans dose habituelle. */
-function textePropose(zone: Zone, facon: Facon, lire: Lire): string {
-  const { mm } = doseProposee(zone, facon, lire);
-  return mm === null ? '' : ecrireMmDArrosage(mm);
+/** La dose proposée, écrite comme dans un champ (« 6,5 ») ; vide sans dose. */
+function textePropose(dose: DoseAProposer): string {
+  return dose.mm === null ? '' : ecrireMmDArrosage(dose.mm);
 }
 
-/** « Proposé : dose habituelle de la semaine, à corriger si besoin. » ou « Aucune dose habituelle notée dans les réglages. » */
-function ditDOuVientLaDose(zone: Zone, facon: Facon, lire: Lire): string {
-  const dose = doseProposee(zone, facon, lire);
+/** « Proposé : la part du jour. », « Proposé : dose habituelle de la semaine, à corriger si besoin. » ou « Aucune dose habituelle notée dans les réglages. » */
+function ditDOuVientLaDose(dose: DoseAProposer): string {
   return dose.mm === null ? `${capitale(dose.origine)}.` : `Proposé : ${dose.origine}.`;
+}
+
+/**
+ * Ce que l'arrosage fera au planning (§ 4.2 point 1, maquette) : prévue
+ * aujourd'hui, sa ligne sera remplie (de nuit, elle sort de la liste du
+ * soir) ; prévue un autre jour, l'appli proposera de cocher ce jour-là.
+ */
+function ceQueDitLePlanning(zone: Zone, dose: DoseAProposer): string | null {
+  const ligne: LigneEtEtat | null = dose.ligneDuJour;
+  if (ligne && estFaite(ligne.etat)) return `${zone.nom} est déjà faite aujourd’hui : cet arrosage s’ajoutera aux mm de sa ligne.`;
+  if (ligne && estLigneDeNuit(ligne.ligne)) return `${zone.nom} est prévue ce soir au programmateur : arrosée maintenant, elle sort de la liste du soir.`;
+  if (ligne) return `${zone.nom} est prévue aujourd’hui : la ligne du planning sera remplie.`;
+  if (dose.autreJour) {
+    const jour = ecrireJourEtDate(dose.autreJour.jour);
+    return `${zone.nom} est prévue ${jour}. À la fin, l’appli vous proposera de cocher la ligne de ${jour}, pour ne pas arroser deux fois.`;
+  }
+  return null;
 }
 
 const finVers = (maintenant: number, minutes: number) => ecrireHeure(new Date(maintenant + minutes * MILLISECONDES_PAR_MINUTE));
@@ -161,16 +181,20 @@ export function EcranIrriguer({ revenir }: { revenir: () => Promise<void> }) {
 
   const lire = lecteurDesReglages(magasin);
   const maintenant = Date.now();
+  const aujourdHui = jourEnChiffres(new Date(maintenant));
+  const semaine = lignesDeLaSemaine(magasin, lundiDe(aujourdHui), maintenant);
+  const doseDe = (zone: Zone) => doseAProposer(zone, facon, semaine, aujourdHui, lire);
   const enCours = arrosagesEnCours(arrosagesGardes(magasin), maintenant);
   useTicTac(enCours.length > 0);
   const tournent = new Set(enCours.map((r) => r.arrosage.zone));
   const aspersion = facon === 'aspersion';
 
   const zoneChoisie = zoneAsp ? (zoneParId(zoneAsp) ?? null) : null;
+  const planningDeLaZone = zoneChoisie ? ceQueDitLePlanning(zoneChoisie, doseDe(zoneChoisie)) : null;
   const choisies: Zone[] = aspersion ? (zoneChoisie ? [zoneChoisie] : []) : ZONES.filter((z) => cochees.includes(z.id));
   const texteDe = (zone: Zone): string => {
-    if (aspersion) return texteAsp ?? textePropose(zone, facon, lire);
-    return parZone[zone.id] ?? (texteCommun.trim() !== '' ? texteCommun : textePropose(zone, facon, lire));
+    if (aspersion) return texteAsp ?? textePropose(doseDe(zone));
+    return parZone[zone.id] ?? (texteCommun.trim() !== '' ? texteCommun : textePropose(doseDe(zone)));
   };
   const departs = choisies.map((zone) => preparerDepart(zone, facon, texteDe(zone), lire, enCours.map((r) => r.arrosage)));
   const prets = departs.filter((d): d is DepartPret => d.ok);
@@ -240,9 +264,15 @@ export function EcranIrriguer({ revenir }: { revenir: () => Promise<void> }) {
             <label for={idMm}>{`mm pour ${zoneChoisie.nom}`}</label>
             <ChampMm id={idMm} valeur={texteDe(zoneChoisie)} refus={refusDesMm(departs[0])} changer={setTexteAsp} aria-describedby={idOrigine} />
             <p id={idOrigine} class="sous">
-              {ditDOuVientLaDose(zoneChoisie, facon, lire)}
+              {ditDOuVientLaDose(doseDe(zoneChoisie))}
             </p>
           </div>
+          {planningDeLaZone && (
+            <p class="bandeau info">
+              <Icone nom="semaine" />
+              <span>{planningDeLaZone}</span>
+            </p>
+          )}
         </section>
       )}
 
@@ -267,11 +297,13 @@ export function EcranIrriguer({ revenir }: { revenir: () => Promise<void> }) {
               const depart = departs[i];
               const tapee = parZone[zone.id] !== undefined || texteCommun.trim() !== '';
               const duree = depart?.ok ? ecrireDuree(depart.dureeMinutes) : INCONNU;
+              const dose = doseDe(zone);
+              const autreJour = dose.autreJour ? ` · prévue ${ecrireJourEtDate(dose.autreJour.jour)}` : '';
               return (
                 <li key={zone.id} class="dose-de-zone">
                   <b>{zone.nom}</b>
                   <ChampMm valeur={texteDe(zone)} refus={refusDesMm(depart)} changer={(texte) => setParZone({ ...parZone, [zone.id]: texte })} aria-label={`mm pour ${zone.nom}`} />
-                  <span class="sous">{tapee ? `mm · ${duree}` : `mm · ${duree} · ${ditDOuVientLaDose(zone, facon, lire)}`}</span>
+                  <span class="sous">{`mm · ${duree}${autreJour}${tapee ? '' : ` · ${ditDOuVientLaDose(dose)}`}`}</span>
                 </li>
               );
             })}
