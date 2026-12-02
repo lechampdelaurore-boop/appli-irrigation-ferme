@@ -610,3 +610,109 @@ précipitations »).
   l'appli, au serveur et au fichier de sauvegarde (`src/donnees/lignes.ts`) ;
   la liste des collections change, et avec elle la signature des règles :
   les appareils relisent une fois tout le serveur (D-014).
+
+## D-022 — Minuteur : une ligne par arrosage, la fin calculée, l'Horloge réglée à la main en attendant la passerelle
+
+Prise dans la nuit du 1er au 2 décembre 2026 par l'assistant (fil de
+l'étape 6, PR #14), sur l'option recommandée, dans le cadre du contrat
+§ 4.2 et § 4.2 ter, de D-004, D-008 et D-012, et de la maquette version 17
+(« Irriguer maintenant », minuteurs en cours, fin d'arrosage).
+
+- **L'étape 6 en deux PR.** La première (#14) : « Irriguer maintenant »,
+  plusieurs minuteurs ensemble, « Arrêter plus tôt », la fin et la
+  sonnerie dans l'appli (étage B), la zone suivante. La seconde : l'alarme
+  par la passerelle (étage D) : un réglage pour choisir ce qui sonne
+  (l'Horloge, par défaut, D-004, ou la passerelle elle-même), l'appel de la
+  passerelle au départ et à l'arrêt plus tôt. Les deux façons de sonner
+  restent possibles : le choix final revient au porteur après son essai
+  (D-012).
+- **Le soir au programmateur (§ 4.2 bis) passe à l'étape 7** : la liste
+  « Ce soir, au programmateur » (vannes, durées, total de la nuit,
+  avertissement au-delà de 6 h), « Fait cette nuit ? » et « Faire de jour
+  cette fois » se calculent à partir du planning de la semaine, qui
+  n'existe pas encore. Le rappel facultatif de fin de journée est une
+  notification : il arrive avec le Worker des notifications (étape 8, sur
+  « vas-y » exprès).
+- **Une ligne par arrosage**, dans la collection `arrosages`, avec un
+  identifiant tiré au hasard au départ : la zone, la façon d'arroser, les
+  mm demandés, le mm/h au départ (la durée reste celle du départ, même si
+  le réglage change ensuite), l'heure du départ, l'heure de l'arrêt plus
+  tôt (vide sinon) et ce qui sonne à la fin. La ligne s'écrit au départ,
+  puis une seule fois de plus, à l'arrêt plus tôt. **Rien ne s'écrit à la
+  fin** : la fin, le temps qui reste et les mm arrosés se calculent
+  d'après l'heure de départ et la durée (§ 4.2 point 4) ; un minuteur allé
+  au bout est donc noté fait à son heure de fin, même appli fermée
+  (point 6), sur les deux appareils. Les règles de la ligne sont communes
+  à l'appli, au serveur et au fichier de sauvegarde
+  (`src/metier/arrosages.ts`) ; la liste des collections change, et avec
+  elle la signature des règles : les appareils relisent une fois tout le
+  serveur (D-014).
+- **Durée** = mm ÷ mm/h, en minutes entières arrondies au plus près, une
+  minute au moins (§ 4.2 point 2), 24 heures au plus (la limite de
+  l'Horloge d'Android et de la passerelle). Les mm d'un arrosage : au
+  dixième, plus de 0, au plus 500 mm (le plafond de la dose habituelle,
+  D-013) ; rien n'est arrondi en douce.
+- **« Irriguer maintenant »** : un gros bouton au-dessus des onglets sur le
+  téléphone, dans le menu sur l'ordinateur, qui ouvre une page à part avec
+  « Retour ». Aspersion ou goutte-à-goutte ; aucune zone choisie à
+  l'ouverture ; la grille des zones de la maquette (blocs nord et sud,
+  blocs fleurs, tunnels). À l'aspersion, une seule zone ; au
+  goutte-à-goutte, plusieurs (« Tout sélectionner »), la même dose pour
+  toutes ou zone par zone, et « Démarrer 3 minuteurs ensemble » lance un
+  minuteur par zone, à la même heure. Une zone qui tourne déjà ne se
+  choisit pas (« en cours »). La durée et l'heure de fin se lisent avant
+  le départ.
+- **La dose proposée dit d'où elle vient** (§ 4.2 point 1) : en attendant
+  le planning, c'est la dose habituelle du matériel, réglée dans les
+  réglages (« Proposé : dose habituelle de la semaine, à corriger si
+  besoin. ») ; sans dose habituelle, le champ reste vide et l'écran le
+  dit. La part du jour, et la part d'un jour prévu, arrivent avec la
+  Semaine (étape 7).
+- **Rien ne démarre quand quelque chose manque**, et l'écran dit quoi
+  corriger : des mm absents ou illisibles, le mm/h du matériel pas encore
+  noté (« sans lui, la durée ne se calcule pas »), plus de 24 heures
+  d'arrosage, une zone qui tourne déjà, et, **à l'aspersion seulement**,
+  l'autre moitié du bloc qui tourne à l'aspersion (D-008 : « Attendez la
+  fin de B1 nord, ou cochez B1 dans « Deux lignes dans un bloc », dans les
+  réglages »). En goutte-à-goutte, nord et sud tournent ensemble.
+- **Les minuteurs en cours**, sous la barre du haut des écrans à onglets,
+  sur les deux appareils : pour chaque zone, les mm, « fin vers 15 h 42 »,
+  le temps qui reste à la seconde et une barre d'avancement ; à partir de
+  deux, une ligne par zone, et « Arrêter un minuteur… » déplie la liste.
+- **« Arrêter plus tôt »** : un appui long (le bouton se remplit en
+  0,8 seconde), jamais un toucher. L'arrêt se fait quand on relâche le
+  doigt sur le bouton (ce geste pourra ouvrir la passerelle, seconde PR) ;
+  un simple toucher rappelle de garder le doigt appuyé ; au clavier, Entrée
+  ou Espace tenus. Les mm notés sont ceux du temps écoulé, arrondis au
+  dixième (§ 4.2 point 5) ; une feuille les dit (« 3,4 mm notés sur 10 mm
+  demandés ») et rappelle d'arrêter aussi le minuteur de l'Horloge, avec
+  l'heure à laquelle il sonnerait. Arrêté sur l'autre appareil, l'appli le
+  dit (« Arrosage de B6 nord arrêté plus tôt »). Pas de pause.
+- **Au départ, tant que la passerelle n'est pas reliée** : « Réglez votre
+  Horloge sur 1 h 40 », la durée de chaque zone en très gros (§ 4.2,
+  étage D) ; ces arrosages sont notés « sans passerelle ».
+- **La fin** regarde l'appareil qui a démarré l'arrosage. Si l'appli y est
+  ouverte (ou rouverte dans les 2 minutes), elle sonne (étage B) : écran
+  rouge qui clignote (fixe si le téléphone demande moins d'animations), bip
+  en boucle et vibration, jusqu'à « Arrêt » ; plusieurs fins ensemble sont
+  regroupées, avec « Arrêter tout » et un « Arrêt » par ligne. Jamais d'arrêt
+  tout seul, ni par « retour » ou Échap. L'écran reste allumé pendant un
+  minuteur sans passerelle et pendant la sonnerie, quand le navigateur le
+  permet. Une fin remarquée plus tard (appli rouverte dans les 12 heures)
+  est dite une fois, sans sonner. **Ce n'est pas l'alarme** : l'étage B ne
+  sonne pas écran verrouillé (épreuve 0) ; l'alarme reste l'Horloge, réglée
+  à la main ici, par la passerelle ensuite.
+- **La zone suivante** (§ 4.2 point 3) : à la fin d'une aspersion sur une
+  moitié de bloc, l'appli propose en une touche l'autre moitié, avec la même
+  dose (« Déplacez le matériel, puis B1 sud, 10 mm (même dose) »), sauf si
+  elle tourne ou a déjà été arrosée à l'aspersion le même jour ; « Plus
+  tard » la laisse. La zone suivante du planning du jour arrive avec la
+  Semaine.
+- **La Semaine**, en attendant le planning : une carte « Arrosages
+  d'aujourd'hui » dit ce qui a été arrosé au minuteur ce jour, hors
+  planning (§ 4.2 point 5) : en cours, fini, ou arrêté avec les mm notés.
+- **Écarts à la maquette** : la carte des arrosages du jour dans la
+  Semaine ; « Proposé : dose habituelle » plutôt qu'une part du jour (le
+  planning manque) ; les deux rouges de l'écran de fin, plus sombres que
+  ceux de la maquette, pour que le texte blanc se lise à 7:1 (charte,
+  § 7 bis) ; la durée à régler dans l'Horloge écrite en 40 px.

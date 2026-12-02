@@ -38,8 +38,8 @@ function estObjet(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-/** Des mm de 0 à `max`, au dixième près. */
-function estAuDixieme(x: unknown, max: number): x is number {
+/** Des mm de 0 à `max`, au dixième près (la même règle pour les mm d'un arrosage, src/metier/arrosages.ts). */
+export function estAuDixieme(x: unknown, max: number): x is number {
   if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > max) return false;
   const dixiemes = x * DIXIEMES_PAR_MM;
   return Math.abs(dixiemes - Math.round(dixiemes)) < TOLERANCE;

@@ -1,13 +1,14 @@
 /**
  * Les écrans de l'appli et leurs adresses (cahier des charges, § 6) : trois
- * onglets, Météo (l'accueil), Semaine et Compteurs, et les réglages derrière
- * l'engrenage. Chaque écran a son adresse, pour que le bouton « retour » du
- * téléphone ramène à l'écran précédent.
+ * onglets, Météo (l'accueil), Semaine et Compteurs, les réglages derrière
+ * l'engrenage, et « Irriguer maintenant » (§ 4.2). Chaque écran a son
+ * adresse, pour que le bouton « retour » du téléphone ramène à l'écran
+ * précédent.
  */
 import { useCallback, useEffect, useState } from 'preact/hooks';
 
 export type Onglet = 'meteo' | 'semaine' | 'compteurs';
-export type Ecran = Onglet | 'reglages';
+export type Ecran = Onglet | 'reglages' | 'irriguer';
 
 export const ONGLETS: readonly { ecran: Onglet; titre: string }[] = [
   { ecran: 'meteo', titre: 'Météo' },
@@ -20,6 +21,7 @@ export const ADRESSES: Readonly<Record<Ecran, string>> = {
   semaine: '/semaine',
   compteurs: '/compteurs',
   reglages: '/reglages',
+  irriguer: '/irriguer',
 };
 
 /** L'écran d'une adresse ; une adresse inconnue ouvre l'accueil. */

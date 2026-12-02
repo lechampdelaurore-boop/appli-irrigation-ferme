@@ -23,9 +23,9 @@ porteur ; tout écart se demande avant de commencer.
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
-| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
-| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo | ⬜ | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
+| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; reste l'alarme par la passerelle (seconde PR), puis l'essai sur le téléphone de François | Opus 5.5 · Max |
+| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | ⬜ | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -58,8 +58,12 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    et page Météo ; #13 : « Noter la pluie » et l'historique des
    précipitations).
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2 :
-   la suivante à coder.
-6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones.
+   en cours, en deux PR fusionnées l'une après l'autre (#14 : « Irriguer
+   maintenant », minuteurs multiples, arrêt plus tôt, fin dans l'appli ;
+   puis l'alarme par la passerelle). Le soir au programmateur passe à
+   l'étape 7, son rappel à l'étape 8 (D-022).
+6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones,
+   avec le soir au programmateur (D-022).
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
 8. **Étape 9** (exports et bilan).
 9. **Étape 10** (recette finale).
@@ -228,12 +232,41 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   Semaine (étape 7), le bandeau des alertes avec l'étape 8, l'export en
   tableur des pluies avec l'étape 9.
 
-### Étape 6 — Minuteur et alarme ⬜
+### Étape 6 — Minuteur et alarme 🟡 1re partie faite (#14), alarme par la passerelle à suivre
 
-- Contrat § 4.2, § 4.2 bis, § 4.2 ter : « Irriguer maintenant », durée = mm ÷
-  mm/h, plusieurs minuteurs ensemble, goutte-à-goutte cochés, liste du soir au
-  programmateur, règle nord/sud en aspersion (D-008), alarme par la passerelle
-  (D-004). Dépend de l'étape 2.
+- Contrat § 4.2 et § 4.2 ter : « Irriguer maintenant », durée = mm ÷
+  mm/h, plusieurs minuteurs ensemble, goutte-à-goutte cochés, règle nord/sud
+  en aspersion (D-008), alarme par la passerelle (D-004). Dépend de
+  l'étape 2. La liste du soir au programmateur (§ 4.2 bis) passe à
+  l'étape 7, qui la calcule à partir du planning ; son rappel de fin de
+  journée, une notification, à l'étape 8 (D-022).
+- **Fait (#14, D-022)** : « Irriguer maintenant », un gros bouton au-dessus
+  des onglets sur le téléphone, dans le menu sur l'ordinateur : aspersion
+  (une zone) ou goutte-à-goutte (plusieurs zones cochées, « Tout
+  sélectionner », la même dose ou zone par zone, un minuteur par zone
+  démarrés ensemble) ; la dose proposée dit d'où elle vient (la dose
+  habituelle, en attendant le planning) ; la durée et la fin avant le
+  départ ; rien ne démarre sans mm, sans mm/h ou au-delà de 24 heures, ni,
+  à l'aspersion, quand l'autre moitié du bloc tourne (sauf « Deux lignes
+  dans un bloc »). Une ligne par arrosage (collection `arrosages`), la fin
+  calculée, jamais écrite : noté fait à l'heure de fin, même appli fermée
+  (`src/metier/arrosages.ts`). Les minuteurs en cours sous la barre du haut,
+  sur les deux appareils ; « Arrêter plus tôt » par un appui long, les mm
+  du temps écoulé notés au dixième et le rappel d'arrêter aussi l'Horloge.
+  Sans passerelle reliée : « Réglez votre Horloge sur 1 h 40 » à chaque
+  départ. La fin sur l'appareil qui a démarré : l'appli ouverte sonne
+  (écran rouge, bip en boucle, vibration) jusqu'à « Arrêt » (« Arrêter
+  tout » quand plusieurs finissent ensemble), l'écran reste allumé ; une
+  fin remarquée plus tard est dite sans sonner ; puis la zone suivante en
+  une touche (l'autre moitié du bloc, même dose). Dans la Semaine, les
+  arrosages d'aujourd'hui, hors planning.
+- **Reste** : l'alarme par la passerelle (seconde PR) : le réglage de ce
+  qui sonne (l'Horloge, par défaut, D-004, ou la passerelle elle-même),
+  l'appel de la passerelle au départ et à l'arrêt plus tôt, son absence
+  dite à l'écran ; puis l'essai sur le téléphone de François (vraie
+  alarme écran verrouillé, appli fermée, sans réseau ; recette du contrat
+  § 8), une fois l'appli en ligne. Le choix final entre l'Horloge et la
+  sonnerie de la passerelle revient à François après son essai.
 
 ### Étape 7 — Planning de la semaine ⬜
 
@@ -241,12 +274,21 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   partagés entre les jours, cases « fait », semaine suivante avec échange
   nord/sud, reprise automatique (D-010), option « Proposer les mm » d'après la
   météo.
+- Contrat § 4.2 bis, venu de l'étape 6 (D-022) : « Ce soir, au
+  programmateur » (vannes dans l'ordre des zones, durées, total de la nuit,
+  avertissement doux au-delà d'une durée réglable, 6 h par défaut, B1 nord
+  puis B1 sud en deux passages), « Fait cette nuit ? » le lendemain matin,
+  « Faire de jour cette fois ». Avec le planning arrivent aussi, dans le
+  minuteur, la part du jour proposée, le « Démarrer » de la ligne du jour,
+  la coche de la ligne à la fin et la zone suivante du planning.
 
 ### Étape 8 — Alertes météo 🔶
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
-  entre dans l'horizon de 3 jours, bandeau à 7 jours. Petit Worker Cloudflare
+  entre dans l'horizon de 3 jours, bandeau à 7 jours. Le rappel facultatif
+  « Pensez au programmateur ce soir » (§ 4.2 bis, éteint par défaut) passe
+  par le même Worker (D-022). Petit Worker Cloudflare
   gratuit : **sa création demande le « vas-y » exprès du porteur**. Les seuils
   de gel sont ceux du module (`seuils-gel-cultures.md`) ; toute correction
   relève du porteur.

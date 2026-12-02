@@ -9,6 +9,7 @@
  * puis, à égalité exacte, sur l'identifiant de l'appareil, pour que les deux
  * appareils et le serveur tranchent tous de la même façon.
  */
+import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
 import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
 import { estReglageValide } from '../metier/reglages.ts';
@@ -42,6 +43,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   // La pluie notée au pluviomètre et la pluie prévue gardée la veille (étape 5, D-021) : une ligne par jour.
   [COLLECTION_PLUIES]: (id, valeur) => estPluieNoteeValide(id, valeur),
   [COLLECTION_PREVISIONS]: (id, valeur) => estPluiePrevueValide(id, valeur),
+  // Les arrosages au minuteur (étape 6, D-022) : un arrosage par ligne.
+  [COLLECTION_ARROSAGES]: (_id, valeur) => estArrosageValide(valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);

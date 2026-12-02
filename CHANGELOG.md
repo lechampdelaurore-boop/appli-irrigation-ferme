@@ -85,6 +85,19 @@ source détaillée commit par commit.
   pluie prévue, estimée et mesurée, jamais mélangées ; totaux des seuls
   jours connus (une pluie non notée n'est pas un zéro) ; graphique en
   bâtons, le chiffre d'un jour au toucher, et son tableau.
+- **Minuteur, première partie** (#14, D-022) : « Irriguer maintenant »,
+  un gros bouton au-dessus des onglets sur le téléphone, dans le menu sur
+  l'ordinateur ; à l'aspersion une zone, au goutte-à-goutte plusieurs zones
+  cochées, chacune avec son minuteur, démarrés ensemble ; durée = mm ÷ mm/h,
+  la dose proposée dit d'où elle vient ; nord et sud d'un même bloc jamais
+  ensemble à l'aspersion (sauf « Deux lignes dans un bloc »). Les minuteurs
+  en cours restent en vue sous la barre du haut, sur le téléphone et sur
+  l'ordinateur ; « Arrêter plus tôt » par un appui long, les mm du temps
+  écoulé notés. Allé au bout, l'arrosage est noté fait à son heure de fin,
+  même appli fermée. En attendant la passerelle : « Réglez votre Horloge
+  sur 1 h 40 » à chaque départ, et l'appli ouverte sonne à la fin jusqu'à
+  « Arrêt » (pas écran verrouillé) ; puis la zone suivante en une touche.
+  Dans la Semaine, les arrosages d'aujourd'hui.
 
 ### Corrigé
 

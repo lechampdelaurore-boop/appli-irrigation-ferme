@@ -10,13 +10,15 @@ import { useMagasin, useSynchro } from '../donnees/contexte.ts';
 import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
+import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
 import { ecrireJourDuMois } from '../metier/calendrier.ts';
 import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
 import { ecrireQuand } from '../metier/dates.ts';
 import { COLLECTION_PLUIES } from '../metier/pluie.ts';
 import { REGLAGES } from '../metier/reglages.ts';
+import { zoneParId } from '../metier/zones.ts';
 
-/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié », « Pluie notée du 1er décembre modifiée » : ce qui a changé, en mots. */
+/** « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié », « Arrosage de B1 nord arrêté plus tôt » : ce qui a changé, en mots. */
 function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
   if (r.collection === COLLECTION_RELEVES) {
@@ -26,6 +28,12 @@ function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === COLLECTION_PLUIES) {
     const jour = ecrireJourDuMois(`${r.id}T00:00`);
     return magasin.valeur(r.collection, r.id) === undefined ? `Pluie notée du ${jour} supprimée` : `Pluie notée du ${jour} modifiée`;
+  }
+  if (r.collection === COLLECTION_ARROSAGES) {
+    const arrosage = magasin.valeur(r.collection, r.id);
+    if (!estArrosageValide(arrosage)) return 'Un arrosage supprimé';
+    const nom = zoneParId(arrosage.zone)?.nom ?? arrosage.zone;
+    return arrosage.arreteLe === null ? `Arrosage de ${nom} modifié` : `Arrosage de ${nom} arrêté plus tôt`;
   }
   return `${r.id} modifié`;
 }
