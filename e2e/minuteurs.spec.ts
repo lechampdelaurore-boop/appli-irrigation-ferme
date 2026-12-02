@@ -280,6 +280,19 @@ test('à l’aspersion, nord et sud d’un bloc ne tournent jamais ensemble, sau
   expect(erreurs).toEqual([]);
 });
 
+test('un tunnel et un bloc fleurs démarrent à l’aspersion : sans autre moitié, rien ne les bloque', async ({ page }) => {
+  const erreurs = await regler(page, { [MM_H_BLOCS]: '6', 'mm/h : Aspersion du tunnel T2': '10' });
+  await demarrer(page, 'T2', '5', '30 min');
+  await demarrer(page, 'BF1', '1', '10 min');
+  await expect(minuteurs(page)).toContainText('2 minuteurs en cours');
+  await expect.poll(() => arrosagesGardes(page)).toHaveLength(2);
+  expect((await arrosagesGardes(page)).map((g) => [g.valeur.zone, g.valeur.facon, g.valeur.mm]).sort()).toEqual([
+    ['BF1', 'aspersion', 1],
+    ['T2', 'aspersion', 5],
+  ]);
+  expect(erreurs).toEqual([]);
+});
+
 test('le minuteur démarré sur le téléphone se voit et s’arrête sur l’ordinateur', async ({ browser }, info) => {
   test.skip(surTelephone(), 'les deux appareils sont simulés dans le même parcours');
   const { ordinateur, telephone } = await deuxAppareils(browser, fermeDEssai(info));
