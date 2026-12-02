@@ -170,3 +170,68 @@ describe('la copie dans l’appareil', () => {
     assert.match(magasin.erreur ?? '', /n’a pas pu être gardée/);
   });
 });
+
+describe('ce que le serveur rend à l’appareil', () => {
+  const AUTRE = 'a9e3d0c4-5b6f-4e1a-8c2d-3f4e5a6b7c8d';
+
+  async function ouvrirAvec(memoire = persistanceEnMemoire()) {
+    const magasin = await Magasin.ouvrir(memoire, 'téléphone', { horloge: () => MAINTENANT, nouvelIdentifiant: () => APPAREIL });
+    return { magasin, memoire };
+  }
+
+  it('une ligne plus récente venue d’ailleurs remplace la copie et retire la saisie en attente', async () => {
+    const { magasin, memoire } = await ouvrirAvec();
+    await magasin.modifier('reglages', 'surface-m2.B1n', 110);
+    const saisies = magasin.saisies;
+    const recente = ligne({ modifieLe: MAINTENANT + 1, valeur: 120, appareil: AUTRE, appareilNom: 'ordinateur' });
+    const remplacements = await magasin.appliquerDuServeur([recente], { 'synchro.curseur': 7 });
+    assert.deepEqual(remplacements, [{ avant: ligne(), apres: recente }]);
+    assert.equal(magasin.valeur('reglages', 'surface-m2.B1n'), 120);
+    assert.deepEqual(magasin.envoisEnAttente(), []);
+    assert.equal(magasin.saisies, saisies, 'une ligne venue du serveur n’est pas une saisie');
+    assert.deepEqual(memoire.contenu(), { lignes: [recente], envois: [], etat: [['appareil', APPAREIL], ['synchro.curseur', 7]] }, 'écrit d’un coup');
+  });
+
+  it('une ligne plus ancienne venue d’ailleurs ne change rien', async () => {
+    const { magasin } = await ouvrirAvec();
+    await magasin.modifier('reglages', 'surface-m2.B1n', 110);
+    const ancienne = ligne({ modifieLe: MAINTENANT - 1, valeur: 120, appareil: AUTRE, appareilNom: 'ordinateur' });
+    assert.deepEqual(await magasin.appliquerDuServeur([ancienne]), []);
+    assert.equal(magasin.valeur('reglages', 'surface-m2.B1n'), 110);
+    assert.equal(magasin.envoisEnAttente().length, 1, 'la saisie, plus récente, partira');
+  });
+
+  it('ne signale pas un remplacement qui ne change rien, ni une ligne qui n’était pas d’ici', async () => {
+    const { magasin } = await ouvrirAvec();
+    await magasin.modifier('reglages', 'surface-m2.B1n', 110);
+    const pareille = ligne({ modifieLe: MAINTENANT + 1, appareil: AUTRE, appareilNom: 'ordinateur' });
+    assert.deepEqual(await magasin.appliquerDuServeur([pareille]), [], 'même valeur');
+    const suivante = ligne({ modifieLe: MAINTENANT + 2, valeur: 130, appareil: AUTRE, appareilNom: 'ordinateur' });
+    assert.deepEqual(await magasin.appliquerDuServeur([suivante]), [], 'la ligne remplacée venait déjà de l’ordinateur');
+    assert.equal(magasin.valeur('reglages', 'surface-m2.B1n'), 130);
+  });
+
+  it('une saisie confirmée par le serveur quitte l’attente, sauf si elle a changé depuis l’envoi', async () => {
+    const { magasin, memoire } = await ouvrirAvec();
+    await magasin.modifier('reglages', 'surface-m2.B1n', 110);
+    await magasin.modifier('reglages', 'surface-m2.B1s', 100);
+    const envoyees = magasin.envoisEnAttente();
+    await magasin.modifier('reglages', 'surface-m2.B1s', 105);
+    await magasin.confirmerEnvois(envoyees);
+    assert.deepEqual(
+      magasin.envoisEnAttente().map((l) => [l.id, l.valeur]),
+      [['surface-m2.B1s', 105]],
+    );
+    assert.equal(memoire.contenu().envois.length, 1);
+  });
+
+  it('base du serveur recréée : toutes les lignes repartent', async () => {
+    const { magasin, memoire } = await ouvrirAvec();
+    await magasin.appliquerDuServeur([ligne({ appareil: AUTRE, appareilNom: 'ordinateur' }), ligne({ id: 'surface-m2.B1s', appareil: AUTRE, appareilNom: 'ordinateur' })]);
+    assert.deepEqual(magasin.envoisEnAttente(), []);
+    await magasin.remettreToutEnAttente({ 'synchro.base': 'nouvelle', 'synchro.curseur': 0 });
+    assert.equal(magasin.envoisEnAttente().length, 2);
+    assert.equal(memoire.contenu().envois.length, 2);
+    assert.equal(magasin.etat('synchro.base'), 'nouvelle');
+  });
+});

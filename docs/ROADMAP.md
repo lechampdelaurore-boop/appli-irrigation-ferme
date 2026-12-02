@@ -20,7 +20,7 @@ porteur ; tout écart se demande avant de commencer.
 | --- | --- | --- | --- |
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; restent serveur et synchronisation, ouverture sans réseau, export et import ; 🔶 « vas-y » exprès : base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; restent ouverture sans réseau, export et import ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | ⬜ | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | ⬜ | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, soir (programmateur), alarme via la passerelle | ⬜ | Opus 5.5 · Max |
@@ -44,10 +44,11 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    résultat se juge avant d'aller plus loin sur l'étape 6.
 3. **Étape 3**, après l'étape 1 (elle en dépend) : en cours, par petites PR
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
-   l'appareil ; puis serveur et synchronisation, ouverture sans réseau, export
-   et import d'un fichier). La base du serveur, la reprise du matériel et le
-   stockage des sauvegardes attendent le « vas-y » exprès du porteur : le code
-   qui s'en sert est préparé sans rien créer sur Cloudflare.
+   l'appareil ; #6 : serveur et synchronisation ; puis ouverture sans réseau,
+   export et import d'un fichier). La création de la base du serveur, la
+   reprise du matériel et le stockage des sauvegardes attendent le « vas-y »
+   exprès du porteur : le code qui s'en sert est préparé sans rien créer sur
+   Cloudflare.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
    une seule étape de code à la fois.
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2.
@@ -133,10 +134,18 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   l'appli et au futur serveur (`src/metier/reglages.ts`,
   `src/donnees/lignes.ts`) ; copie dans l'appareil (IndexedDB) et saisies
   mises en attente d'envoi (`src/donnees/magasin.ts`).
-- **Reste** : serveur et synchronisation (trois règles du § 7), ouverture sans
-  réseau, export et import d'un fichier. **🔶 « vas-y » exprès** : création de
-  la base du serveur sur Cloudflare, reprise du matériel et des mm/h depuis le
-  module, stockage des sauvegardes automatiques.
+- **Fait (#6, D-014)** : le serveur des adresses `/api/*` et la base de la
+  ferme (Durable Object SQLite), essayés en local ; la synchronisation en
+  arrière-plan, avec les règles a et b du § 7 (la règle c, l'alarme, ne
+  dépend d'aucun réseau) ; « Hors réseau », « Connexion expirée » et « Se
+  reconnecter », « modifié sur l'ordinateur à 18 h 12 ». La base n'est pas
+  créée sur Cloudflare : sans elle, l'appli dit « Le serveur n'est pas encore
+  en service » et garde tout dans l'appareil.
+- **Reste** : ouverture sans réseau, export et import d'un fichier, « Fermer
+  la session » (avec la connexion par code). **🔶 « vas-y » exprès** :
+  création de la base du serveur sur Cloudflare (une petite PR remonte la
+  liaison `FERME` dans `wrangler.jsonc`, D-014), reprise du matériel et des
+  mm/h depuis le module, stockage des sauvegardes automatiques.
 - **Arrivent avec leur étape** : le bouton « Irriguer maintenant » (étape 6)
   et les rubriques des réglages propres aux autres étapes (météo, semaine,
   alertes, programmateur, alarme, exports).

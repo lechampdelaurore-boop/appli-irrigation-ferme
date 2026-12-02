@@ -31,9 +31,28 @@ source détaillée commit par commit.
   doses habituelles par matériel (inconnus « — » au départ), « Deux lignes
   dans un bloc » ; saisies vérifiées, gardées dans l'appareil et mises en
   attente d'envoi au serveur.
+- **Serveur et synchronisation, préparés** (#6, D-014) : un petit serveur pour
+  les seules adresses `/api/*` et la base de la ferme (Durable Object
+  SQLite), essayés en local ; synchronisation en arrière-plan entre le
+  téléphone et l'ordinateur (une saisie n'est jamais perdue ; la plus récente
+  gagne, ligne par ligne, et l'appli le dit) ; « Hors réseau », « Connexion
+  expirée » et « Se reconnecter ». La base n'est pas encore créée sur
+  Cloudflare : elle attend le « vas-y » du porteur, et l'appli dit d'ici là
+  « Le serveur n'est pas encore en service ».
+
+### Corrigé
+
+- **Écran redessiné même après un changement très rapide** (#6) : un
+  changement survenu entre l'affichage et le début de l'écoute (un échange
+  avec le serveur fini en quelques millièmes de seconde, au démarrage)
+  n'était pas montré ; l'écran le voit désormais aussitôt.
 
 ### Sécurité
 
+- **Serveur gardé** (#6, D-014) : seules les demandes venues de l'appli
+  elle-même et passées par la connexion par code (Cloudflare Access) sont
+  servies ; 120 demandes par minute au plus ; corps borné et vérifié ;
+  réponses jamais mises en cache, sans détail technique.
 - **Journal du déploiement filtré** (#3, D-011) : `scripts/deployer.sh`
   masque l'identifiant du compte Cloudflare et toute adresse électronique dans
   le journal public du job, recopie une erreur de déploiement dans une

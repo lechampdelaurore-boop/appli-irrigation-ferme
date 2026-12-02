@@ -18,5 +18,5 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "e2e", "scripts", "*.ts"]
+  "include": ["src", "serveur", "tests", "e2e", "scripts", "*.ts"]
 }

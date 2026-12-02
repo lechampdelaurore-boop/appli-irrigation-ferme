@@ -25,3 +25,10 @@ export function ecrireHeure(date: Date): string {
 export function capitale(texte: string): string {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
+
+/** « à 18 h 12 » le jour même, « le mardi 1 décembre à 18 h 12 » un autre jour. */
+export function ecrireQuand(heure: Date, maintenant: Date): string {
+  const aLHeure = `à ${ecrireHeure(heure)}`;
+  const jour = ecrireJour(heure);
+  return jour === ecrireJour(maintenant) ? aLHeure : `le ${jour} ${aLHeure}`;
+}

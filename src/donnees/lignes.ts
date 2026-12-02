@@ -39,6 +39,18 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
 
+/**
+ * Version des règles de validation : à augmenter quand une validation
+ * s'élargit (une valeur jusque-là refusée devient permise). Avec la liste des
+ * collections, elle dit à un appareil mis à jour de relire tout le serveur,
+ * pour prendre les lignes que son ancienne version avait laissées de côté.
+ */
+const VERSION_DES_REGLES = 1;
+export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
+
+/** Au plus autant de lignes par envoi et par réception : des échanges courts. */
+export const LIGNES_PAR_ECHANGE = 500;
+
 /** Clé unique d'une ligne, pour les tables en mémoire. */
 export function cleDeLigne(collection: string, id: string): string {
   return `${collection}\u0000${id}`;

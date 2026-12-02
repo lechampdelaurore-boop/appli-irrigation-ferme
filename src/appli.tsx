@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useMagasin } from './donnees/contexte.ts';
 import { EcranCompteurs, EcranMeteo, EcranSemaine } from './ecrans/onglets.tsx';
 import { EcranReglages } from './ecrans/reglages.tsx';
+import { BandeauConnexion, BandeauRemplacements, PastilleHorsReseau } from './ecrans/synchro.tsx';
 import { Icone, type NomIcone } from './icones.tsx';
 import { capitale, ecrireHeure, ecrireJour } from './metier/dates.ts';
 import { MILLISECONDES_PAR_MINUTE } from './metier/temps.ts';
@@ -82,6 +83,7 @@ export function Appli() {
                 <Icone nom="retour" />
               </button>
               <h1 class="haut-titre">Réglages</h1>
+              <PastilleHorsReseau />
             </>
           ) : (
             <>
@@ -92,6 +94,7 @@ export function Appli() {
                 </span>
                 <span class="haut-ordinateur">{`${capitale(ecrireJour(maintenant))}, ${ecrireHeure(maintenant)}`}</span>
               </p>
+              <PastilleHorsReseau />
               <button type="button" class="bouton-icone haut-telephone" aria-label="Réglages" onClick={() => aller('reglages')}>
                 <Icone nom="reglages" />
               </button>
@@ -106,6 +109,8 @@ export function Appli() {
         )}
 
         <main class="page">
+          <BandeauConnexion />
+          <BandeauRemplacements />
           {ecran === 'meteo' && <EcranMeteo ouvrirReglages={() => aller('reglages')} />}
           {ecran === 'semaine' && <EcranSemaine />}
           {ecran === 'compteurs' && <EcranCompteurs />}
