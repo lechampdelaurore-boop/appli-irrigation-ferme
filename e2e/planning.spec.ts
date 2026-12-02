@@ -159,12 +159,17 @@ test('décocher une zone efface ses jours, et « Annuler » les remet ; une zone
   const alerte = page.locator('.bandeau.attention');
   await expect(alerte).toContainText('1 zone cochée sans jour : BF2 (aspersion). Sans jour, une zone n’est pas arrosée.');
   await expect(page.getByRole('heading', { level: 2, name: 'Aujourd’hui, mardi 1er décembre' })).toBeVisible();
-  const mardi = page.getByRole('region', { name: 'Mardi 1er décembre' });
-  await expect(mardi).toContainText('B1 nord');
-  await expect(mardi).toContainText('Aspersion de nuit · 6 mm · 1 h 00');
-  await expect(page.getByRole('region', { name: 'Jeudi 3 décembre' })).toContainText('Aspersion de nuit · 6 mm · 1 h 00');
+  // Aujourd'hui, B1 nord est arrosée ce soir, au programmateur (§ 4.2 bis).
+  const soir = page.getByRole('region', { name: 'Ce soir, au programmateur' });
+  await expect(soir).toContainText('B1 nord');
+  await expect(soir).toContainText('Aspersion de nuit');
+  await expect(soir).toContainText('6 mm · 1 h 00');
+  const jeudi = page.getByRole('region', { name: 'Jeudi 3 décembre' });
+  await expect(jeudi).toContainText('B1 nord');
+  await expect(jeudi).toContainText('6 mm');
   await expect(page.getByRole('region', { name: 'Lundi 30 novembre' })).toContainText('Rien de prévu.');
-  await expect(page.getByRole('heading', { level: 2, name: 'Jours passés' })).toBeVisible();
+  // Sur le téléphone, les jours suivants puis les jours passés ; sur l'ordinateur, les sept jours en colonnes.
+  await expect(page.getByRole('heading', { level: 2, name: surTelephone() ? 'Jours passés' : 'Les sept jours' })).toBeVisible();
 
   await alerte.getByRole('button', { name: 'Choisir les jours' }).click();
   await expect(listes(page).getByRole('button', { name: 'Aspersion', exact: true })).toHaveAttribute('aria-pressed', 'true');

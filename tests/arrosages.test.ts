@@ -10,7 +10,6 @@ import { arreterPlusTot, arrosagesGardes, demarrerArrosages, finsVues, lecteurDe
 import { lireLigne } from '../src/donnees/lignes.ts';
 import { Magasin, persistanceEnMemoire } from '../src/donnees/magasin.ts';
 import {
-  arrosagesDuJour,
   arrosagesEnCours,
   autreMoitie,
   avancement,
@@ -23,6 +22,7 @@ import {
   etatDe,
   finDe,
   finsAMontrer,
+  jourDeLArrosage,
   lireDeuxLignes,
   lireLesMm,
   messageDuRefus,
@@ -102,6 +102,14 @@ describe('durée, fin et validation d’un arrosage', () => {
     for (const debut of [0, -5, DEBUT + 0.5]) assert.equal(estArrosageValide(arrosage({ debut })), false, `début ${debut}`);
     for (const arreteLe of [DEBUT - 1, finDe(arrosage()), DEBUT + 0.5]) assert.equal(estArrosageValide(arrosage({ arreteLe })), false, `arrêt ${arreteLe}`);
     assert.equal(estArrosageValide({ ...arrosage(), arreteLe: '15 h' }), false);
+  });
+
+  it('accepte le jour du planning d’une ligne d’un jour passé de la même semaine, rien d’autre (D-025)', () => {
+    // Départ le mercredi 2 décembre ; la semaine va du lundi 30 novembre au dimanche 6 décembre.
+    for (const jour of ['2026-11-30', '2026-12-01']) assert.ok(estArrosageValide(arrosage({ jour })), jour);
+    for (const jour of ['2026-12-02', '2026-12-03', '2026-11-29', '2026-11-31', '30/11', 20261130]) {
+      assert.equal(estArrosageValide({ ...arrosage(), jour }), false, `jour ${jour}`);
+    }
   });
 
   it('la même validation garde les lignes de l’appareil et du serveur', () => {
@@ -249,14 +257,11 @@ describe('les minuteurs en cours, ceux du jour, les fins à montrer et à faire 
     );
   });
 
-  it('les arrosages d’un jour à la ferme, d’après l’heure de départ', () => {
+  it('le jour d’un arrosage : celui de son départ, à la ferme, ou le jour du planning noté (D-025)', () => {
     const minuit = Date.UTC(2026, 11, 1, 23, 30);
-    const jour = [range('nuit', { debut: minuit }), range('apres-midi'), range('veille', { debut: minuit - 2 * HEURE })];
-    assert.deepEqual(
-      arrosagesDuJour(jour, '2026-12-02').map((r) => r.id),
-      ['nuit', 'apres-midi'],
-      '0 h 30 à la ferme compte le 2 décembre',
-    );
+    assert.equal(jourDeLArrosage(arrosage({ debut: minuit })), '2026-12-02', '0 h 30 à la ferme compte le 2 décembre');
+    assert.equal(jourDeLArrosage(arrosage({ debut: minuit - 2 * HEURE })), '2026-12-01');
+    assert.equal(jourDeLArrosage(arrosage({ debut: minuit, jour: '2026-11-30' })), '2026-11-30', 'une ligne d’un jour passé, démarrée depuis « zones d’hier »');
   });
 
   it('montre les fins de cet appareil, allées au bout depuis moins de 12 heures, pas encore vues', () => {

@@ -1,17 +1,21 @@
 /**
  * Ce qui relie les écrans des arrosages au minuteur et à la passerelle
  * (cahier des charges, § 4.2 ; maquette version 17 ; D-022, D-023) :
- * démarrer, depuis « Irriguer maintenant » ou depuis la zone suivante
- * proposée à la fin, et les feuilles qui suivent un départ, un arrêt plus
- * tôt, ou le retour de Chrome quand la passerelle n'est pas installée. Elles
- * sont montrées par l'appli, par-dessus l'écran où l'on revient.
+ * démarrer, depuis « Irriguer maintenant », depuis une ligne du planning
+ * (D-025) ou depuis la zone suivante proposée à la fin, et les feuilles qui
+ * suivent un départ, un arrêt plus tôt, ou le retour de Chrome quand la
+ * passerelle n'est pas installée. Elles sont montrées par l'appli,
+ * par-dessus l'écran où l'on revient.
  */
 import { createContext } from 'preact';
 import { useContext, useEffect } from 'preact/hooks';
 import { demarrerArrosages, lecteurDesReglages, passerSansPasserelle } from '../donnees/arrosages.ts';
+import { lignesDeLaSemaine } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
-import { dureeDe, ecrireMmDArrosage, finDe, mmArroses, type ArrosageRange, type Depart } from '../metier/arrosages.ts';
+import { dureeDe, ecrireMmDArrosage, finDe, jourDeLArrosage, mmArroses, type ArrosageRange, type Depart } from '../metier/arrosages.ts';
+import { lundiDe } from '../metier/calendrier.ts';
+import { idDeLaLigne } from '../metier/cases.ts';
 import { ecrireHeure } from '../metier/dates.ts';
 import { ecrireDuree } from '../metier/duree.ts';
 import { lienMinuteur, lireLeSecours } from '../metier/passerelle.ts';
@@ -32,7 +36,8 @@ export type FeuilleDArrosage =
 
 export const MontrerFeuilleContexte = createContext<(feuille: FeuilleDArrosage) => void>(() => undefined);
 
-export type DepartPret = Extract<Depart, { ok: true }>;
+/** Un départ prêt ; `jour` : la ligne d'un jour passé de la semaine pour laquelle il compte (D-025). */
+export type DepartPret = Extract<Depart, { ok: true }> & { jour?: string };
 
 /** La page où l'on télécharge la passerelle (pré-versions GitHub du dépôt, passerelle-android/README.md). */
 const ADRESSE_DE_LA_PASSERELLE = 'https://github.com/lechampdelaurore-boop/appli-irrigation-ferme/releases';
@@ -54,7 +59,7 @@ export function useDemarrer(): (departs: readonly DepartPret[], puis?: () => Pro
     const choix = sonnerieChoisie(lecteurDesReglages(magasin));
     const android = surAndroid();
     const alarme = choix !== 'sans-passerelle' && android ? choix : 'sans-passerelle';
-    const demandes = departs.map((d) => ({ zone: d.zone.id, facon: d.facon, mm: d.mm, mmParHeure: d.mmParHeure }));
+    const demandes = departs.map((d) => ({ zone: d.zone.id, facon: d.facon, mm: d.mm, mmParHeure: d.mmParHeure, jour: d.jour }));
     const ranges = await demarrerArrosages(magasin, demandes, alarme, Date.now());
     await puis?.();
     if (alarme === 'sans-passerelle') {
@@ -166,16 +171,24 @@ function RappelDeLAlarme({ arrete, passerelleAppelee }: { arrete: ArrosageRange;
   );
 }
 
-/** « Arrêter plus tôt » : les mm notés, et ce qu'il reste à faire de l'alarme (§ 4.2, étage D). */
+/**
+ * « Arrêter plus tôt » : les mm notés, ce que devient la ligne du planning
+ * (§ 4.4), et ce qu'il reste à faire de l'alarme (§ 4.2, étage D).
+ */
 function FeuilleArrete({ arrete, passerelleAppelee, fermer }: { arrete: ArrosageRange; passerelleAppelee: boolean; fermer: () => void }) {
+  const magasin = useMagasin();
   const { arrosage } = arrete;
   const notes = mmArroses(arrosage, arrosage.arreteLe ?? Date.now()) ?? 0;
+  const jour = jourDeLArrosage(arrosage);
+  const id = idDeLaLigne(jour, arrosage.facon, arrosage.zone);
+  const aSaLigne = lignesDeLaSemaine(magasin, lundiDe(jour), Date.now()).some((l) => l.ligne.id === id);
   return (
     <Feuille titre={`${nomDe(arrete)} arrêté plus tôt`} fermer={fermer}>
       <p>
         <b>{`${ecrireMmDArrosage(notes)} mm notés`}</b>
         {` sur ${ecrireMmDArrosage(arrosage.mm)} mm demandés.`}
       </p>
+      {aSaLigne && <p class="sous">La ligne du planning n’est pas cochée : vous pourrez démarrer le reste, ou la cocher si cela suffit.</p>}
       <RappelDeLAlarme arrete={arrete} passerelleAppelee={passerelleAppelee} />
       <button type="button" class="bouton principal grand" onClick={fermer}>
         C’est fait

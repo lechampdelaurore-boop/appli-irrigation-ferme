@@ -6,7 +6,7 @@
  * part au serveur comme toute saisie (§ 7), l'autre appareil voit donc les
  * minuteurs en cours.
  */
-import { COLLECTION_ARROSAGES, etatDe, estArrosageValide, vusAGarder, type Alarme, type Arrosage, type ArrosageRange } from '../metier/arrosages.ts';
+import { COLLECTION_ARROSAGES, etatDe, estArrosageValide, jourANoter, vusAGarder, type Alarme, type Arrosage, type ArrosageRange } from '../metier/arrosages.ts';
 import type { Facon } from '../metier/reglages.ts';
 import type { Magasin } from './magasin.ts';
 
@@ -25,8 +25,12 @@ export function lecteurDesReglages(magasin: Magasin): (cle: string) => unknown {
   return (cle) => magasin.valeur('reglages', cle);
 }
 
-/** Ce qu'il faut pour démarrer une zone : les mm et le mm/h sont déjà vérifiés (preparerDepart). */
-export type DemandeDeDepart = { zone: string; facon: Facon; mm: number; mmParHeure: number };
+/**
+ * Ce qu'il faut pour démarrer une zone : les mm et le mm/h sont déjà
+ * vérifiés (preparerDepart). `jour` : la ligne d'un jour passé de la
+ * semaine pour laquelle l'arrosage compte (D-025).
+ */
+export type DemandeDeDepart = { zone: string; facon: Facon; mm: number; mmParHeure: number; jour?: string };
 
 /** Démarre des arrosages ensemble, à la même heure (§ 4.2 ter) ; rend ce qui a été gardé. */
 export async function demarrerArrosages(
@@ -36,11 +40,11 @@ export async function demarrerArrosages(
   maintenant: number,
   nouvelIdentifiant: () => string = () => crypto.randomUUID(),
 ): Promise<ArrosageRange[]> {
-  const ranges = demandes.map((demande): ArrosageRange => ({
-    id: nouvelIdentifiant(),
-    arrosage: { zone: demande.zone, facon: demande.facon, mm: demande.mm, mmParHeure: demande.mmParHeure, debut: maintenant, arreteLe: null, alarme },
-    appareil: magasin.appareil.id,
-  }));
+  const ranges = demandes.map((demande): ArrosageRange => {
+    const arrosage: Arrosage = { zone: demande.zone, facon: demande.facon, mm: demande.mm, mmParHeure: demande.mmParHeure, debut: maintenant, arreteLe: null, alarme };
+    const jour = jourANoter(demande.jour, maintenant);
+    return { id: nouvelIdentifiant(), arrosage: jour === undefined ? arrosage : { ...arrosage, jour }, appareil: magasin.appareil.id };
+  });
   await Promise.all(ranges.map((r) => magasin.modifier(COLLECTION_ARROSAGES, r.id, r.arrosage)));
   return ranges;
 }

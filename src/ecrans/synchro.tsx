@@ -11,7 +11,8 @@ import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
 import { COLLECTION_ARROSAGES, estArrosageValide, nomDeLaFacon } from '../metier/arrosages.ts';
-import { ecrireJourDuMois } from '../metier/calendrier.ts';
+import { ecrireJourDuMois, ecrireJourEtDate } from '../metier/calendrier.ts';
+import { COLLECTION_COCHES, lireIdDeLaLigne } from '../metier/cases.ts';
 import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
 import { ecrireQuand } from '../metier/dates.ts';
 import { COLLECTION_PLANNING, ecrireLaSemaine, lireIdDuPlan } from '../metier/planning.ts';
@@ -22,7 +23,8 @@ import { zoneParId } from '../metier/zones.ts';
 /**
  * « Réglage « … » modifié », « Relevé « Forage » du 6 juillet modifié »,
  * « Arrosage de B1 nord arrêté plus tôt », « Planning : B1 nord
- * (aspersion), semaine du 30 novembre, modifié » : ce qui a changé, en mots.
+ * (aspersion), semaine du 30 novembre, modifié », « Case « fait » : B1 nord
+ * (aspersion), mercredi 2 décembre, cochée » : ce qui a changé, en mots.
  */
 function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
@@ -45,6 +47,12 @@ function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
     if (!cle) return `${r.id} modifié`;
     const quoi = `Planning : ${cle.zone.nom} (${nomDeLaFacon(cle.facon).toLowerCase()}), ${ecrireLaSemaine(cle.lundi)}`;
     return magasin.valeur(r.collection, r.id) === undefined ? `${quoi}, zone décochée` : `${quoi}, modifié`;
+  }
+  if (r.collection === COLLECTION_COCHES) {
+    const cle = lireIdDeLaLigne(r.id);
+    if (!cle) return `${r.id} modifié`;
+    const quoi = `Case « fait » : ${cle.zone.nom} (${nomDeLaFacon(cle.facon).toLowerCase()}), ${ecrireJourEtDate(cle.jour)}`;
+    return magasin.valeur(r.collection, r.id) === undefined ? `${quoi}, décochée` : `${quoi}, cochée`;
   }
   return `${r.id} modifié`;
 }
