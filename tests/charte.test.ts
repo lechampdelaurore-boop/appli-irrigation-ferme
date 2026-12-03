@@ -59,6 +59,8 @@ const PAIRES: [string, string, number, string][] = [
   ['sur-anth', 'anth', TEXTE, 'texte de la barre du haut'],
   ['water-ink', 'water-bg', TEXTE, 'texte sur fond bleu eau'],
   ['ok-ink', 'card', TEXTE, 'texte de succès'],
+  ['ok-ink', 'bg', TEXTE, 'texte de succès sur la feuille (« Purgé », page Météo)'],
+  ['ok-ink', 'tile', TEXTE, 'bandeau « Circuit purgé » (alertes météo)'],
   ['warn-ink', 'warn-bg', TEXTE, 'texte d’attention'],
   ['warn-ink', 'card', TEXTE, 'volume à vérifier dans l’historique des relevés'],
   ['bad-ink', 'bad-bg', TEXTE, 'texte de danger'],
@@ -68,6 +70,7 @@ const PAIRES: [string, string, number, string][] = [
   ['sur-green', 'green', BOUTON, 'bouton principal'],
   ['green', 'green-bg', BOUTON, 'bouton secondaire'],
   ['green', 'card', BOUTON, 'bouton à contour vert'],
+  ['green', 'bg', BOUTON, 'bouton en forme de lien sur la feuille (« Cocher mes cultures en place »)'],
   ['prevue', 'card', GRAPHIQUE, 'barre « prévue » de l’historique des précipitations'],
 ];
 

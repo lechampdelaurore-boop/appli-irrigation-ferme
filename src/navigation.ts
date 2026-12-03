@@ -48,8 +48,13 @@ export function useNavigation() {
     return () => removeEventListener('popstate', suivre);
   }, []);
 
-  const aller = useCallback((cible: Ecran) => {
-    if (ADRESSES[cible] !== location.pathname) history.pushState(ETAT_APPLI, '', ADRESSES[cible]);
+  /**
+   * Ouvre un écran ; avec `ancre`, à une rubrique précise (« /reglages#alertes-gel »),
+   * que l'écran fait venir en vue (src/ecrans/reglages-alertes.tsx).
+   */
+  const aller = useCallback((cible: Ecran, ancre?: string) => {
+    const adresse = ancre ? `${ADRESSES[cible]}#${ancre}` : ADRESSES[cible];
+    if (adresse !== `${location.pathname}${location.hash}`) history.pushState(ETAT_APPLI, '', adresse);
     setEcran(cible);
     scrollTo(0, 0);
   }, []);

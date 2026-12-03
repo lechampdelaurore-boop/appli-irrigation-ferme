@@ -152,7 +152,9 @@ export function Appli() {
           <main class={ecran === 'meteo' || ecran === 'semaine' ? 'page page-large' : 'page'}>
             <BandeauConnexion />
             <BandeauRemplacements />
-            {ecran === 'meteo' && <EcranMeteo maintenant={maintenant} ouvrirReglages={() => aller('reglages')} ouvrirSemaine={() => aller('semaine')} />}
+            {ecran === 'meteo' && (
+              <EcranMeteo maintenant={maintenant} ouvrirReglages={() => aller('reglages')} ouvrirReglage={(ancre) => aller('reglages', ancre)} ouvrirSemaine={() => aller('semaine')} />
+            )}
             {ecran === 'semaine' && <EcranSemaine ouvrirBilan={() => aller('bilan')} />}
             {ecran === 'compteurs' && <EcranCompteurs />}
             {ecran === 'reglages' && <EcranReglages />}

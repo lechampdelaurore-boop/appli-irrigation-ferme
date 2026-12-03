@@ -1,8 +1,9 @@
 /**
  * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1, § 4.2,
- * § 4.2 bis et § 6) : mm/h et doses habituelles par matériel, surfaces des
- * zones, « Deux lignes dans ce bloc », commune de la météo, ce qui sonne à
- * la fin d'un arrosage, le repère de durée de la nuit au programmateur.
+ * § 4.2 bis, § 4.7 et § 6) : mm/h et doses habituelles par matériel,
+ * surfaces des zones, « Deux lignes dans ce bloc », commune de la météo, ce
+ * qui sonne à la fin d'un arrosage, le repère de durée de la nuit au
+ * programmateur, les alertes météo.
  * Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
@@ -11,6 +12,7 @@
  * Ce fichier est la seule source de ces règles : l'appli et le serveur
  * valident les réglages par les mêmes fonctions.
  */
+import { CULTURES_GEL, MICROCLIMAT_C, RAFALES_KM_H, SEUIL_PURGE_C, type CultureGel, type ReglagesDesAlertes } from './alertes.ts';
 import { estLieuValide, type Lieu } from './meteo.ts';
 import { BLOCS_B, SURFACES_PLAN_2026_M2, TUNNELS, ZONES, type Zone } from './zones.ts';
 
@@ -44,14 +46,20 @@ export const MM_PAR_HEURE_MAX = 200;
 export const DOSE_MM_MAX = 500;
 export const SURFACE_M2_MAX = 100_000;
 
-type Unite = 'mm/h' | 'mm' | 'm²' | 'h';
+type Unite = 'mm/h' | 'mm' | 'm²' | 'h' | '°C' | 'km/h';
 
 export type DefinitionNombre = {
   sorte: 'nombre';
   libelle: string;
   unite: Unite;
-  /** Valeur la plus grande acceptée ; toute valeur doit aussi être plus grande que 0. */
+  /** Valeur la plus petite acceptée ; sans elle, toute valeur doit être plus grande que 0. */
+  min?: number;
+  /** Valeur la plus grande acceptée. */
   max: number;
+  /** Les valeurs vont de `pas` en `pas` (de 0,5 °C en 0,5 °C, par exemple). */
+  pas?: number;
+  /** Le chiffre donné en exemple quand une saisie est refusée, s'il en faut un autre que 6,5 (ou 4,5 sous 0). */
+  exemple?: number;
   /** `null` : inconnue au départ, écrite « — ». */
   defaut: number | null;
   /** Vrai pour un réglage qui ne reste jamais vide : il garde sa valeur de départ tant qu'il n'est pas changé. */
@@ -99,6 +107,13 @@ export const CLE_REPERE_DE_NUIT = 'programmateur.repere-heures';
 /** Le repère de départ : 6 h (§ 4.2 bis) ; au plus une journée entière. */
 const REPERE_DE_NUIT_H = 6;
 const REPERE_DE_NUIT_MAX_H = 24;
+/** Les alertes météo (§ 4.7, D-031) : chaque alerte a son interrupteur, chaque culture sa case. */
+export const CLE_ALERTE_GEL = 'alertes.gel-cultures';
+export const cleCulture = (culture: CultureGel) => `alertes.culture.${culture.cle}`;
+export const CLE_MICROCLIMAT = 'alertes.microclimat';
+export const CLE_ALERTE_PURGE = 'alertes.purge';
+export const CLE_SEUIL_PURGE = 'alertes.purge-seuil';
+export const CLE_SEUIL_RAFALES = 'alertes.rafales-seuil';
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -136,7 +151,25 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
     CLE_REPERE_DE_NUIT,
     { sorte: 'nombre', libelle: 'durée de nuit au-delà de laquelle prévenir', unite: 'h', max: REPERE_DE_NUIT_MAX_H, defaut: REPERE_DE_NUIT_H, obligatoire: true },
   ],
+  // Les alertes météo (§ 4.7, D-031) : le gel des cultures et la purge allumés, aucune culture cochée, les rafales éteintes.
+  [CLE_ALERTE_GEL, { sorte: 'booleen', libelle: 'alerte de gel des cultures', defaut: true }],
+  ...CULTURES_GEL.map((c): [string, Definition] => [cleCulture(c), { sorte: 'booleen', libelle: `culture en place : ${minuscule(c.nom)}`, defaut: false }]),
+  [
+    CLE_MICROCLIMAT,
+    { sorte: 'nombre', libelle: 'microclimat de votre parcelle', unite: '°C', min: MICROCLIMAT_C.min, max: MICROCLIMAT_C.max, pas: MICROCLIMAT_C.pas, defaut: MICROCLIMAT_C.defaut, obligatoire: true },
+  ],
+  [CLE_ALERTE_PURGE, { sorte: 'booleen', libelle: 'rappel de purge du circuit d’eau', defaut: true }],
+  [CLE_SEUIL_PURGE, { sorte: 'nombre', libelle: 'seuil du rappel de purge', unite: '°C', min: SEUIL_PURGE_C.min, max: SEUIL_PURGE_C.max, defaut: SEUIL_PURGE_C.defaut, obligatoire: true }],
+  [CLE_SEUIL_RAFALES, { sorte: 'nombre', libelle: 'seuil des rafales de vent', unite: 'km/h', max: RAFALES_KM_H.max, exemple: RAFALES_KM_H.exemple, defaut: null }],
 ]);
+
+/** L'écart toléré par le calcul en virgule flottante, bien en dessous de tout pas. */
+const TOLERANCE_D_ARRONDI = 1e-9;
+
+/** Vrai quand `valeur` tombe sur un pas, à l'arrondi près (−1,5 °C pour un pas de 0,5 °C). */
+function surUnPas(valeur: number, pas: number): boolean {
+  return Math.abs(Math.round(valeur / pas) * pas - valeur) < TOLERANCE_D_ARRONDI;
+}
 
 /** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
 export function estReglageValide(cle: string, valeur: unknown): boolean {
@@ -146,12 +179,19 @@ export function estReglageValide(cle: string, valeur: unknown): boolean {
   if (definition.sorte === 'choix') return typeof valeur === 'string' && definition.choix.includes(valeur);
   if (valeur === null) return definition.sorte === 'lieu' || definition.obligatoire !== true;
   if (definition.sorte === 'lieu') return estLieuValide(valeur);
-  return typeof valeur === 'number' && Number.isFinite(valeur) && valeur > 0 && valeur <= definition.max;
+  if (typeof valeur !== 'number' || !Number.isFinite(valeur) || valeur > definition.max) return false;
+  if (definition.pas !== undefined && !surUnPas(valeur, definition.pas)) return false;
+  return definition.min === undefined ? valeur > 0 : valeur >= definition.min;
 }
+
+/** « −10 », « 5 », « 100 000 » : une borne ou un exemple d'un message, avec le vrai signe moins. */
+const ecrireBorne = (borne: number) => (borne < 0 ? `−${(-borne).toLocaleString('fr-FR')}` : borne.toLocaleString('fr-FR'));
 
 /** Le message qui explique une saisie refusée, dans les mots de l'écran. */
 export function messageDeRefus(definition: DefinitionNombre): string {
-  return `Écrivez un nombre plus grand que 0, jusqu’à ${definition.max.toLocaleString('fr-FR')} ${definition.unite}, par exemple 6,5.`;
+  const { min, max, unite, exemple } = definition;
+  if (min !== undefined) return `Écrivez un nombre de ${ecrireBorne(min)} à ${ecrireBorne(max)} ${unite}, par exemple ${exemple === undefined ? '4,5' : ecrireBorne(exemple)}.`;
+  return `Écrivez un nombre plus grand que 0, jusqu’à ${ecrireBorne(max)} ${unite}, par exemple ${exemple === undefined ? '6,5' : ecrireBorne(exemple)}.`;
 }
 
 /**
@@ -193,4 +233,21 @@ export function repereDeNuitHeures(lire: (cle: string) => unknown): number {
 export function sonnerieChoisie(lire: (cle: string) => unknown): Sonnerie {
   const valeur = valeurDuReglage(CLE_SONNERIE, lire);
   return SONNERIES.find((sonnerie) => sonnerie === valeur) ?? SONNERIE_PAR_DEFAUT;
+}
+
+/** Les réglages de la rubrique « Alertes météo » (§ 4.7, D-031), tels que les alertes les lisent. */
+export function reglagesDesAlertes(lire: (cle: string) => unknown): ReglagesDesAlertes {
+  const nombre = (cle: string, defaut: number) => {
+    const valeur = valeurDuReglage(cle, lire);
+    return typeof valeur === 'number' ? valeur : defaut;
+  };
+  const seuilRafales = valeurDuReglage(CLE_SEUIL_RAFALES, lire);
+  return {
+    gelCultures: valeurDuReglage(CLE_ALERTE_GEL, lire) === true,
+    cultures: new Set(CULTURES_GEL.filter((c) => valeurDuReglage(cleCulture(c), lire) === true).map((c) => c.cle)),
+    microclimatC: nombre(CLE_MICROCLIMAT, MICROCLIMAT_C.defaut),
+    purge: valeurDuReglage(CLE_ALERTE_PURGE, lire) === true,
+    seuilPurgeC: nombre(CLE_SEUIL_PURGE, SEUIL_PURGE_C.defaut),
+    seuilRafalesKmH: typeof seuilRafales === 'number' ? seuilRafales : null,
+  };
 }

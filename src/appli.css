@@ -328,7 +328,8 @@
   gap: var(--e1);
 }
 
-.liste-surfaces {
+.liste-surfaces,
+.liste-cultures {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2px;
@@ -421,7 +422,8 @@
   color: var(--bad-ink);
 }
 
-.bandeau.erreur {
+.bandeau.erreur,
+.bandeau.alerte {
   background: var(--bad-bg);
   color: var(--bad-ink);
 }
@@ -1011,7 +1013,8 @@ body:has(.feuille[open]) {
     box-shadow: var(--shadow);
   }
 
-  .liste-surfaces {
+  .liste-surfaces,
+  .liste-cultures {
     grid-template-columns: 1fr 1fr;
     column-gap: var(--e5);
   }
@@ -2216,4 +2219,78 @@ body:has(.feuille[open]) {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
+}
+
+/* ===== Alertes météo (§ 4.7 ; maquette version 17, page Météo et réglages ; D-031) ===== */
+
+/* Une ligne d'alerte : son texte ouvre son réglage ; « Purgé » à côté pour la purge */
+.ligne-d-alerte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  align-items: center;
+}
+
+.texte-d-alerte {
+  flex: 1 1 200px;
+  min-height: var(--cible);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.texte-d-alerte u {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Un bouton qui se lit comme un lien, dans une phrase */
+.bouton-lien {
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* « Circuit purgé » : une chose faite, en vert pâle */
+.bandeau.fait {
+  background: var(--tile);
+  color: var(--ok-ink);
+}
+
+/* Les sous-rubriques de la rubrique « Alertes météo », que le bandeau de la Météo fait venir sous la barre du haut */
+.sous-rubrique {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(56px + var(--e3));
+}
+
+/* Le curseur de microclimat : sur toute la largeur, sans le cadre d'un champ */
+.champ input[type="range"] {
+  min-height: var(--cible);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--green);
+}
+
+.seuil-confirme {
+  align-self: center;
+  font: 700 1.25rem/1.2 var(--f-ui);
+  font-variant-numeric: tabular-nums;
 }
