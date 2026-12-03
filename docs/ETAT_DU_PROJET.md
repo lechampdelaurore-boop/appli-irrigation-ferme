@@ -599,6 +599,20 @@ projet la met à jour.
   rappel du soir de bout en bout et la pastille ; poids : 83,6 Ko hors
   polices) et Lighthouse mobile (performance 100, accessibilité 100, sur
   la page d’accueil).
+  La PR #32 rejoue en local les mêmes contrôles (tests : 619, dont 17
+  nouveaux : les copies sur une base SQLite en mémoire, les adresses, la
+  lecture et la restauration par l'appli branchée sur le serveur de test ;
+  parcours navigateur : 212 réussis, 12 sautés et 2 échoués, lancés vers
+  23 h 27, dont 4 nouveaux, réussis : la copie de la semaine,
+  « Sauvegarder maintenant » et « Restaurer cette copie » de bout en bout
+  avec le serveur local et sa vraie base, et sans réseau. Les 2 échecs
+  sont un parcours plus ancien, « Arrêter plus tôt », sur les deux
+  appareils : son horloge simulée part de l'heure réelle et avance de
+  34 minutes, si bien que, lancé entre 23 h 26 et minuit, il cherche
+  l'arrosage sous le lendemain ; relancé à 0 h 01, il réussit sur les deux.
+  Poids : 85,4 Ko hors polices ; l'essai à blanc du déploiement montre
+  toujours la seule liaison de la base) et Lighthouse mobile
+  (performance 100, accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
   injoignable depuis la machine de l'assistant) ; le squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
