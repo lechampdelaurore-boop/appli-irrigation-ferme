@@ -590,7 +590,8 @@ body:has(.feuille[open]) {
   list-style: none;
 }
 
-.releve {
+.releve,
+.copie-gardee {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--e2);
@@ -599,11 +600,13 @@ body:has(.feuille[open]) {
   border-bottom: 1px solid #eee;
 }
 
-.releve:last-child {
+.releve:last-child,
+.copie-gardee:last-child {
   border-bottom: 0;
 }
 
-.releve-titre {
+.releve-titre,
+.copie-gardee b {
   font: 700 1.0625rem/1.3 var(--f-ui);
 }
 

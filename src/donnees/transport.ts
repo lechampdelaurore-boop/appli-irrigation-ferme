@@ -1,7 +1,8 @@
 /**
  * Les échanges avec le serveur (serveur/api.ts) : la synchronisation des
- * lignes et les notifications des alertes (D-035), et la raison d'un échec
- * dite en mots simples à l'écran.
+ * lignes, les notifications des alertes (D-035) et la sauvegarde
+ * automatique (D-040), et la raison d'un échec dite en mots simples à
+ * l'écran.
  *
  * Quand la connexion par code a expiré, Cloudflare Access répond par un
  * renvoi vers sa page de connexion : la demande ne le suit pas
@@ -103,5 +104,23 @@ export function transportDesNotifications(recuperer: typeof fetch = (...a) => fe
     desabonner: (adresse) => poster(recuperer, '/api/notifications/desabonnement', { adresse }),
     essayer: (adresse) => poster(recuperer, '/api/notifications/essai', { adresse }),
     envoyees: () => echanger(recuperer, '/api/notifications/envoyees'),
+  };
+}
+
+/** Les copies de la sauvegarde automatique (D-040) ; les réponses du serveur, encore à vérifier. */
+export interface TransportDesCopies {
+  /** Les copies gardées par le serveur. */
+  copies(): Promise<unknown>;
+  /** « Sauvegarder maintenant ». */
+  sauvegarder(): Promise<unknown>;
+  /** Un paquet des données de la copie `numero`, après la ligne `depuis`. */
+  lignesDeLaCopie(numero: number, depuis: number): Promise<unknown>;
+}
+
+export function transportDesCopies(recuperer: typeof fetch = (...a) => fetch(...a)): TransportDesCopies {
+  return {
+    copies: () => echanger(recuperer, '/api/sauvegardes'),
+    sauvegarder: () => poster(recuperer, '/api/sauvegardes/maintenant', {}),
+    lignesDeLaCopie: (numero, depuis) => echanger(recuperer, `/api/sauvegardes/copie?numero=${numero}&depuis=${depuis}`),
   };
 }

@@ -223,9 +223,19 @@ source détaillée commit par commit.
 - **Pastille « notification envoyée »** (#31, D-039) : sur le bandeau
   rouge de la page Météo, quand le serveur dit avoir notifié toutes ses
   alertes, à ce téléphone ou à l'ordinateur.
+- **Sauvegarde automatique** (#32, D-040) : une copie de toutes les
+  données par semaine, faite par le serveur dans la base de la ferme
+  (rien de créé sur Cloudflare), les 8 dernières gardées. Dans les
+  réglages, carte « Sauvegarde automatique » : la date de la dernière
+  copie, « Sauvegarder maintenant », et « Les N copies gardées », chacune
+  avec « Restaurer cette copie », qui remplace toutes les données, après
+  confirmation, sur les deux appareils, comme l'import d'un fichier.
 
 ### Modifié
 
+- **Carte « Fichiers et tableurs »** (#32, D-040) : « La copie
+  automatique protège déjà d'un téléphone perdu ; le fichier protège
+  d'une erreur », comme la maquette.
 - **Bouton des réglages redessiné** (#30, D-038) : trois curseurs au lieu
   de la roue dentée, dans la barre du haut du téléphone, dans le menu de
   l'ordinateur et dans « Choisir la commune » ; choix du porteur après son

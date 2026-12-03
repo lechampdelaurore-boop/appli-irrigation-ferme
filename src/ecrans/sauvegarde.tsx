@@ -139,7 +139,10 @@ export function CarteFichiers() {
       </button>
       <input ref={champ} type="file" accept=".json,application/json" hidden onChange={(evenement) => void lire(evenement)} />
       <p class="sous">{`${ecrireLeDernierFichier(dernierExport(magasin), new Date())} Rappel une fois par mois, sur la page Météo.`}</p>
-      <p class="sous">Le fichier protège d’une erreur : gardez-le en lieu sûr. L’importer remplace toutes les données de l’appli, après confirmation.</p>
+      <p class="sous">
+        La copie automatique protège déjà d’un téléphone perdu ; le fichier protège d’une erreur : gardez-le en lieu sûr. L’importer remplace toutes les données de l’appli, après
+        confirmation.
+      </p>
       {etat.quoi === 'confirmation' && (
         <div class="bandeau attention" role="alert">
           <div class="pile">

@@ -18,6 +18,10 @@
  *   corps `{ adresse }`, l'adresse de l'abonnement de l'appareil ;
  *   GET /api/notifications/envoyees, les alertes déjà notifiées, pour la
  *   pastille « notification envoyée » des bandeaux (D-039).
+ * - La sauvegarde automatique (D-040) : GET /api/sauvegardes, les copies
+ *   gardées ; POST /api/sauvegardes/maintenant, corps `{}`, « Sauvegarder
+ *   maintenant » ; GET /api/sauvegardes/copie?numero=N&depuis=K, les
+ *   données de la copie N, par paquets, comme une réception.
  * - Dans l'environnement d'essai local seulement (introuvables en ligne),
  *   pour les parcours navigateur : POST /api/essai/veiller, une veille à une
  *   heure choisie, avec un faux Open-Meteo ; GET /api/essai/reveil, l'heure
@@ -25,7 +29,8 @@
  *   sonne tout de suite, sa veille à une heure choisie.
  *
  * La veille des alertes ne passe par aucune adresse : la base de la ferme
- * la lance elle-même, à son réveil (ferme.ts, D-035).
+ * la lance elle-même, à son réveil (ferme.ts, D-035) ; la copie de la
+ * semaine non plus : la base la fait au premier échange qui la trouve due.
  *
  * Gardes, dans l'ordre : adresse et méthode connues ; demande faite par
  * l'appli elle-même, pas par un autre site ; passée par la connexion par code
@@ -37,6 +42,7 @@
 import { LIGNES_PAR_ECHANGE, PREMIERE_DATE_POSSIBLE } from '../src/donnees/lignes.ts';
 import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import { lireLApplicationAccess, VerificateurDAcces, type SecretsDAcces } from './acces.ts';
+import type { Copie, CopieFaite, LignesDeLaCopie } from './copies.ts';
 import type { ResultatEnvoi, ResultatReception } from './registre.ts';
 import type { BilanDeVeille, OptionsDeVeille, VeilleDEssai } from './veille.ts';
 import { estAdresseDeNotification, lireLAbonnement, type Abonnement, type Telecharger } from './web-push.ts';
@@ -51,6 +57,9 @@ export interface FermeDistante {
   abonner(abonnement: Abonnement): Promise<boolean>;
   desabonner(adresse: string): Promise<void>;
   essayerLesNotifications(adresse: string): Promise<boolean>;
+  copies(): Promise<Copie[]>;
+  sauvegarder(): Promise<CopieFaite>;
+  lignesDeLaCopie(numero: number, depuis: number, limite: number): Promise<LignesDeLaCopie | null>;
   reveilPourEssai(): Promise<number | null>;
   sonnerPourEssai(essai: VeilleDEssai): Promise<void>;
 }
@@ -103,6 +112,9 @@ const ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/notifications/desabonnement': 'POST',
   '/api/notifications/essai': 'POST',
   '/api/notifications/envoyees': 'GET',
+  '/api/sauvegardes': 'GET',
+  '/api/sauvegardes/maintenant': 'POST',
+  '/api/sauvegardes/copie': 'GET',
   '/api/essai/veiller': 'POST',
   '/api/essai/reveil': 'GET',
   '/api/essai/sonner': 'POST',
@@ -245,6 +257,20 @@ async function repondreNotifications(chemin: string, requete: Request, ferme: Fe
   return json({ envoyee: await ferme.essayerLesNotifications(adresse) });
 }
 
+/** La sauvegarde automatique (D-040) : les copies gardées, « Sauvegarder maintenant », les données d'une copie. */
+async function repondreSauvegardes(adresse: URL, requete: Request, ferme: FermeDistante): Promise<Response> {
+  if (adresse.pathname === '/api/sauvegardes') return json({ copies: await ferme.copies() });
+  if (adresse.pathname === '/api/sauvegardes/maintenant') {
+    const lu = await lireCorps(requete);
+    return typeof lu === 'string' ? erreur(lu) : json(await ferme.sauvegarder());
+  }
+  const numero = lireEntier(adresse.searchParams.get('numero'), 0);
+  const depuis = lireEntier(adresse.searchParams.get('depuis'), 0);
+  if (numero === null || numero < 1 || depuis === null) return erreur('requete');
+  const paquet = await ferme.lignesDeLaCopie(numero, depuis, LIGNES_PAR_ECHANGE);
+  return paquet ? json(paquet) : erreur('introuvable');
+}
+
 function nomDeLaFerme(requete: Request, env: Env): string {
   const essai = requete.headers.get('X-Essai-Ferme');
   if (env.FERMES_D_ESSAI === 'oui' && essai !== null && NOM_D_ESSAI.test(essai)) return `essai-${essai}`;
@@ -307,6 +333,7 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
         if (depuis === null || limite === null || limite < 1 || limite > LIGNES_PAR_ECHANGE) return erreur('requete');
         return json(await ferme.recevoir(depuis, limite));
       }
+      if (adresse.pathname.startsWith('/api/sauvegardes')) return await repondreSauvegardes(adresse, requete, ferme);
       if (adresse.pathname !== '/api/synchro/envoyer') return await repondreNotifications(adresse.pathname, requete, ferme, essai);
       const lignes = await lireLignesEnvoyees(requete);
       if (!Array.isArray(lignes)) return erreur(lignes);

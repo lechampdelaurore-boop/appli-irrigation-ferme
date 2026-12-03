@@ -1943,3 +1943,93 @@ PR de l'étape 8 (D-035).
   sur une base SQLite en mémoire, chaque message déchiffré comme
   l'appareil) et par les parcours navigateur, avec le serveur local et un
   faux service de notification.
+
+## D-040 — Sauvegarde automatique : une copie par semaine dans la base de la ferme, les 8 dernières gardées, « Sauvegarder maintenant » et « Restaurer cette copie » ; rien de créé sur Cloudflare
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #32), sur
+le « vas-y » du porteur du 3 décembre 2026 à 21 h 20 (relayé par le
+coordinateur) pour la reprise du matériel et la sauvegarde automatique,
+dans le cadre du contrat § 4.9 et de la maquette version 17. Le porteur
+dormait et avait demandé que le travail avance la nuit en autonomie, en
+prenant l'option recommandée : **le choix du stockage est modifiable par
+lui**.
+
+- **Où sont les copies** : dans la base de la ferme (le Durable Object de
+  D-032), dans deux tables à côté des lignes, mais hors d'elles. Rien à
+  créer sur Cloudflare, rien à payer (stockage compris dans le forfait
+  gratuit, 5 Go pour tout le compte), aucun droit de plus pour le jeton.
+  Le contrat dit « sur votre compte Cloudflare (stockage gratuit) » :
+  c'est le cas ; il prévoyait un stockage à créer, sur « vas-y » exprès,
+  qui n'a plus lieu d'être. Autre choix possible, si le porteur le
+  demande : un stockage séparé, KV (droits du jeton à élargir, par le
+  porteur) ou R2 (moyen de paiement à enregistrer chez Cloudflare, même
+  gratuit jusqu'à 10 Go : budget, au porteur).
+- **Ce qu'elles protègent** : d'une erreur (un import de trop, des
+  saisies effacées ou faussées sur un appareil, qui gagnent l'autre) : on
+  revient à l'état d'une copie. Pas de la perte de la base elle-même (le
+  Worker supprimé, par exemple) : le fichier exporté, gardé ailleurs, s'en
+  charge (D-016, D-030). La carte « Fichiers et tableurs » dit désormais la
+  phrase de la maquette qui attendait la copie automatique (D-016) : « La
+  copie automatique protège déjà d'un téléphone perdu ; le fichier protège
+  d'une erreur ».
+- **Quand** : au premier échange d'un appareil avec le serveur qui la
+  trouve due : la dernière copie a une semaine au moins, ou il n'y en a
+  pas encore, et des données ont changé depuis (sinon la dernière les
+  garde déjà) ; aucune copie tant que la ferme n'a aucune donnée. Pas de
+  tâche planifiée (5 sur 5 sur le compte, D-035), pas de réveil de plus :
+  seuls les appareils changent les données, donc sans échange il n'y a
+  rien de neuf à copier. L'heure affichée est celle de la copie (la
+  maquette dit « à 3 h », pour l'exemple). Une copie ratée n'empêche
+  jamais l'échange : elle est retentée une heure plus tard.
+- **« Sauvegarder maintenant »** (maquette) : d'abord un échange, pour que
+  la copie contienne les saisies de cet appareil encore en attente, puis
+  la copie, qui compte parmi les 8. Si rien n'a changé depuis la dernière
+  copie, aucune nouvelle : l'appli le dit (« Rien n'a changé depuis la
+  dernière copie, du jeudi 3 décembre à 23 h 10 : elle garde déjà vos
+  données actuelles. »).
+- **Les 8 dernières copies** sont gardées, automatiques et faites à la
+  main ensemble, comme dans la maquette ; au-delà, la plus ancienne part.
+- **Ménager le forfait gratuit** (100 000 lignes écrites par jour ; au-delà,
+  toute écriture de la base échoue jusqu'au lendemain ; peu de temps de
+  calcul par appel) : une copie n'écrit que ce qui a changé depuis la
+  précédente. Chaque version d'une donnée est gardée une seule fois, avec
+  la première copie qui la contient et la première qui ne la contient
+  plus. Une saison d'environ 7 000 données coûte une seule fois de l'ordre
+  de 14 000 lignes écrites (la première copie), puis quelques centaines
+  par semaine ; copier deux fois la totalité à chaque copie aurait pu
+  épuiser le forfait du jour en quelques « Sauvegarder maintenant ».
+- **« Restaurer cette copie »** (maquette) : sous « Les N copies
+  gardées », chaque copie avec son jour et son heure (la maquette ne
+  montre que le jour ; deux copies du même jour se distinguent ainsi) et
+  son bouton ; une feuille demande confirmation, avec le texte de la
+  maquette. L'appli lit toute la copie, par paquets de 500 comme une
+  réception, vérifie chaque donnée par les règles de l'appli, comme un
+  fichier importé, et leur nombre ; puis un échange avec le serveur, pour
+  recevoir ce que l'autre appareil a noté ; puis tout est remplacé, sur cet
+  appareil, au serveur et sur l'autre appareil, exactement comme l'import
+  d'un fichier (D-016). Sans réseau, avec une connexion expirée, un
+  serveur qui ne répond pas, ou une copie incomplète ou abîmée : rien ne
+  change, et l'appli dit quoi faire. Restaurer ne supprime aucune copie.
+- **Ce qui est copié** : toutes les données en place, comme dans le
+  fichier (D-016), y compris ce que l'appli écrit seule (pluie prévue,
+  rappel d'export) ; pas ce que la veille du serveur garde pour elle
+  (abonnements aux notifications, alertes déjà notifiées).
+- **La carte des réglages** « Sauvegarde automatique », avant « Fichiers et
+  tableurs », reprend les textes de la maquette : « Dernière copie : jeudi
+  3 décembre à 23 h 10 » (« jeudi 3 décembre, à l'instant » juste après
+  « Sauvegarder maintenant »). Elle relit la liste après chaque échange
+  avec le serveur.
+- **Adresses du serveur** : `GET /api/sauvegardes` (les copies gardées),
+  `POST /api/sauvegardes/maintenant`, `GET /api/sauvegardes/copie` (une
+  copie, par paquets), avec les gardes de toutes les autres (même site,
+  connexion par code, plafond de demandes).
+- **Rien de créé sur Cloudflare** : deux tables de plus dans la base
+  existante, créées par le serveur à son démarrage ; `wrangler.jsonc`
+  inchangé, aucun paquet ajouté. L'écart 5 de D-034 se réduit à la
+  reprise du matériel.
+- **Non vérifié** : en ligne (le serveur attend les deux secrets de
+  D-036) et sur le téléphone du porteur. Essayé par les tests (les copies
+  sur une base SQLite en mémoire, les adresses, la lecture et la
+  restauration par l'appli branchée sur le serveur de test) et par les
+  parcours navigateur, avec le serveur local et sa vraie base (moteur
+  local de Cloudflare).
