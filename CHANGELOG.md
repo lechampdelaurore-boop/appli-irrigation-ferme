@@ -132,6 +132,14 @@ source détaillée commit par commit.
   semaine ». « Irriguer maintenant » propose la part du jour ; une zone
   prévue un autre jour, arrosée hors planning, peut cocher ce jour-là ;
   la zone suivante du planning du jour.
+- **Le soir au programmateur** (#19, D-026) : « Ce soir, au
+  programmateur » donne les vannes dans l'ordre des zones, la durée à
+  régler et le total de la nuit, avec un avertissement doux au-delà du
+  repère (6 h par défaut, dans les réglages) et quand le nord et le sud
+  d'un bloc passent la même nuit ; le lendemain matin, « Cette nuit :
+  fait ? » (« Tout fait comme prévu », ou « Pas fait » : la zone revient
+  le soir même) ; « Faire de jour cette fois » et « Remettre de nuit » ;
+  la ligne du jour en tête de la page Météo, qui mène à la Semaine.
 
 ### Corrigé
 

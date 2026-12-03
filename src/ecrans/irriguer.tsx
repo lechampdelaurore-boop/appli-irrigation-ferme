@@ -17,7 +17,7 @@ import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, ecrireMmDArrosage, preparerDepart, type Depart } from '../metier/arrosages.ts';
 import { ecrireJourEtDate, lundiDe } from '../metier/calendrier.ts';
-import { doseAProposer, estFaite, estLigneDeNuit, type DoseAProposer, type LigneEtEtat } from '../metier/cases.ts';
+import { doseAProposer, estFaite, type DoseAProposer, type LigneEtEtat } from '../metier/cases.ts';
 import { capitale, ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { ecrireDuree } from '../metier/duree.ts';
 import { ecrireNombre, INCONNU } from '../metier/nombres.ts';
@@ -53,7 +53,7 @@ function ditDOuVientLaDose(dose: DoseAProposer): string {
 function ceQueDitLePlanning(zone: Zone, dose: DoseAProposer): string | null {
   const ligne: LigneEtEtat | null = dose.ligneDuJour;
   if (ligne && estFaite(ligne.etat)) return `${zone.nom} est déjà faite aujourd’hui : cet arrosage s’ajoutera aux mm de sa ligne.`;
-  if (ligne && estLigneDeNuit(ligne.ligne)) return `${zone.nom} est prévue ce soir au programmateur : arrosée maintenant, elle sort de la liste du soir.`;
+  if (ligne?.quand.de === 'nuit') return `${zone.nom} est prévue ce soir au programmateur : arrosée maintenant, elle sort de la liste du soir.`;
   if (ligne) return `${zone.nom} est prévue aujourd’hui : la ligne du planning sera remplie.`;
   if (dose.autreJour) {
     const jour = ecrireJourEtDate(dose.autreJour.jour);

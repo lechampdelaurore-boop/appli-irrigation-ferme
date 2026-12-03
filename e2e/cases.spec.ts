@@ -1,7 +1,7 @@
-import type { Locator, Page } from '@playwright/test';
 import { arrosagesGardes, arreterPlusTot, DOSE_BLOCS, MM_H_BLOCS, MM_H_GOUTTE, regler } from './arrosages.ts';
 import { MAINTENANT } from './open-meteo.ts';
-import { ciblesTropPetites, debordement, expect, ligneGardee, saisir, surTelephone, test, textesTropPetits } from './outils.ts';
+import { ciblesTropPetites, debordement, expect, ligneGardee, surTelephone, test, textesTropPetits } from './outils.ts';
+import { carte, caseDe, compte, horlogeReglee, JEUDI, ligneDe, LUNDI, MARDI, ouvrirListe, planifier } from './semaine.ts';
 
 /**
  * Les cases « fait » du planning et le minuteur relié au planning (cahier
@@ -10,7 +10,9 @@ import { ciblesTropPetites, debordement, expect, ligneGardee, saisir, surTelepho
  * ligne qui se démarre de sa carte et se coche seule à la fin de son
  * minuteur, « en partie » quand il est arrêté plus tôt, les zones d'hier,
  * le goutte-à-goutte branché ensemble, l'aspersion de nuit cochée à la
- * main, et « Irriguer maintenant » qui propose la dose du planning.
+ * main sous son jour, et « Irriguer maintenant » qui propose la dose du
+ * planning. Le soir au programmateur a ses propres parcours
+ * (programmateur.spec.ts).
  * L'horloge de la page part du mardi 1er décembre 2026, 14 h 05 (la semaine
  * va du lundi 30 novembre au dimanche 6 décembre), avance d'elle-même, et
  * le parcours la fait sauter en avant.
@@ -23,43 +25,10 @@ test.beforeEach(async ({ page }) => {
 const MM_H_T1 = 'mm/h : Aspersion du tunnel T1';
 const MM_H_T2 = 'mm/h : Aspersion du tunnel T2';
 const MM_H_T3 = 'mm/h : Aspersion du tunnel T3';
-const MARDI = 'mardi 1er décembre';
-const LUNDI = 'lundi 30 novembre';
-const JEUDI = 'jeudi 3 décembre';
-
-const listes = (page: Page) => page.getByRole('group', { name: 'Listes de la semaine' });
-const carte = (page: Page, titre: string) => page.getByRole('region', { name: titre, exact: true });
-const compte = (page: Page) => page.locator('.compte-de-la-semaine .etiquette');
-/** La ligne d'une zone dans une carte ou un jour : celle qui porte son nom. */
-const ligneDe = (region: Locator, nom: string) => region.getByRole('listitem').filter({ has: region.page().getByText(nom, { exact: true }) });
-const caseDe = (region: Locator, nom: string) => region.getByRole('checkbox', { name: `Fait : ${nom}` });
-
-async function ouvrirListe(page: Page, liste: 'Aspersion' | 'Goutte-à-goutte' | 'Toute la semaine') {
-  await listes(page).getByRole('button', { name: liste, exact: true }).click();
-  await expect(listes(page).getByRole('button', { name: liste, exact: true })).toHaveAttribute('aria-pressed', 'true');
-}
-
-/** Prévoit des zones dans une liste de la Semaine : cochées, leur total de la semaine, puis leurs jours. */
-async function planifier(page: Page, liste: 'Aspersion' | 'Goutte-à-goutte', zones: readonly string[], total: string, jours: readonly string[]) {
-  await ouvrirListe(page, liste);
-  for (const nom of zones) {
-    await page.locator('.choix-zones').getByRole('button', { name: nom, exact: true }).click();
-    await saisir(page, `mm de la semaine pour ${nom}`, total);
-    const ligne = page.getByRole('region', { name: nom, exact: true });
-    for (const jour of jours) await ligne.getByRole('group', { name: /^Jours de / }).getByRole('button', { name: new RegExp(`^${jour}`) }).click();
-  }
-}
-
-/** « C’est réglé » sur la feuille « Réglez votre Horloge » (l'alarme se règle à la main dans ces parcours). */
-async function horlogeReglee(page: Page, titre: string) {
-  const feuille = page.getByRole('dialog', { name: titre });
-  await feuille.getByRole('button', { name: 'C’est réglé' }).click();
-  await expect(feuille).toBeHidden();
-}
 
 test('une ligne d’aujourd’hui se démarre de sa carte ; allé au bout, le minuteur la coche seul ; la décocher efface ses mm', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_T1]: '6' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Aspersion', ['T1'], '12', [MARDI, JEUDI]);
   await ouvrirListe(page, 'Toute la semaine');
   await expect(page.getByRole('heading', { level: 2, name: 'Aujourd’hui, mardi 1er décembre' })).toBeVisible();
@@ -110,7 +79,7 @@ test('une ligne d’aujourd’hui se démarre de sa carte ; allé au bout, le mi
 
 test('arrêtée plus tôt, la ligne est « en partie » : « Démarrer le reste », ou la cocher si cela suffit', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_T1]: '6' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Aspersion', ['T1'], '6', [MARDI]);
   await ouvrirListe(page, 'Toute la semaine');
   const t1 = ligneDe(carte(page, 'Aspersion de jour'), 'T1');
@@ -150,7 +119,7 @@ test('arrêtée plus tôt, la ligne est « en partie » : « Démarrer le reste 
 
 test('les zones d’hier restent à faire en tête ; démarrée aujourd’hui, une ligne d’hier compte pour son jour', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_T1]: '6', [MM_H_T2]: '6' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Aspersion', ['T1', 'T2'], '6', [LUNDI]);
   await ouvrirListe(page, 'Toute la semaine');
   await expect(compte(page)).toHaveText(['0 faite sur 2 cette semaine', '2 zones d’hier restent à faire']);
@@ -187,7 +156,7 @@ test('les zones d’hier restent à faire en tête ; démarrée aujourd’hui, u
 
 test('goutte-à-goutte du jour : cocher ceux qu’on branche ensemble, les démarrer ensemble ; « Fait à la main » pour un autre', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_GOUTTE]: '2' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Goutte-à-goutte', ['T2', 'T3', 'BF1'], '2', [MARDI]);
   await ouvrirListe(page, 'Toute la semaine');
   const goutte = carte(page, 'Goutte-à-goutte du jour');
@@ -231,7 +200,7 @@ test('goutte-à-goutte du jour : cocher ceux qu’on branche ensemble, les déma
 
 test('« Irriguer maintenant » propose la part du jour ; arrosée hors planning, une zone prévue un autre jour peut cocher ce jour-là', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_T1]: '6', [MM_H_T3]: '6' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Aspersion', ['T1'], '12', [MARDI, JEUDI]);
   await planifier(page, 'Aspersion', ['T3'], '6', [JEUDI]);
 
@@ -279,27 +248,20 @@ test('« Irriguer maintenant » propose la part du jour ; arrosée hors planning
   expect(erreurs).toEqual([]);
 });
 
-test('le soir au programmateur se coche à la main ; aujourd’hui et la semaine se lisent et se touchent au doigt', async ({ page }) => {
+test('aujourd’hui et la semaine se lisent et se touchent au doigt ; une ligne de nuit se coche aussi sous son jour', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '12', [MM_H_T1]: '6', [MM_H_GOUTTE]: '2' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await planifier(page, 'Aspersion', ['B1 nord', 'T1'], '12', [LUNDI, MARDI]);
   await planifier(page, 'Goutte-à-goutte', ['T2'], '2', [MARDI]);
   await ouvrirListe(page, 'Toute la semaine');
 
-  // L'aspersion de nuit : pas de minuteur, pas de « Démarrer » ; cochée à la main, « programmateur ».
+  // L'aspersion de nuit : pas de « Démarrer » ; la nuit de lundi a sa question du matin, celle de mardi est au programmateur ce soir.
+  await expect(carte(page, 'Cette nuit : fait ?')).toContainText('B1 nord');
   const soir = carte(page, 'Ce soir, au programmateur');
-  await expect(soir).toContainText('Pas de minuteur ni d’alarme : réglez le programmateur, puis cochez chaque ligne une fois arrosée.');
-  await expect(ligneDe(soir, 'B1 nord')).toContainText('Aspersion de nuit');
-  await expect(ligneDe(soir, 'B1 nord')).toContainText('6 mm · 1 h 00');
+  await expect(ligneDe(soir, 'Vanne B1 nord')).toContainText('Régler 1 h 00 · 6 mm');
   await expect(soir.getByRole('button', { name: /^Démarrer/ })).toHaveCount(0);
-  await caseDe(soir, 'B1 nord').click();
-  await expect(ligneDe(soir, 'B1 nord')).toContainText('prévu 6 mm · arrosé 6 mm (programmateur)');
-  // Cochée à la main, elle se décoche sans question.
-  await caseDe(soir, 'B1 nord').click();
-  await expect(caseDe(soir, 'B1 nord')).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  // L'aspersion de nuit de lundi a sa propre question le lendemain matin : seul T1 reste « d'hier ».
+  // Seul T1 reste « d'hier ».
   await expect(carte(page, '1 zone d’hier reste à faire')).toBeVisible();
   await expect(compte(page)).toHaveText(['0 faite sur 5 cette semaine', '1 zone d’hier reste à faire']);
   await expect(carte(page, 'Goutte-à-goutte du jour')).toBeVisible();
@@ -307,6 +269,16 @@ test('le soir au programmateur se coche à la main ; aujourd’hui et la semaine
     await expect(page.getByRole('heading', { level: 2, name: 'Les jours suivants' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Jours passés' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Mardi 1er décembre' }), 'aujourd’hui est dans ses cartes').toHaveCount(0);
+    // Sous son jour, une ligne de nuit se coche à la main (« programmateur ») et quitte la question du matin ; cochée à la main, elle se décoche sans question.
+    const lundi = page.getByRole('region', { name: 'Lundi 30 novembre' });
+    await expect(ligneDe(lundi, 'B1 nord')).toContainText('Aspersion de nuit');
+    await caseDe(lundi, 'B1 nord').click();
+    await expect(ligneDe(lundi, 'B1 nord')).toContainText('prévu 6 mm · arrosé 6 mm (programmateur)');
+    await expect(carte(page, 'Cette nuit : fait ?')).toHaveCount(0);
+    await caseDe(lundi, 'B1 nord').click();
+    await expect(caseDe(lundi, 'B1 nord')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(carte(page, 'Cette nuit : fait ?')).toBeVisible();
   } else {
     // Sur l'ordinateur, les sept jours en colonnes, une tuile par ligne, qui se coche d'une touche.
     await expect(page.getByRole('heading', { level: 2, name: 'Les sept jours' })).toBeVisible();

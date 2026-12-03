@@ -57,7 +57,7 @@ test('la Semaine s’ouvre sur cette semaine, « Toute la semaine » d’abord ;
 
 test('aspersion : cocher une zone, toucher ses jours ; le total de la semaine est partagé entre les jours cochés', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '18' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Aspersion');
   await expect(page.getByRole('heading', { name: '1. Cochez les zones arrosées à l’aspersion cette semaine' })).toBeVisible();
   await expect(page.getByText('0 cochée sur 31.')).toBeVisible();
@@ -100,7 +100,7 @@ test('aspersion : cocher une zone, toucher ses jours ; le total de la semaine es
 
 test('la part d’un jour changée à la main : le total se recalcule, et ce jour ne bouge plus', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '18' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Aspersion');
   await cocher(page, 'B2 sud');
   const ligne = zone(page, 'B2 sud');
@@ -141,7 +141,7 @@ test('la part d’un jour changée à la main : le total se recalcule, et ce jou
 
 test('décocher une zone efface ses jours, et « Annuler » les remet ; une zone cochée sans jour est signalée', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '12' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Aspersion');
   await cocher(page, 'B1 nord');
   await cocher(page, 'BF2');
@@ -161,9 +161,8 @@ test('décocher une zone efface ses jours, et « Annuler » les remet ; une zone
   await expect(page.getByRole('heading', { level: 2, name: 'Aujourd’hui, mardi 1er décembre' })).toBeVisible();
   // Aujourd'hui, B1 nord est arrosée ce soir, au programmateur (§ 4.2 bis).
   const soir = page.getByRole('region', { name: 'Ce soir, au programmateur' });
-  await expect(soir).toContainText('B1 nord');
-  await expect(soir).toContainText('Aspersion de nuit');
-  await expect(soir).toContainText('6 mm · 1 h 00');
+  await expect(soir).toContainText('Vanne B1 nord');
+  await expect(soir).toContainText('Régler 1 h 00 · 6 mm');
   const jeudi = page.getByRole('region', { name: 'Jeudi 3 décembre' });
   await expect(jeudi).toContainText('B1 nord');
   await expect(jeudi).toContainText('6 mm');
@@ -185,7 +184,7 @@ test('décocher une zone efface ses jours, et « Annuler » les remet ; une zone
 
 test('aspersion et goutte-à-goutte : deux listes à part, sur les mêmes zones ; « Régler d’un coup » règle des totaux de semaine', async ({ page }) => {
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '12', [MM_H_T2]: '10' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Goutte-à-goutte');
   await expect(page.getByRole('heading', { name: '1. Cochez les zones arrosées au goutte-à-goutte cette semaine' })).toBeVisible();
   await cocher(page, 'T2');
@@ -223,7 +222,7 @@ test('le déficit de la semaine aide à décider ; « Proposer les mm d’après
   await ouvrir(page);
   await choisirExempleville(page);
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '18' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Aspersion');
   await cocher(page, 'B1 nord');
   await cocher(page, 'T2');
@@ -261,7 +260,7 @@ test('le déficit de la semaine aide à décider ; « Proposer les mm d’après
 
 test('la Semaine se lit et se touche au doigt : textes de 16 px, cibles de 48 px, rien ne déborde', async ({ page }) => {
   await regler(page, { [MM_H_BLOCS]: '6', [DOSE_BLOCS]: '18' });
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   await ouvrirListe(page, 'Aspersion');
   await cocher(page, 'B1 nord');
   await cocher(page, 'B1 sud');

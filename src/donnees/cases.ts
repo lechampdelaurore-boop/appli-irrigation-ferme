@@ -1,12 +1,26 @@
 /**
- * Les cases « fait » gardées dans l'appareil (src/metier/cases.ts ; D-025) :
- * lire les lignes d'une semaine et où elles en sont, cocher à la main,
- * cocher la ligne prévue un autre jour, décocher. Chaque geste part au
- * serveur comme toute saisie (§ 7) : le téléphone et l'ordinateur ont les
- * mêmes cases.
+ * Les cases « fait » gardées dans l'appareil (src/metier/cases.ts ; D-025,
+ * D-026) : lire les lignes d'une semaine et où elles en sont, et les cartes
+ * d'aujourd'hui ; cocher à la main, cocher la ligne prévue un autre jour,
+ * décocher ; au programmateur, « Pas fait », « Faire de jour cette fois »
+ * et « Remettre de nuit ». Chaque geste part au serveur comme toute saisie
+ * (§ 7) : le téléphone et l'ordinateur ont les mêmes cases.
  */
 import { COLLECTION_ARROSAGES, etatDe, type ArrosageRange } from '../metier/arrosages.ts';
-import { arrosagesParLigne, cocheDeLaLigne, COLLECTION_COCHES, estCocheValide, etatsDeLaSemaine, type Coche, type Ligne, type LigneEtEtat } from '../metier/cases.ts';
+import { ajouterJours, lundiDe } from '../metier/calendrier.ts';
+import {
+  arrosagesParLigne,
+  cocheDeLaLigne,
+  COLLECTION_COCHES,
+  estCocheValide,
+  etatsDeLaSemaine,
+  journee,
+  lireIdDeLaLigne,
+  type Coche,
+  type Journee,
+  type Ligne,
+  type LigneEtEtat,
+} from '../metier/cases.ts';
 import { arrosagesGardes } from './arrosages.ts';
 import type { Magasin } from './magasin.ts';
 import { planningGarde } from './planning.ts';
@@ -23,6 +37,26 @@ export function lignesDeLaSemaine(magasin: Magasin, lundi: string, maintenant: n
   return etatsDeLaSemaine(planningGarde(magasin, lundi), lundi, arrosagesParLigne(arrosagesGardes(magasin)), cochesGardees(magasin), maintenant);
 }
 
+/**
+ * Les cartes d'aujourd'hui (§ 4.2 bis, § 4.4) : d'après les lignes de la
+ * semaine d'aujourd'hui, de la veille (le dimanche, pour le lundi matin), et
+ * des lignes renvoyées à un soir ou passées de jour hier ou cette semaine,
+ * de quelque semaine qu'elles soient.
+ */
+export function journeeGardee(magasin: Magasin, aujourdHui: string, maintenant: number): Journee {
+  const veille = ajouterJours(aujourdHui, -1);
+  const lundis = new Set([lundiDe(aujourdHui), lundiDe(veille)]);
+  for (const [id, coche] of cochesGardees(magasin)) {
+    const quand = coche.etat === 'pas-fait' ? coche.au : coche.etat === 'de-jour' ? coche.le : null;
+    const jour = lireIdDeLaLigne(id)?.jour;
+    if (jour && quand !== null && (quand === veille || lundiDe(quand) === lundiDe(aujourdHui))) lundis.add(lundiDe(jour));
+  }
+  return journee(
+    [...lundis].flatMap((lundi) => lignesDeLaSemaine(magasin, lundi, maintenant)),
+    aujourdHui,
+  );
+}
+
 /** Les arrosages au minuteur d'une ligne. */
 export function arrosagesDeLaLigne(magasin: Magasin, ligne: Ligne): ArrosageRange[] {
   return arrosagesParLigne(arrosagesGardes(magasin)).get(ligne.id) ?? [];
@@ -37,6 +71,29 @@ export function cocher(magasin: Magasin, l: LigneEtEtat): Promise<void> {
 export function cocherUnAutreJour(magasin: Magasin, ligne: Ligne, le: string): Promise<void> {
   const coche: Coche = { etat: 'fait-un-autre-jour', le };
   return magasin.modifier(COLLECTION_COCHES, ligne.id, coche);
+}
+
+/** « Tout fait comme prévu » (§ 4.2 bis) : chaque ligne de la nuit dernière est cochée, arrosée telle que prévue. */
+export async function toutFaitCommePrevu(magasin: Magasin, lignes: readonly LigneEtEtat[]): Promise<void> {
+  await Promise.all(lignes.map((l) => cocher(magasin, l)));
+}
+
+/** « Pas fait » (§ 4.2 bis) : la ligne n'a pas été arrosée cette nuit ; elle revient dans la liste de ce soir. */
+export function pasFaitCetteNuit(magasin: Magasin, ligne: Ligne, aujourdHui: string): Promise<void> {
+  const coche: Coche = { etat: 'pas-fait', au: aujourdHui };
+  return magasin.modifier(COLLECTION_COCHES, ligne.id, coche);
+}
+
+/** « Faire de jour cette fois » (§ 4.2 bis) : la ligne sort de la liste du soir et se fait aujourd'hui au minuteur, avec son alarme. */
+export function faireDeJour(magasin: Magasin, ligne: Ligne, aujourdHui: string): Promise<void> {
+  const coche: Coche = { etat: 'de-jour', le: aujourdHui };
+  return magasin.modifier(COLLECTION_COCHES, ligne.id, coche);
+}
+
+/** « Remettre de nuit » : la ligne revient dans la liste de ce soir ; celle d'un jour passé y revient comme une ligne reportée. */
+export function remettreDeNuit(magasin: Magasin, ligne: Ligne, aujourdHui: string): Promise<void> {
+  if (ligne.jour < aujourdHui) return pasFaitCetteNuit(magasin, ligne, aujourdHui);
+  return magasin.effacer(COLLECTION_COCHES, ligne.id);
 }
 
 /**

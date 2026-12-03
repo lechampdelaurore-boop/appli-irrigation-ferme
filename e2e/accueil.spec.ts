@@ -76,10 +76,10 @@ test('les onglets mènent à leur écran, et « retour » ramène au précédent
   const menu = page.locator(surTelephone() ? 'nav.bas' : 'nav.cote');
   await expect(menu.getByRole('link', { name: 'Météo' })).toHaveAttribute('aria-current', 'page');
 
-  await menu.getByRole('link', { name: 'Semaine' }).click();
+  await menu.getByRole('link', { name: 'Semaine', exact: true }).click();
   await expect(page).toHaveURL(/\/semaine$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Semaine' })).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Semaine' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Semaine', exact: true })).toHaveAttribute('aria-current', 'page');
 
   await menu.getByRole('link', { name: 'Compteurs' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Compteurs' })).toBeVisible();

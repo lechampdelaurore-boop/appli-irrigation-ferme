@@ -1,8 +1,9 @@
 /**
- * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1, § 4.2 et
- * § 6) : mm/h et doses habituelles par matériel, surfaces des zones, « Deux
- * lignes dans ce bloc », commune de la météo, ce qui sonne à la fin d'un
- * arrosage. Chaque réglage est une
+ * Les réglages de l'appli (cahier des charges, § 2, § 3, § 4.1, § 4.2,
+ * § 4.2 bis et § 6) : mm/h et doses habituelles par matériel, surfaces des
+ * zones, « Deux lignes dans ce bloc », commune de la météo, ce qui sonne à
+ * la fin d'un arrosage, le repère de durée de la nuit au programmateur.
+ * Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
  * réglage (§ 7, règle b).
@@ -43,7 +44,7 @@ export const MM_PAR_HEURE_MAX = 200;
 export const DOSE_MM_MAX = 500;
 export const SURFACE_M2_MAX = 100_000;
 
-type Unite = 'mm/h' | 'mm' | 'm²';
+type Unite = 'mm/h' | 'mm' | 'm²' | 'h';
 
 export type DefinitionNombre = {
   sorte: 'nombre';
@@ -53,6 +54,8 @@ export type DefinitionNombre = {
   max: number;
   /** `null` : inconnue au départ, écrite « — ». */
   defaut: number | null;
+  /** Vrai pour un réglage qui ne reste jamais vide : il garde sa valeur de départ tant qu'il n'est pas changé. */
+  obligatoire?: true;
 };
 
 type DefinitionBooleen = { sorte: 'booleen'; libelle: string; defaut: boolean };
@@ -89,6 +92,11 @@ export const CLE_COMMUNE = 'meteo.commune';
 export const CLE_SONNERIE = 'alarme.sonnerie';
 /** « Proposer les mm d'après la météo » (§ 4.3) : une seule fois pour toute l'appli. */
 export const CLE_PROPOSER_MM = 'planning.proposer-mm';
+/** « Durée de nuit au-delà de laquelle prévenir » (§ 4.2 bis, D-026) : un simple repère, en heures. */
+export const CLE_REPERE_DE_NUIT = 'programmateur.repere-heures';
+/** Le repère de départ : 6 h (§ 4.2 bis) ; au plus une journée entière. */
+const REPERE_DE_NUIT_H = 6;
+const REPERE_DE_NUIT_MAX_H = 24;
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -119,6 +127,11 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   [CLE_SONNERIE, { sorte: 'choix', libelle: 'alarme de fin d’arrosage', choix: SONNERIES, defaut: SONNERIE_PAR_DEFAUT }],
   // « Proposer les mm d'après la météo » : éteint par défaut (§ 4.3, D-024).
   [CLE_PROPOSER_MM, { sorte: 'booleen', libelle: 'proposer les mm d’après la météo', defaut: false }],
+  // Le repère de durée de la nuit au programmateur : 6 h au départ, jamais vide (§ 4.2 bis, D-026).
+  [
+    CLE_REPERE_DE_NUIT,
+    { sorte: 'nombre', libelle: 'durée de nuit au-delà de laquelle prévenir', unite: 'h', max: REPERE_DE_NUIT_MAX_H, defaut: REPERE_DE_NUIT_H, obligatoire: true },
+  ],
 ]);
 
 /** Vrai si `valeur` est acceptable pour le réglage `cle` (clé connue, type et bornes). */
@@ -127,7 +140,7 @@ export function estReglageValide(cle: string, valeur: unknown): boolean {
   if (!definition) return false;
   if (definition.sorte === 'booleen') return typeof valeur === 'boolean';
   if (definition.sorte === 'choix') return typeof valeur === 'string' && definition.choix.includes(valeur);
-  if (valeur === null) return true;
+  if (valeur === null) return definition.sorte === 'lieu' || definition.obligatoire !== true;
   if (definition.sorte === 'lieu') return estLieuValide(valeur);
   return typeof valeur === 'number' && Number.isFinite(valeur) && valeur > 0 && valeur <= definition.max;
 }
@@ -158,6 +171,12 @@ export function mmParHeureDe(zone: Zone, facon: Facon, lire: (cle: string) => un
 export function doseHabituelleDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
   const valeur = valeurDuReglage(cleDose(materielDe(zone, facon)), lire);
   return typeof valeur === 'number' ? valeur : null;
+}
+
+/** Le repère de durée de la nuit au programmateur, en heures (§ 4.2 bis, D-026). */
+export function repereDeNuitHeures(lire: (cle: string) => unknown): number {
+  const valeur = valeurDuReglage(CLE_REPERE_DE_NUIT, lire);
+  return typeof valeur === 'number' ? valeur : REPERE_DE_NUIT_H;
 }
 
 /** Ce qui sonne à la fin d'un arrosage, d'après les réglages (§ 4.2, D-023). */

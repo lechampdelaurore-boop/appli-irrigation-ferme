@@ -11,6 +11,7 @@ import {
   cleMmParHeure,
   cleSurface,
   CLE_PROPOSER_MM,
+  CLE_REPERE_DE_NUIT,
   CLE_SONNERIE,
   DOSE_MM_MAX,
   doseHabituelleDe,
@@ -21,6 +22,7 @@ import {
   MM_PAR_HEURE_MAX,
   mmParHeureDe,
   REGLAGES,
+  repereDeNuitHeures,
   sonnerieChoisie,
   SURFACE_M2_MAX,
   valeurDuReglage,
@@ -134,8 +136,19 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme et la proposition des mm', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 3);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme, la proposition des mm et le repère de la nuit', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 4);
+  });
+
+  it('le repère de durée de la nuit : 6 h au départ, en heures, au dixième près ou non, jamais vide (§ 4.2 bis, D-026)', () => {
+    assert.equal(valeurDuReglage(CLE_REPERE_DE_NUIT, rien), 6);
+    assert.equal(repereDeNuitHeures(rien), 6);
+    assert.equal(repereDeNuitHeures(() => 7.5), 7.5);
+    for (const valide of [0.5, 6, 7.5, 24]) assert.ok(estReglageValide(CLE_REPERE_DE_NUIT, valide), String(valide));
+    for (const refusee of [null, 0, -1, 24.5, '6', undefined]) assert.ok(!estReglageValide(CLE_REPERE_DE_NUIT, refusee), String(refusee));
+    assert.equal(repereDeNuitHeures(() => null), 6, 'une valeur vide laisse celle de départ');
+    assert.equal(REGLAGES.get(CLE_REPERE_DE_NUIT)?.libelle, 'durée de nuit au-delà de laquelle prévenir');
+    assert.equal(messageDeRefus(REGLAGES.get(CLE_REPERE_DE_NUIT) as DefinitionNombre), 'Écrivez un nombre plus grand que 0, jusqu’à 24 h, par exemple 6,5.');
   });
 
   it('« Proposer les mm d’après la météo » : éteint au départ, un seul réglage pour toute l’appli (§ 4.3)', () => {

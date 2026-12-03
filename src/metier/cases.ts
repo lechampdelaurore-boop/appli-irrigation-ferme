@@ -1,6 +1,6 @@
 /**
  * Les cases « fait » du planning (cahier des charges, § 4.4, § 4.2 points 1
- * et 3, § 4.2 ter ; maquette version 17 ; D-025). Chaque ligne du planning
+ * et 3, § 4.2 bis et ter ; maquette version 17 ; D-025, D-026). Chaque ligne du planning
  * (une zone, une façon d'arroser, un jour) porte deux chiffres : le prévu,
  * sa part du total de la semaine (src/metier/planning.ts), et l'arrosé.
  *
@@ -19,15 +19,21 @@
  * - Décocher une ligne remplie par un minuteur efface ses arrosages, après
  *   confirmation (src/donnees/cases.ts).
  *
+ * L'aspersion des blocs se fait de nuit, au programmateur (§ 4.2 bis,
+ * D-026) : chaque soir, sa liste ; le lendemain matin, « Fait cette nuit ? ».
+ * Les réponses qui ne sont pas « fait » sont aussi des cases : « Pas fait »
+ * renvoie la ligne au soir suivant, « Faire de jour cette fois » la passe au
+ * minuteur, avec son alarme.
+ *
  * Ce fichier est la seule source de ces règles : l'appli, le serveur et le
  * fichier de sauvegarde valident les cases par les mêmes fonctions.
  */
-import { doseProposee, etatDe, jourDeLArrosage, mmArroses, type Arrosage, type ArrosageRange, type ZoneSuivante } from './arrosages.ts';
-import { estJour, lundiDe } from './calendrier.ts';
+import { autreMoitie, doseProposee, etatDe, jourDeLArrosage, mmArroses, type Arrosage, type ArrosageRange, type DeuxLignes, type ZoneSuivante } from './arrosages.ts';
+import { ajouterJours, estJour, lundiDe } from './calendrier.ts';
 import { DIXIEMES_PAR_MM, estAuDixieme } from './pluie.ts';
 import { estDeNuit, joursDeLaSemaine, lignesDuJour, type PlanningDeLaSemaine } from './planning.ts';
 import { DOSE_MM_MAX, FACONS, type Facon } from './reglages.ts';
-import { zoneParId, type Zone } from './zones.ts';
+import { BLOCS_B, ZONES, zoneParId, type Zone } from './zones.ts';
 
 /** Une case cochée par ligne du planning ; son identifiant est celui de la ligne. */
 export const COLLECTION_COCHES = 'coches';
@@ -38,8 +44,18 @@ export const COLLECTION_COCHES = 'coches';
  * minuteur, le reste jusqu'au prévu pour une ligne en partie ; `null` si le
  * prévu n'était pas connu). `fait-un-autre-jour` : la zone a été arrosée
  * hors planning un autre jour de la même semaine, le jour `le`.
+ *
+ * Sur une ligne de nuit seulement (§ 4.2 bis, D-026), les deux autres
+ * réponses : `pas-fait`, la ligne n'a pas été arrosée la nuit où elle était
+ * programmée et revient dans la liste du soir `au` (le jour de la réponse) ;
+ * `de-jour`, « Faire de jour cette fois » : le jour `le`, elle se fait au
+ * minuteur, avec son alarme.
  */
-export type Coche = { etat: 'fait'; mm: number | null } | { etat: 'fait-un-autre-jour'; le: string };
+export type Coche =
+  | { etat: 'fait'; mm: number | null }
+  | { etat: 'fait-un-autre-jour'; le: string }
+  | { etat: 'pas-fait'; au: string }
+  | { etat: 'de-jour'; le: string };
 
 /** Une ligne du planning : une zone, une façon, un jour, et sa part prévue (`null` tant que le total de la semaine n'est pas noté). */
 export type Ligne = { id: string; jour: string; facon: Facon; zone: Zone; prevu: number | null };
@@ -64,14 +80,21 @@ export function lireIdDeLaLigne(id: string): { jour: string; facon: Facon; zone:
   return zone ? { jour, facon: facon as Facon, zone } : null;
 }
 
-/** Vrai pour une case bien formée (la même règle pour l'appli, le serveur et le fichier de sauvegarde). */
+/**
+ * Vrai pour une case bien formée (la même règle pour l'appli, le serveur et
+ * le fichier de sauvegarde). « Pas fait » et « de jour » ne valent que pour
+ * une ligne de nuit : reportée à un soir après le sien, passée de jour son
+ * jour ou plus tard (une ligne reportée).
+ */
 export function estCocheValide(id: string, valeur: unknown): valeur is Coche {
   const cle = lireIdDeLaLigne(id);
   if (!cle || !estObjet(valeur)) return false;
   const cles = Object.keys(valeur).sort().join();
   if (valeur.etat === 'fait') return cles === 'etat,mm' && (valeur.mm === null || estAuDixieme(valeur.mm, DOSE_MM_MAX));
-  if (valeur.etat !== 'fait-un-autre-jour' || cles !== 'etat,le') return false;
-  return estJour(valeur.le) && valeur.le !== cle.jour && lundiDe(valeur.le) === lundiDe(cle.jour);
+  if (valeur.etat === 'fait-un-autre-jour') return cles === 'etat,le' && estJour(valeur.le) && valeur.le !== cle.jour && lundiDe(valeur.le) === lundiDe(cle.jour);
+  if (!estDeNuit(cle.zone, cle.facon)) return false;
+  if (valeur.etat === 'pas-fait') return cles === 'au,etat' && estJour(valeur.au) && valeur.au > cle.jour;
+  return valeur.etat === 'de-jour' && cles === 'etat,le' && estJour(valeur.le) && valeur.le >= cle.jour;
 }
 
 /** Les lignes d'un jour de la semaine (`lundi`), dans l'ordre du planning : l'aspersion, puis le goutte-à-goutte, dans l'ordre des zones. */
@@ -101,14 +124,32 @@ export type EtatDeLaLigne =
   | { quoi: 'en-partie'; arroseMm: number; resteMm: number | null }
   | { quoi: 'fait'; comment: CommentFait; arroseMm: number | null; le: string | null };
 
-/** Une ligne et où elle en est. */
-export type LigneEtEtat = { ligne: Ligne; etat: EtatDeLaLigne };
+/**
+ * Quand une ligne s'arrose (§ 4.2 bis, D-026) : de jour, le jour `le`, au
+ * minuteur ou à la main ; ou de nuit, au programmateur, le soir `soir` (son
+ * jour, ou le soir où « Pas fait » l'a renvoyée).
+ */
+export type Quand = { de: 'jour'; le: string } | { de: 'nuit'; soir: string };
+
+/** Une ligne, où elle en est, et quand elle s'arrose. */
+export type LigneEtEtat = { ligne: Ligne; etat: EtatDeLaLigne; quand: Quand };
+
+/** Une ligne de nuit : l'aspersion des blocs B et BF, au programmateur (§ 4.2 bis). */
+export const estLigneDeNuit = (ligne: Ligne): boolean => estDeNuit(ligne.zone, ligne.facon);
+
+/** Quand une ligne s'arrose, d'après sa case : une ligne de nuit le reste, sauf « Faire de jour cette fois » ; « Pas fait » la renvoie au soir suivant. */
+export function quandDeLaLigne(ligne: Ligne, coche: Coche | undefined): Quand {
+  if (!estLigneDeNuit(ligne)) return { de: 'jour', le: ligne.jour };
+  if (coche?.etat === 'de-jour') return { de: 'jour', le: coche.le };
+  return { de: 'nuit', soir: coche?.etat === 'pas-fait' ? coche.au : ligne.jour };
+}
 
 /**
  * Où en est une ligne, d'après ses arrosages au minuteur et sa case (§ 4.4) :
  * un minuteur en cours la montre « en cours » ; une case cochée la dit
  * faite ; un minuteur allé au bout aussi ; arrêtés plus tôt, la ligne est
- * « en partie », avec ce qui reste jusqu'au prévu.
+ * « en partie », avec ce qui reste jusqu'au prévu. « Pas fait » et « de
+ * jour » ne cochent rien.
  */
 export function etatDeLaLigne(ligne: Ligne, arrosages: readonly ArrosageRange[], coche: Coche | undefined, maintenant: number): EtatDeLaLigne {
   const enCours = arrosages.find((r) => etatDe(r.arrosage, maintenant) === 'en-cours');
@@ -136,7 +177,10 @@ export function etatsDeLaSemaine(
   maintenant: number,
 ): LigneEtEtat[] {
   return joursDeLaSemaine(lundi).flatMap((jour) =>
-    lignesDe(planning, lundi, jour).map((ligne) => ({ ligne, etat: etatDeLaLigne(ligne, parLigne.get(ligne.id) ?? [], coches.get(ligne.id), maintenant) })),
+    lignesDe(planning, lundi, jour).map((ligne) => {
+      const coche = coches.get(ligne.id);
+      return { ligne, etat: etatDeLaLigne(ligne, parLigne.get(ligne.id) ?? [], coche, maintenant), quand: quandDeLaLigne(ligne, coche) };
+    }),
   );
 }
 
@@ -147,17 +191,91 @@ export function compteDeLaSemaine(lignes: readonly LigneEtEtat[]): { faites: num
   return { faites: lignes.filter((l) => estFaite(l.etat)).length, total: lignes.length };
 }
 
-/** Une ligne de nuit : l'aspersion des blocs B et BF, au programmateur (§ 4.2 bis). */
-export const estLigneDeNuit = (ligne: Ligne): boolean => estDeNuit(ligne.zone, ligne.facon);
-
 /**
  * « 2 zones d'hier restent à faire » (§ 4.4) : les lignes de jour des jours
  * déjà passés de la semaine, pas encore faites ; démarrées aujourd'hui,
- * elles y restent jusqu'à la fin de leur minuteur (maquette). Les lignes de
- * nuit ont leur propre question, le lendemain matin (§ 4.2 bis).
+ * elles y restent jusqu'à la fin de leur minuteur (maquette). Une ligne
+ * passée « de jour cette fois » en est, après son jour. Les lignes de nuit
+ * ont leur propre question, le lendemain matin (§ 4.2 bis).
  */
 export function lignesEnRetard(lignes: readonly LigneEtEtat[], aujourdHui: string): LigneEtEtat[] {
-  return lignes.filter((l) => l.ligne.jour < aujourdHui && !estLigneDeNuit(l.ligne) && !estFaite(l.etat));
+  return lignes.filter((l) => l.quand.de === 'jour' && l.quand.le < aujourdHui && lundiDe(l.quand.le) === lundiDe(aujourdHui) && !estFaite(l.etat));
+}
+
+/** Une ligne qui reste à arroser : ni faite, ni en cours ; en partie, il en reste. */
+const resteAArroser = (l: LigneEtEtat) => l.etat.quoi === 'a-faire' || l.etat.quoi === 'en-partie';
+
+const RANG_DES_ZONES = new Map(ZONES.map((zone, rang) => [zone.id, rang]));
+const rangDe = (l: LigneEtEtat) => RANG_DES_ZONES.get(l.ligne.zone.id) ?? ZONES.length;
+
+/**
+ * « Ce soir, au programmateur » (§ 4.2 bis) : les lignes de nuit de ce soir
+ * qui restent à arroser, celles du jour et celles que « Pas fait » a
+ * renvoyées, dans l'ordre des zones (B1 nord, B1 sud, … BF3), une ligne
+ * renvoyée avant celle du jour de la même zone. Une ligne dont le minuteur
+ * tourne n'y est pas.
+ */
+export function lignesDuSoir(lignes: readonly LigneEtEtat[], soir: string): LigneEtEtat[] {
+  return lignes
+    .filter((l) => l.quand.de === 'nuit' && l.quand.soir === soir && resteAArroser(l))
+    .sort((a, b) => rangDe(a) - rangDe(b) || a.ligne.jour.localeCompare(b.ligne.jour));
+}
+
+/** Une ligne renvoyée par « Pas fait » au soir où elle est (« reportée d'hier »). */
+export const estReportee = (l: LigneEtEtat): boolean => l.quand.de === 'nuit' && l.quand.soir > l.ligne.jour;
+
+/** Le total de la nuit, en minutes : les vannes l'une après l'autre (§ 4.2 bis) ; `null` si une durée manque. */
+export function totalDeLaNuit(soir: readonly LigneEtEtat[], duree: (l: LigneEtEtat) => number | null): number | null {
+  let total = 0;
+  for (const l of soir) {
+    const minutes = duree(l);
+    if (minutes === null) return null;
+    total += minutes;
+  }
+  return total;
+}
+
+/**
+ * Les blocs dont le nord et le sud sont dans la même liste du soir, sans
+ * « Deux lignes dans ce bloc » : la seule ligne d'aspersion du bloc ne peut
+ * pas arroser les deux la même nuit (§ 4.2 bis, avertissement doux).
+ */
+export function blocsNordEtSud(soir: readonly LigneEtEtat[], deuxLignes: DeuxLignes): string[] {
+  const cote = (bloc: string, c: 'nord' | 'sud') => soir.some((l) => l.ligne.zone.bloc === bloc && l.ligne.zone.cote === c);
+  return BLOCS_B.filter((bloc) => !deuxLignes(bloc) && cote(bloc, 'nord') && cote(bloc, 'sud'));
+}
+
+/** Aujourd'hui, carte par carte (§ 4.2 bis, § 4.2 ter, § 4.4 ; maquette). */
+export type Journee = {
+  /** « Cette nuit : fait ? » : la liste d'hier soir, sans réponse. */
+  aConfirmer: LigneEtEtat[];
+  /** « 2 zones d'hier restent à faire ». */
+  enRetard: LigneEtEtat[];
+  /** « Ce soir, au programmateur ». */
+  soir: LigneEtEtat[];
+  /** L'aspersion de jour : les tunnels, et les blocs passés « de jour cette fois ». */
+  aspersionDeJour: LigneEtEtat[];
+  /** Le goutte-à-goutte du jour. */
+  goutteAGoutte: LigneEtEtat[];
+};
+
+/** Les cartes d'aujourd'hui, d'après les lignes de la semaine d'aujourd'hui et de la veille (une autre semaine le lundi). */
+export function journee(lignes: readonly LigneEtEtat[], aujourdHui: string): Journee {
+  return {
+    aConfirmer: lignesDuSoir(lignes, ajouterJours(aujourdHui, -1)),
+    enRetard: lignesEnRetard(lignes, aujourdHui),
+    soir: lignesDuSoir(lignes, aujourdHui),
+    aspersionDeJour: lignes.filter((l) => l.ligne.facon === 'aspersion' && l.quand.de === 'jour' && l.quand.le === aujourdHui),
+    goutteAGoutte: lignes.filter((l) => l.ligne.facon === 'goutte-a-goutte' && l.ligne.jour === aujourdHui),
+  };
+}
+
+/** Ce que la page Météo dit d'aujourd'hui (maquette) : « 5 zones à arroser », « dont 3 ce soir au programmateur », « Nuit dernière à confirmer ». */
+export type ResumeDuJour = { aArroser: number; ceSoir: number; nuitAConfirmer: boolean };
+
+export function resumeDuJour(j: Journee): ResumeDuJour {
+  const aArroser = new Set([...j.enRetard, ...j.soir, ...j.aspersionDeJour, ...j.goutteAGoutte].filter((l) => !estFaite(l.etat)).map((l) => l.ligne.id));
+  return { aArroser: aArroser.size, ceSoir: j.soir.length, nuitAConfirmer: j.aConfirmer.length > 0 };
 }
 
 /** Les arrosages d'un jour qui n'ont pas de ligne ce jour-là : « hors planning » (§ 4.4). */
@@ -175,8 +293,8 @@ export function cocheDeLaLigne(ligne: Ligne, etat: EtatDeLaLigne): Coche {
   return { etat: 'fait', mm: enMm(Math.max(0, enDixiemes(ligne.prevu) - enDixiemes(auMinuteur))) };
 }
 
-/** Ce que les mm à arroser d'une ligne de jour deviennent au départ : la part du jour, ou le reste d'une ligne en partie. */
-export function mmADemarrer(l: LigneEtEtat): number | null {
+/** Les mm à arroser d'une ligne, au départ du minuteur ou au programmateur : la part du jour, ou le reste d'une ligne en partie. */
+export function mmADemarrer(l: Pick<LigneEtEtat, 'ligne' | 'etat'>): number | null {
   if (l.etat.quoi === 'en-partie') return l.etat.resteMm !== null && l.etat.resteMm > 0 ? l.etat.resteMm : null;
   return l.etat.quoi === 'a-faire' ? l.ligne.prevu : null;
 }
@@ -211,7 +329,7 @@ export function doseDuPlanning(zone: Zone, facon: Facon, semaine: readonly Ligne
   const duJour = semaine.find((l) => l.ligne.jour === aujourdHui && l.ligne.zone.id === zone.id && l.ligne.facon === facon) ?? null;
   if (duJour && (duJour.etat.quoi === 'a-faire' || duJour.etat.quoi === 'en-partie')) {
     const mm = mmADemarrer(duJour);
-    const origine = estLigneDeNuit(duJour.ligne) ? 'prévu ce soir au programmateur' : duJour.etat.quoi === 'en-partie' ? 'le reste de la part du jour' : 'la part du jour';
+    const origine = duJour.quand.de === 'nuit' ? 'prévu ce soir au programmateur' : duJour.etat.quoi === 'en-partie' ? 'le reste de la part du jour' : 'la part du jour';
     return { mm, origine: mm === null ? TOTAL_PAS_NOTE : origine, ligneDuJour: duJour, autreJour: null };
   }
   const deLaZone = semaine.filter((l) => l.ligne.zone.id === zone.id && l.ligne.facon === facon && l.ligne.prevu !== null);
@@ -240,18 +358,19 @@ export function ligneDUnAutreJour(fini: Arrosage, semaine: readonly LigneEtEtat[
 
 /**
  * La zone proposée à la fin d'un minuteur. `duJour` : la zone suivante du
- * planning du jour, avec sa dose prévue ; sinon l'autre moitié du bloc, avec
- * la même dose.
+ * planning du jour, avec sa dose prévue, et le jour de sa ligne (`jour`) ;
+ * sinon l'autre moitié du bloc, avec la même dose.
  */
-export type Suivante = ZoneSuivante & { duJour: boolean };
+export type Suivante = ZoneSuivante & { duJour: boolean; jour?: string };
 
 /**
  * La zone suivante à la fin d'un minuteur d'aspersion (§ 4.2 point 3) : pour
  * un arrosage hors planning, l'autre moitié du bloc avec la même dose (la
  * règle de D-022, `moitie`) ; sinon, la zone suivante du planning du jour à
- * l'aspersion de jour, pas encore faite, avec sa dose prévue (D-025). Les
- * blocs sont arrosés de nuit, au programmateur : la zone suivante du jour
- * est un tunnel.
+ * l'aspersion de jour, pas encore faite, avec sa dose prévue (D-025) : un
+ * tunnel, ou un bloc passé « de jour cette fois » (D-026). L'autre moitié du
+ * même bloc demande de déplacer le matériel, sauf « Deux lignes dans ce
+ * bloc ».
  */
 export function zoneSuivanteDuPlanning(
   fini: Arrosage,
@@ -259,13 +378,18 @@ export function zoneSuivanteDuPlanning(
   semaine: readonly LigneEtEtat[],
   enCours: readonly Arrosage[],
   aujourdHui: string,
+  deuxLignes: DeuxLignes,
 ): Suivante | null {
   if (fini.facon !== 'aspersion') return null;
   const aSaLigne = semaine.some((l) => l.ligne.id === idDeLaLigne(jourDeLArrosage(fini), fini.facon, fini.zone));
   if (!aSaLigne && moitie) return { ...moitie, duJour: false };
   const libre = (l: LigneEtEtat) =>
-    l.ligne.jour === aujourdHui && l.ligne.facon === 'aspersion' && !estLigneDeNuit(l.ligne) && l.ligne.zone.id !== fini.zone && !enCours.some((a) => a.zone === l.ligne.zone.id);
+    l.ligne.facon === 'aspersion' && l.quand.de === 'jour' && l.quand.le === aujourdHui && l.ligne.zone.id !== fini.zone && !enCours.some((a) => a.zone === l.ligne.zone.id);
   const suivante = semaine.find((l) => libre(l) && mmADemarrer(l) !== null);
   const mm = suivante ? mmADemarrer(suivante) : null;
-  return suivante && mm !== null ? { zone: suivante.ligne.zone, mm, deplacer: false, duJour: true } : null;
+  if (!suivante || mm === null) return null;
+  const { zone, jour } = suivante.ligne;
+  const finie = zoneParId(fini.zone);
+  const deplacer = finie !== undefined && autreMoitie(finie)?.id === zone.id && !deuxLignes(zone.bloc);
+  return { zone, mm, deplacer, duJour: true, jour };
 }
