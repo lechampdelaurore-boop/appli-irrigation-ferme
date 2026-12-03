@@ -1502,3 +1502,39 @@ contrat § 4.7 et de la maquette version 17 (page Météo ; réglages,
   (bandeaux) et `src/ecrans/reglages-alertes.tsx` (rubrique). Le champ de
   chiffre des réglages (`useChampNombre`) passe, sans changement, dans
   `src/ecrans/champ-nombre.tsx`, pour servir aussi aux alertes.
+
+## D-032 — La base du serveur est créée au premier déploiement : la liaison `FERME` passe dans la configuration en ligne
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #25), sur
+le « vas-y » du porteur du 3 décembre à 20 h 16 (« Alors déjà, vas-y. »),
+donné pour la base de données et le Worker des alertes, dans le cadre de
+D-005, D-011 et D-014.
+
+- **Ce qui change** : la liaison `FERME` (classe `Ferme`, `serveur/ferme.ts`)
+  et sa migration `v1` (`new_sqlite_classes`) passent au niveau principal de
+  `wrangler.jsonc`, comme D-014 le prévoyait. Cloudflare crée la base (un
+  Durable Object à base SQLite, gratuit) au premier déploiement, sans autre
+  geste. D'ici là, rien n'est créé : le déploiement attend toujours le jeton
+  du porteur (D-011). L'essai à blanc (`pnpm deploy:check`) montre la
+  liaison : « env.FERME (Ferme) Durable Object ».
+- **Écart à D-014**, qui voulait la base après la connexion par code posée :
+  d'après la documentation de Cloudflare (relue le 3 décembre 2026), la
+  protection Cloudflare Access d'un Worker se pose depuis l'onglet
+  « Access » du Worker, donc sur un Worker déjà déployé. En attendant, la
+  garde du serveur suffit : sans Access, `ctx.access` manque (« `ctx.access`
+  is `undefined` if Access did not authenticate the request ») et le
+  serveur refuse toute demande (« acces-absent ») ; la base existe, mais
+  personne ne la lit ni ne l'écrit. Le porteur pose la protection juste
+  après le premier déploiement.
+- **La base n'a pas de droit à part** : « Durable Objects do not have
+  separate roles or permissions » ; l'accès au Worker suffit.
+- **Droits du jeton, à vérifier au premier déploiement** : la documentation
+  de Cloudflare dit aujourd'hui que « Creating new Workers requires
+  product-level `Admin` access », et range l'ancien droit « Workers Scripts
+  Edit » (celui de D-011) au rôle « Editor », qui « Cannot create or delete
+  Workers ». Non vérifié sur le compte : si le premier déploiement est
+  refusé faute de droit, l'annotation du job le dira (D-011), et le porteur
+  choisira de donner au jeton le rôle Admin du produit Workers.
+- **Le reste ne bouge pas** : l'environnement d'essai garde sa propre base
+  locale ; la garde « base absente » reste au serveur, pour une
+  configuration qui ne déclarerait pas la base.

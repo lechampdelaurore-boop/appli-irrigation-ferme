@@ -189,6 +189,12 @@ source détaillée commit par commit.
   seuil n'est pas confirmé. Chaque ligne ouvre son réglage, dans la
   nouvelle rubrique « Alertes météo » des réglages. Les notifications
   attendent le petit serveur de l'étape 8, et son « vas-y ».
+- **Base du serveur déclarée pour le premier déploiement** (#25, D-032) :
+  sur le « vas-y » du porteur du 3 décembre 2026, la base de la ferme
+  (Durable Object SQLite, gratuit) est déclarée dans la configuration en
+  ligne ; Cloudflare la crée au premier déploiement, qui attend toujours le
+  jeton. Tant que la connexion par code n'est pas posée, le serveur refuse
+  toute demande.
 
 ### Corrigé
 

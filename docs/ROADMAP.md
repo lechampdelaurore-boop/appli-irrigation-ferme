@@ -20,12 +20,12 @@ porteur ; tout écart se demande avant de commencer.
 | --- | --- | --- | --- |
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; 🔶 « vas-y » exprès : création de la base du serveur, reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée, créée par Cloudflare au premier déploiement (#25, D-032) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; 🔶 « vas-y » exprès : le Worker de notification, avec le rappel du soir et les heures de silence | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; le Worker de notification, avec le rappel du soir et les heures de silence : « vas-y » du porteur du 3 décembre 2026 (20 h 16), en cours | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -49,10 +49,11 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
    l'appareil ; #6 : serveur et synchronisation ; #7 : ouverture sans
    réseau ; #8 : export et import d'un fichier ; #9 : « Fermer la
-   session »). Son code est fini. La création de la base du serveur, la
-   reprise du matériel et le stockage des sauvegardes attendent le « vas-y »
-   exprès du porteur : le code qui s'en sert est préparé sans rien créer sur
-   Cloudflare.
+   session »). Son code est fini. La base du serveur est déclarée pour
+   être créée au premier déploiement, sur le « vas-y » du porteur du
+   3 décembre 2026 (#25, D-032). La reprise du matériel et le stockage des
+   sauvegardes attendent le « vas-y » exprès du porteur : le code qui s'en
+   sert est préparé sans rien créer sur Cloudflare.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
    une seule étape de code à la fois. Le code de l'étape 4 est fini, en deux
    PR fusionnées l'une après l'autre (#10 : relevés, contrôles, historique ;
@@ -79,7 +80,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    Worker : #24, les réglages, le calcul sur la prévision de l'appareil,
    les bandeaux de la page Météo, « Purgé » et « Circuit remis en eau ».
    La seconde, le Worker de notification (avec le rappel du soir, D-022,
-   et les heures de silence), attend le « vas-y » exprès du porteur.
+   et les heures de silence), a le « vas-y » du porteur du 3 décembre 2026
+   (20 h 16), donné avec celui de la base (#25, D-032) : en cours.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
@@ -187,10 +189,13 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   réglages : les saisies en attente partent d'abord, puis Cloudflare Access
   ferme la session et montre la page de connexion ; les données restent dans
   l'appareil. À vérifier une fois la connexion par code posée.
-- **Reste, sur 🔶 « vas-y » exprès** :
-  création de la base du serveur sur Cloudflare (une petite PR remonte la
-  liaison `FERME` dans `wrangler.jsonc`, D-014), reprise du matériel et des
-  mm/h depuis le module, stockage des sauvegardes automatiques.
+- **Fait (#25, D-032)**, sur le « vas-y » du porteur du 3 décembre 2026
+  (20 h 16) : la liaison `FERME` et sa migration passent au niveau principal
+  de `wrangler.jsonc` ; Cloudflare crée la base au premier déploiement, qui
+  attend toujours le jeton. Sans la connexion par code, le serveur refuse
+  toute demande.
+- **Reste, sur 🔶 « vas-y » exprès** : reprise du matériel et des mm/h
+  depuis le module, stockage des sauvegardes automatiques.
 - **Arrivent avec leur étape** : le bouton « Irriguer maintenant » (étape 6)
   et les rubriques des réglages propres aux autres étapes (météo, semaine,
   alertes, programmateur, alarme, exports).
@@ -386,7 +391,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le téléphone de François, une fois l'appli en
   ligne.
 
-### Étape 8 — Alertes météo 🟡 dans l'appli (#24) ; 🔶 Worker de notification
+### Étape 8 — Alertes météo 🟡 dans l'appli (#24) ; Worker de notification en cours
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
@@ -414,8 +419,9 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   module mais pas sur la fiche, sont reprises telles quelles (D-031). Les
   règles sont dans `src/metier/alertes.ts`.
 - **Reste** : le Worker de notification, avec le rappel du soir et les
-  heures de silence, au « vas-y » exprès du porteur ; l'essai sur le
-  téléphone de François, une fois l'appli en ligne.
+  heures de silence, en cours sur le « vas-y » du porteur du 3 décembre
+  2026 (20 h 16) ; l'essai sur le téléphone de François, une fois l'appli
+  en ligne.
 
 ### Étape 9 — Exports et bilan 🟡 code fini (#21, #22, #23), essai sur le téléphone à faire
 
