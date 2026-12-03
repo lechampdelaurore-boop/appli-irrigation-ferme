@@ -12,6 +12,7 @@ import {
   cleSurface,
   CLE_PROPOSER_MM,
   CLE_REPERE_DE_NUIT,
+  CLE_REPRISE_AUTO,
   CLE_SONNERIE,
   DOSE_MM_MAX,
   doseHabituelleDe,
@@ -136,8 +137,8 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme, la proposition des mm et le repère de la nuit', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 4);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme, la proposition des mm, le repère de la nuit et la reprise de la semaine', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 5);
   });
 
   it('le repère de durée de la nuit : 6 h au départ, en heures, au dixième près ou non, jamais vide (§ 4.2 bis, D-026)', () => {
@@ -155,6 +156,13 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(CLE_PROPOSER_MM, rien), false);
     assert.equal(valeurDuReglage(CLE_PROPOSER_MM, () => true), true);
     for (const refusee of ['oui', 1, null, undefined]) assert.ok(!estReglageValide(CLE_PROPOSER_MM, refusee), String(refusee));
+  });
+
+  it('« Reprendre la semaine passée automatiquement » : allumé au départ, un seul réglage pour toute l’appli (§ 4.5 bis, D-027)', () => {
+    assert.equal(valeurDuReglage(CLE_REPRISE_AUTO, rien), true);
+    assert.equal(valeurDuReglage(CLE_REPRISE_AUTO, () => false), false);
+    for (const refusee of ['non', 0, null, undefined]) assert.ok(!estReglageValide(CLE_REPRISE_AUTO, refusee), String(refusee));
+    assert.equal(REGLAGES.get(CLE_REPRISE_AUTO)?.libelle, 'reprendre la semaine passée automatiquement');
   });
 
   it('la dose habituelle d’une zone : celle de son matériel, ou inconnue', () => {

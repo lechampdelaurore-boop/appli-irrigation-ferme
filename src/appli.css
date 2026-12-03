@@ -1582,6 +1582,12 @@ body:has(.feuille[open]) {
   color: var(--ink2);
 }
 
+/* « Reprise de la semaine passée, enregistrée » (maquette version 17) */
+.etiquette.grise {
+  background: #ececec;
+  color: var(--ink2);
+}
+
 .titre-section {
   margin: var(--e2) 0 0;
   font: 500 1.2rem/1.25 var(--f-title);
@@ -2150,4 +2156,25 @@ body:has(.feuille[open]) {
   .parts-et-duree .sous {
     display: block;
   }
+}
+
+/* « Recopier sur la semaine suivante » (maquette version 17) : ce que la recopie fait de chaque bloc */
+.feuille h3 {
+  margin: 0;
+  font: 700 1.125rem/1.25 var(--f-ui);
+}
+
+.blocs-recopies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blocs-recopies li {
+  display: flex;
+  gap: var(--e2);
+  align-items: flex-start;
 }

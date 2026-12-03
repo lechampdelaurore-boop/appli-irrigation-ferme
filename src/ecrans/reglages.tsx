@@ -2,11 +2,11 @@
  * Les réglages (cahier des charges, § 6 ; maquette version 17) : la commune
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
  * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; « Proposer
- * les mm d'après la météo » ; le programmateur du soir (§ 4.2 bis) ; l'état
- * des données de l'appareil ; le fichier de sauvegarde ; le compte
- * (« Fermer la session »). Les autres rubriques de la maquette (nouvelle
- * semaine, alertes et rappel du soir, sauvegarde automatique, exports
- * tableur) arrivent avec leurs étapes.
+ * les mm d'après la météo » ; « Nouvelle semaine » (§ 4.5 bis) ; le
+ * programmateur du soir (§ 4.2 bis) ; l'état des données de l'appareil ; le
+ * fichier de sauvegarde ; le compte (« Fermer la session »). Les autres
+ * rubriques de la maquette (alertes et rappel du soir, sauvegarde
+ * automatique, exports tableur) arrivent avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -30,7 +30,7 @@ import {
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
 import { CarteAlarme } from './alarme.tsx';
 import { CarteMeteo } from './commune.tsx';
-import { InterrupteurProposerMm } from './planning.tsx';
+import { InterrupteurProposerMm, InterrupteurReprise } from './interrupteurs.tsx';
 import { CarteCompte } from './compte.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
@@ -241,6 +241,16 @@ function CarteProposerMm() {
   );
 }
 
+/** « Nouvelle semaine » (§ 4.5 bis, maquette) : la reprise automatique de la semaine passée. */
+function CarteNouvelleSemaine() {
+  return (
+    <section class="bloc" aria-labelledby="titre-nouvelle-semaine">
+      <h2 id="titre-nouvelle-semaine">Nouvelle semaine</h2>
+      <InterrupteurReprise />
+    </section>
+  );
+}
+
 /** « Programmateur du soir » (§ 4.2 bis, maquette) : le repère de durée de la nuit. Le rappel du soir arrive avec les notifications (étape 8, D-022). */
 function CarteProgrammateur() {
   const champ = useChampNombre(CLE_REPERE_DE_NUIT);
@@ -281,6 +291,7 @@ export function EcranReglages() {
       <CarteProposerMm />
       <CarteMateriel />
       <CarteDeuxLignes />
+      <CarteNouvelleSemaine />
       <CarteAlarme />
       <CarteProgrammateur />
       <CarteSurfaces />

@@ -1,6 +1,6 @@
 # Roadmap de l'application d'irrigation de la ferme
 
-Dernière mise à jour : 2 décembre 2026, au matin. Construite d'après le cahier des
+Dernière mise à jour : 3 décembre 2026. Construite d'après le cahier des
 charges version 3 (§ 9, « Découpage proposé ») et la maquette version 17,
 validée par le porteur le 1er décembre 2026 à 21 h 56 (D-003). Quand le contrat
 et l'état réel divergent, l'état réel l'emporte et l'écart est signalé.
@@ -24,7 +24,7 @@ porteur ; tout écart se demande avant de commencer.
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
-| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; reste la semaine suivante et la reprise automatique (PR 4) | Opus 5.5 · Max |
+| 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
@@ -67,12 +67,13 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    téléphone de François. Le soir au programmateur passe à l'étape 7, son
    rappel à l'étape 8 (D-022).
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones,
-   avec le soir au programmateur (D-022) : en cours, en quatre PR fusionnées
-   l'une après l'autre (D-024). Fait : #16, le planning à remplir ; #18,
-   les cases « fait » et le minuteur relié au planning ; #19, le soir au
-   programmateur. Mise en pause le 2 décembre 2026 à la demande de
-   François (garder du forfait), reprise le 3 décembre sur son « vas-y ».
-   Reste la semaine suivante et la reprise automatique (PR 4).
+   avec le soir au programmateur (D-022) : son code est fini, en quatre PR
+   fusionnées l'une après l'autre (D-024) : #16, le planning à remplir ;
+   #18, les cases « fait » et le minuteur relié au planning ; #19, le soir
+   au programmateur ; #20, la semaine suivante et la reprise automatique.
+   Mise en pause le 2 décembre 2026 à la demande de François (garder du
+   forfait), reprise le 3 décembre sur son « vas-y ». Reste l'essai sur le
+   téléphone de François.
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
 8. **Étape 9** (exports et bilan).
 9. **Étape 10** (recette finale).
@@ -292,7 +293,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   ligne. Le choix final entre l'Horloge et la sonnerie de la passerelle
   revient à François après son essai.
 
-### Étape 7 — Planning de la semaine 🟡 en cours (#16, #18, #19)
+### Étape 7 — Planning de la semaine 🟡 code fini (#16, #18, #19, #20), essai sur le téléphone à faire
 
 - Contrat § 4.3 à § 4.5 bis : deux étapes (cocher, puis jours et mm), totaux
   partagés entre les jours, cases « fait », semaine suivante avec échange
@@ -357,8 +358,23 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   Version des règles 6. Le rappel du soir reste à l'étape 8 (D-022).
 - **Pause** : du 2 au 3 décembre 2026, à la demande de François, pour
   garder du forfait ; reprise sur son « vas-y » le 3 décembre.
-- **Reste** : la semaine suivante (échange nord/sud, « Ligne au : nord »)
-  et la reprise automatique (PR 4).
+- **Fait (#20, D-027)** : la semaine suivante et la reprise automatique.
+  Réglage « Reprendre la semaine passée automatiquement » allumé (par
+  défaut, carte « Nouvelle semaine »), une semaine à venir encore vierge
+  montre en aperçu la reprise de la dernière semaine remplie, recalculée
+  tant qu'on n'y touche pas, avec « Vider cette semaine » ; elle est
+  enregistrée au premier geste ou le lundi à 0 h, une fois l'échange avec
+  le serveur abouti (jamais d'écrasement). Une semaine décidée porte une
+  marque (collection `semaines`). « Tout remettre pour la semaine
+  suivante » : le détail des blocs, « Garder exactement les mêmes
+  jours », « Recopier », ou « Remplacer » et « Ajouter », puis
+  « Annuler » ; « Reprendre la dernière semaine remplie » sur une semaine
+  vide. L'échange nord/sud des blocs arrosés des deux côtés (la semaine
+  suivante commence là où est restée la ligne, chaque moitié garde ses
+  mm), « Ligne au nord » et « Votre ligne est au nord : commencez par
+  B2 nord ? ». Version des règles 7.
+- **Reste** : l'essai sur le téléphone de François, une fois l'appli en
+  ligne.
 
 ### Étape 8 — Alertes météo 🔶
 

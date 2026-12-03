@@ -92,6 +92,8 @@ export const CLE_COMMUNE = 'meteo.commune';
 export const CLE_SONNERIE = 'alarme.sonnerie';
 /** « Proposer les mm d'après la météo » (§ 4.3) : une seule fois pour toute l'appli. */
 export const CLE_PROPOSER_MM = 'planning.proposer-mm';
+/** « Reprendre la semaine passée automatiquement » (§ 4.5 bis, D-027) : allumé par défaut. */
+export const CLE_REPRISE_AUTO = 'planning.reprise-auto';
 /** « Durée de nuit au-delà de laquelle prévenir » (§ 4.2 bis, D-026) : un simple repère, en heures. */
 export const CLE_REPERE_DE_NUIT = 'programmateur.repere-heures';
 /** Le repère de départ : 6 h (§ 4.2 bis) ; au plus une journée entière. */
@@ -127,6 +129,8 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   [CLE_SONNERIE, { sorte: 'choix', libelle: 'alarme de fin d’arrosage', choix: SONNERIES, defaut: SONNERIE_PAR_DEFAUT }],
   // « Proposer les mm d'après la météo » : éteint par défaut (§ 4.3, D-024).
   [CLE_PROPOSER_MM, { sorte: 'booleen', libelle: 'proposer les mm d’après la météo', defaut: false }],
+  // « Reprendre la semaine passée automatiquement » : allumé par défaut (§ 4.5 bis, D-010, D-027).
+  [CLE_REPRISE_AUTO, { sorte: 'booleen', libelle: 'reprendre la semaine passée automatiquement', defaut: true }],
   // Le repère de durée de la nuit au programmateur : 6 h au départ, jamais vide (§ 4.2 bis, D-026).
   [
     CLE_REPERE_DE_NUIT,

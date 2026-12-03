@@ -9,10 +9,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { arrosagesGardes, demarrerArrosages } from '../src/donnees/arrosages.ts';
-import { arrosagesDeLaLigne, cocher, cocherUnAutreJour, decocher, lignesDeLaSemaine } from '../src/donnees/cases.ts';
+import { arrosagesDeLaLigne, cocher, cocherUnAutreJour, decocher } from '../src/donnees/cases.ts';
 import { lireLigne } from '../src/donnees/lignes.ts';
 import { Magasin, persistanceEnMemoire } from '../src/donnees/magasin.ts';
 import { ecrirePlan } from '../src/donnees/planning.ts';
+import { lignesDeLaSemaine } from '../src/donnees/semaines.ts';
 import { COLLECTION_ARROSAGES, type Arrosage, type ArrosageRange } from '../src/metier/arrosages.ts';
 import {
   arrosagesParLigne,

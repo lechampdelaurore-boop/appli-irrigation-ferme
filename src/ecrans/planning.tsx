@@ -13,6 +13,7 @@ import { useId, useState } from 'preact/hooks';
 import { lecteurDesReglages } from '../donnees/arrosages.ts';
 import { lireReglage, useMagasin, useMeteo } from '../donnees/contexte.ts';
 import { ecrirePlan } from '../donnees/planning.ts';
+import { avantDeChangerLePlanning, ouSontLesLignes } from '../donnees/semaines.ts';
 import { Icone } from '../icones.tsx';
 import { ecrireMmDArrosage } from '../metier/arrosages.ts';
 import { ajouterJours, ecrireJourEtDate, JOURS_PAR_SEMAINE } from '../metier/calendrier.ts';
@@ -41,8 +42,9 @@ import {
   type PlanningDeLaSemaine,
 } from '../metier/planning.ts';
 import { CLE_PROPOSER_MM, doseHabituelleDe, mmParHeureDe, type Facon } from '../metier/reglages.ts';
-import { ZONES, type Zone } from '../metier/zones.ts';
+import { ZONES, type Cote, type Zone } from '../metier/zones.ts';
 import { Feuille } from './feuille.tsx';
+import { InterrupteurProposerMm } from './interrupteurs.tsx';
 import { ChoixDesZones } from './irriguer.tsx';
 import { pluiesNotees } from './meteo.tsx';
 
@@ -130,24 +132,6 @@ function CarteDuDeficit({ lundi, moment, aujourdHui, deficit }: { lundi: string;
   );
 }
 
-/** L'option « Proposer les mm d'après la météo », allumée une fois pour toute l'appli (§ 4.3). */
-export function InterrupteurProposerMm() {
-  const magasin = useMagasin();
-  const allume = lireReglage(magasin, CLE_PROPOSER_MM) === true;
-  const idNote = useId();
-  return (
-    <label class="case interrupteur">
-      <input type="checkbox" role="switch" checked={allume} aria-describedby={idNote} onChange={(evenement) => void magasin.modifier('reglages', CLE_PROPOSER_MM, evenement.currentTarget.checked)} />
-      <span class="pile-serree">
-        <b>Proposer les mm d’après la météo</b>
-        <span id={idNote} class="sous">
-          {allume ? 'Allumé pour toute l’appli. Le chiffre de la météo s’affiche à côté du vôtre, jamais à sa place.' : 'Éteint. Vos mm restent les seuls.'}
-        </span>
-      </span>
-    </label>
-  );
-}
-
 /** « Régler les mm de la semaine d'un coup » pour un groupe de zones (§ 4.3). */
 function ReglerDUnCoup({ plans, ecrire }: { plans: ReadonlyMap<string, PlanDeZone>; ecrire: (zone: Zone, plan: PlanDeZone) => Promise<void> }) {
   const [groupe, setGroupe] = useState(0);
@@ -216,6 +200,7 @@ function LigneDeZone({
   aujourdHui,
   lundi,
   proposition,
+  ligneAu,
   note,
   appliquer,
   ouvrirParts,
@@ -227,6 +212,8 @@ function LigneDeZone({
   aujourdHui: string;
   lundi: string;
   proposition: Proposition;
+  /** Où est la ligne du bloc aujourd'hui (« Ligne au nord », § 4.5) ; `null` : on ne le dit pas. */
+  ligneAu: Cote | null;
   note: string | null;
   appliquer: (changement: Changement) => void;
   ouvrirParts: () => void;
@@ -260,6 +247,7 @@ function LigneDeZone({
         ) : (
           <span class="etiquette jour">de jour</span>
         )}
+        {ligneAu && <span class="etiquette eau">{`Ligne au ${ligneAu}`}</span>}
       </p>
       <div class="total-de-semaine">
         <button type="button" class="pas" aria-label={`Moins ${PAS_DU_TOTAL_MM} mm pour ${zone.nom}`} disabled={moins === null} onClick={() => moins !== null && changerLeTotal(moins)}>
@@ -489,7 +477,12 @@ export function ListeDuPlanning({ facon, lundi, planning, moment, aujourdHui }: 
   const mesurees = new Map([...pluiesNotees(magasin)].map(([jour, pluie]) => [jour, pluie.mm]));
   const deficit = meteo.lecture && moment !== 'passee' ? deficitDeLaSemaine(lundi, meteo.lecture, aujourdHui, mesurees) : null;
 
-  const ecrire = (zone: Zone, plan: PlanDeZone | null) => ecrirePlan(magasin, lundi, facon, zone.id, plan);
+  // Un aperçu de reprise s'enregistre d'abord ; une semaine changée à la main n'est plus jamais reprise (§ 4.5 bis).
+  const ecrire = async (zone: Zone, plan: PlanDeZone | null) => {
+    await Promise.all([avantDeChangerLePlanning(magasin, lundi), ecrirePlan(magasin, lundi, facon, zone.id, plan)]);
+  };
+  // « Ligne au nord » : cette semaine, où est la ligne d'aspersion de chaque bloc B (§ 4.5).
+  const lignesAu = aspersion && moment === 'courante' ? ouSontLesLignes(magasin, Date.now()) : null;
   const appliquerA = (zone: Zone) => (changement: Changement) => {
     setNote(changement.note ? { zone: zone.id, texte: changement.note } : null);
     void ecrire(zone, changement.plan);
@@ -584,6 +577,7 @@ export function ListeDuPlanning({ facon, lundi, planning, moment, aujourdHui }: 
                 aujourdHui={aujourdHui}
                 lundi={lundi}
                 proposition={proposer ? propositionPour(zone, moment, deficit?.cumul ?? null) : null}
+                ligneAu={zone.cote ? (lignesAu?.get(zone.bloc) ?? null) : null}
                 note={note?.zone === zone.id ? note.texte : null}
                 appliquer={appliquerA(zone)}
                 ouvrirParts={() => setParts(zone.id)}

@@ -44,10 +44,10 @@ test('la Semaine s’ouvre sur cette semaine, « Toute la semaine » d’abord ;
   await expect(listes(page).getByRole('button', { name: 'Toute la semaine' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { name: 'Semaine vide' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Semaine suivante' }).click();
+  await page.getByRole('button', { name: 'Semaine suivante', exact: true }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Semaine du 7 au 13 décembre' })).toBeVisible();
   await expect(page.locator('.nom-de-semaine')).toContainText('Semaine suivante');
-  await page.getByRole('button', { name: 'Semaine suivante' }).click();
+  await page.getByRole('button', { name: 'Semaine suivante', exact: true }).click();
   await expect(page.locator('.nom-de-semaine')).toContainText('Dans 2 semaines');
   for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Semaine précédente' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Semaine du 23 au 29 novembre' })).toBeVisible();
@@ -246,7 +246,7 @@ test('le déficit de la semaine aide à décider ; « Proposer les mm d’après
   await expect(zone(page, 'B1 nord').getByRole('status')).toHaveText('Chiffre de la météo pris : 22,3 mm pour la semaine.');
   await expect(zone(page, 'B1 nord').getByRole('button', { name: 'Prendre ce chiffre' })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Semaine suivante' }).click();
+  await page.getByRole('button', { name: 'Semaine suivante', exact: true }).click();
   await expect(page.getByText('Déficit de cette semaine : —. La prévision (7 jours) ne couvre pas encore toute la semaine.')).toBeVisible();
   await cocher(page, 'B3 nord');
   await jour(zone(page, 'B3 nord'), 'lundi 7 décembre').click();

@@ -15,6 +15,7 @@ import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
 import { COLLECTION_PLANNING, estPlanValide } from '../metier/planning.ts';
 import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
 import { estReglageValide } from '../metier/reglages.ts';
+import { COLLECTION_SEMAINES, estMarqueValide } from '../metier/semaines.ts';
 import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
 
 export type Json = null | boolean | number | string | Json[] | { [cle: string]: Json };
@@ -51,6 +52,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_PLANNING]: (id, valeur) => estPlanValide(id, valeur),
   // Les cases « fait » cochées à la main, et les réponses du programmateur (étape 7, D-025, D-026) : une ligne par ligne du planning.
   [COLLECTION_COCHES]: (id, valeur) => estCocheValide(id, valeur),
+  // La marque d'une semaine décidée : reprise enregistrée, ou faite à la main (étape 7, D-027) : une ligne par lundi.
+  [COLLECTION_SEMAINES]: (id, valeur) => estMarqueValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
@@ -74,8 +77,10 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * Version 5 : le jour du planning noté sur un arrosage (étape 7, D-025).
  * Version 6 : « Pas fait » et « de jour » dans les cases, et le repère de
  * durée de la nuit (étape 7, D-026).
+ * Version 7 : la marque des semaines et le réglage « Reprendre la semaine
+ * passée automatiquement » (étape 7, D-027).
  */
-const VERSION_DES_REGLES = 6;
+const VERSION_DES_REGLES = 7;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

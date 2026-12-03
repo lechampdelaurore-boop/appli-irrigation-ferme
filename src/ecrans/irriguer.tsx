@@ -12,7 +12,7 @@
  */
 import { useId, useState } from 'preact/hooks';
 import { arrosagesGardes, lecteurDesReglages } from '../donnees/arrosages.ts';
-import { lignesDeLaSemaine } from '../donnees/cases.ts';
+import { lignesDeLaSemaine } from '../donnees/semaines.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, ecrireMmDArrosage, preparerDepart, type Depart } from '../metier/arrosages.ts';

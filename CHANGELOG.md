@@ -140,6 +140,19 @@ source détaillée commit par commit.
   fait ? » (« Tout fait comme prévu », ou « Pas fait » : la zone revient
   le soir même) ; « Faire de jour cette fois » et « Remettre de nuit » ;
   la ligne du jour en tête de la page Météo, qui mène à la Semaine.
+- **La semaine suivante et la reprise automatique** (#20, D-027) : chaque
+  nouvelle semaine reprend la semaine passée (mêmes zones, mêmes jours,
+  mêmes mm, cases décochées), d'abord en aperçu, recalculé tant qu'on n'y
+  touche pas, avec « Vider cette semaine » ; elle est enregistrée à la
+  première modification ou le lundi à 0 h, sans jamais écraser une
+  semaine déjà décidée. Réglage « Reprendre la semaine passée
+  automatiquement », allumé par défaut. « Tout remettre pour la semaine
+  suivante » montre le détail, avec « Garder exactement les mêmes jours »,
+  « Remplacer » ou « Ajouter », puis « Annuler » ; « Reprendre la
+  dernière semaine remplie » après une semaine sautée. Dans chaque bloc
+  arrosé des deux côtés, la semaine suivante commence là où est restée
+  la ligne : le nord et le sud échangent leurs jours. « Ligne au nord »,
+  et « Votre ligne est au nord : commencez par B2 nord ? ».
 
 ### Corrigé
 

@@ -1062,3 +1062,110 @@ Météo ; Réglages, « Programmateur du soir »).
   (D-022), et un interrupteur qui ne ferait rien tromperait.
 - **Repoussé** : la semaine suivante et la reprise automatique (PR 4) ; le
   rappel du soir (étape 8).
+
+## D-027 — Semaine suivante et reprise automatique : l'aperçu calculé, jamais gardé, enregistré au premier geste ou quand la semaine commence ; une marque par semaine décidée ; la ligne de chaque bloc suivie d'une semaine à l'autre
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 7, quatrième PR,
+#20), sur l'option recommandée, dans le cadre du contrat § 4.5 et
+§ 4.5 bis, de D-008, D-010, D-014 et D-024 à D-026, et de la maquette
+version 17 (Semaine : « Aperçu : reprise … », « Semaine suivante »,
+« Recopier sur la semaine suivante », « Semaine vide », « Ligne au nord » ;
+Réglages, « Nouvelle semaine »).
+
+- **Une marque par semaine décidée** (collection `semaines`, une ligne
+  par lundi) : `{ reprise: lundi }` pour une reprise automatique
+  enregistrée (le lundi de la semaine reprise), `{ reprise: null }` pour
+  une semaine faite à la main (changée, recopiée, reprise d'un bouton ou
+  vidée). Une semaine marquée, ou qui a déjà une zone cochée, n'est
+  jamais reprise : c'est le « jamais d'écrasement » du § 4.5 bis. Changer
+  le planning d'une semaine sans marque lui donne la sienne : vidée
+  ensuite, elle reste vide. Les règles de la marque sont communes à
+  l'appli, au serveur et au fichier de sauvegarde ; version des règles 7
+  (D-014).
+- **L'aperçu** (§ 4.5 bis) : réglage allumé (par défaut), une semaine en
+  cours ou à venir, sans marque ni zone, montre la reprise de la dernière
+  semaine remplie (30 semaines en arrière au plus, comme la maquette),
+  calculée à chaque affichage et jamais gardée : elle se précise au fil
+  des cases cochées. Les semaines à venir s'enchaînent : chacune reprend
+  l'aperçu de la précédente. Un bandeau le dit (« Aperçu : reprise de la
+  semaine du 30 novembre, pas encore enregistrée. »), avec « Vider cette
+  semaine » (après confirmation, « La semaine est vide. » : la semaine
+  reçoit sa marque et reste vide). Une semaine passée n'est jamais
+  reprise.
+- **L'aperçu devient réel** (son planning et sa marque sont écrits) au
+  premier geste sur la semaine : changer son planning, cocher une case,
+  « Pas fait », « Faire de jour cette fois », ou démarrer un minuteur pour
+  l'une de ses lignes (« Irriguer maintenant » compris) ; et quand la
+  semaine commence, le lundi à 0 h, l'appli ouverte ou à sa prochaine
+  ouverture, **une fois l'échange avec le serveur abouti** (ou sans
+  serveur en service), pour ne jamais écraser ce que l'autre appareil a
+  déjà enregistré : d'ici là, le bandeau dit « dès que l'appareil aura
+  joint le serveur ». Si les deux appareils l'enregistrent en même temps,
+  ils écrivent les mêmes lignes : rien n'est remplacé, rien n'est
+  annoncé. Une semaine enregistrée porte « Reprise de la semaine passée,
+  enregistrée » (« de la semaine du 23 novembre » après une semaine
+  sautée).
+- **« Tout remettre pour la semaine suivante »** (§ 4.5) : la carte
+  « Semaine suivante », sous les listes d'une semaine qui a des jours ;
+  réglage allumé, elle dit que la semaine suivante reprend déjà celle-ci
+  toute seule et que le bouton sert à la recopier tout de suite. La
+  feuille « Recopier sur la semaine suivante » donne le nombre de lignes
+  et les dates (« 22 lignes pour la semaine du 7 au 13 décembre »), ce
+  que devient chaque bloc arrosé des deux côtés, et la case « Garder
+  exactement les mêmes jours ». Semaine suivante vide ou en aperçu :
+  « Recopier » ; déjà remplie : « Remplacer » ou « Ajouter ». L'appli
+  passe à la semaine recopiée, avec « Semaine recopiée : 22 lignes. » et
+  « Annuler », qui rend à la semaine suivante son planning et sa marque
+  d'avant et revient à la semaine de départ.
+- **L'échange nord/sud** (§ 4.5) : pour un bloc B arrosé des deux côtés
+  à l'aspersion, la semaine recopiée commence par la moitié où la ligne a
+  fini la semaine : la dernière moitié arrosée d'après les cases
+  (minuteur, case cochée, « fait un autre jour », programmateur) pour les
+  jours passés, d'après le plan pour aujourd'hui et les jours à venir ;
+  le même jour, le sud passe après le nord (l'ordre du programmateur). Si
+  la semaine commençait de l'autre côté, le nord et le sud échangent
+  leurs jours, chacun garde son total et ses parts reviennent à égalité.
+  Le nord et le sud aux mêmes jours, ou un bloc arrosé d'un seul côté :
+  jours gardés. Le goutte-à-goutte n'est jamais échangé. La feuille le
+  dit bloc par bloc (« B1 : la ligne finit au sud : la semaine suivante
+  commence au sud, nord et sud échangent leurs jours (chacun garde ses
+  mm) »). La reprise automatique et « Reprendre la dernière semaine
+  remplie » font le même échange.
+- **« Ajouter »** : une zone déjà prévue un jour n'est pas doublée ce
+  jour-là ; les jours ajoutés prennent leur part de la semaine recopiée,
+  les jours déjà prévus gardent la leur, et le total devient leur somme
+  (parts écrites à la main). Si une part n'est pas connue, ou si la somme
+  dépasserait le plus fort total permis (500 mm), les jours s'ajoutent et
+  le total ne change pas.
+- **« Reprendre la dernière semaine remplie »** (§ 4.5), sur la carte
+  « Semaine vide » : la dernière semaine qui a des jours (30 semaines au
+  plus), puis « Semaine du 23 novembre reprise : 22 lignes. » et
+  « Annuler » ; s'il n'y en a aucune : « Aucune semaine remplie avant
+  celle-ci. »
+- **« Ligne au nord »** (§ 4.5) : dans la liste Aspersion de la semaine
+  en cours, sur chaque moitié d'un bloc B, où est la ligne aujourd'hui :
+  la dernière moitié arrosée jusqu'à aujourd'hui, cette semaine ou les
+  précédentes, sinon la première moitié prévue cette semaine.
+- **« Votre ligne est au nord : commencez par B2 nord ? »** (§ 4.5) : au
+  « Démarrer » ou au « Démarrer le reste » d'une moitié de bloc passée de
+  jour, quand la ligne est de l'autre côté et que l'autre moitié est
+  prévue de jour aujourd'hui, pas encore faite : « Commencer par B2
+  nord », « Démarrer B2 sud quand même » ou « Fermer ». Rien n'est
+  bloqué ; pas d'avertissement pour un bloc réglé « Deux lignes dans un
+  bloc » (D-008). Comme dans la maquette, « Irriguer maintenant » ne le
+  demande pas.
+- **Le réglage « Reprendre la semaine passée automatiquement »** (carte
+  « Nouvelle semaine » des réglages, allumé par défaut, D-010) : éteint,
+  les semaines nouvelles arrivent vides ; le bouton reste.
+- **Deux appareils** : un changement de marque venu de l'autre appareil
+  s'annonce comme les autres (« Semaine du 7 décembre : reprise
+  automatique enregistrée », « … : changée à la main »).
+- **Écarts à la maquette** : « Ajouter » additionne les parts (la maquette
+  ajoutait les jours en gardant le total, ce qui changeait la part des
+  jours déjà prévus, que le contrat dit de ne pas toucher) ; « Ligne
+  au … » n'est montré, et l'avertissement de côté ne vient, que quand
+  l'appli sait où est la ligne (la maquette disait « nord » par défaut et
+  ne regardait que la semaine affichée) ; l'enregistrement de la semaine
+  en cours attend l'échange avec le serveur (la maquette n'en a pas) ;
+  une reprise plus ancienne que la semaine précédente est nommée par sa
+  date.
