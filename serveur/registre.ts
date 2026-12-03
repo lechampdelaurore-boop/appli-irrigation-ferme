@@ -12,7 +12,7 @@
  * Durable Object chez Cloudflare (`ferme.ts`), ou `node:sqlite` dans les
  * tests.
  */
-import { estPlusRecente, LIGNES_PAR_ECHANGE, lireLigne, type Json, type Ligne, type NomAppareil } from '../src/donnees/lignes.ts';
+import { estPlusRecente, LIGNES_PAR_ECHANGE, lireLigne, type Json, type Ligne, type LigneLue, type NomAppareil } from '../src/donnees/lignes.ts';
 
 type ValeurSql = string | number | null;
 
@@ -111,6 +111,14 @@ export class Registre {
   valeur(collection: string, id: string): unknown {
     const [rang] = this.#sql.exec('SELECT valeur, efface FROM lignes WHERE collection = ? AND id = ?', collection, id).toArray();
     return rang && Number(rang.efface) !== 1 ? (JSON.parse(String(rang.valeur)) as unknown) : undefined;
+  }
+
+  /** Les lignes non effacées d'une collection, comme l'appareil les lit (src/donnees/lignes.ts) : pour la liste du soir du rappel (D-039). */
+  lignes(collection: string): LigneLue[] {
+    return this.#sql
+      .exec('SELECT id, valeur, appareil FROM lignes WHERE collection = ? AND efface <> 1', collection)
+      .toArray()
+      .map((rang) => ({ id: String(rang.id), valeur: JSON.parse(String(rang.valeur)) as Json, appareil: String(rang.appareil) }));
   }
 
   /** Reçoit les saisies d'un appareil : chacune est gardée si elle est la plus récente de sa ligne. */

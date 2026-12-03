@@ -31,11 +31,12 @@ import {
 } from '../metier/semaines.ts';
 import { BLOCS_B, type Cote } from '../metier/zones.ts';
 import { arrosagesGardes } from './arrosages.ts';
+import type { LecteurDeLignes } from './lignes.ts';
 import type { Magasin } from './magasin.ts';
 import { ecrirePlan, planningGarde } from './planning.ts';
 
 /** Les cases cochées à la main, par identifiant de ligne. */
-export function cochesGardees(magasin: Magasin): Map<string, Coche> {
+export function cochesGardees(magasin: LecteurDeLignes): Map<string, Coche> {
   const coches = new Map<string, Coche>();
   for (const { id, valeur } of magasin.lignes(COLLECTION_COCHES)) if (estCocheValide(id, valeur)) coches.set(id, valeur);
   return coches;
@@ -53,7 +54,7 @@ export type SemaineAffichee = {
 
 /** Ce qu'une lecture des semaines partage : l'heure, les données lues une fois, et les semaines déjà calculées. */
 type Lecture = {
-  magasin: Magasin;
+  magasin: LecteurDeLignes;
   aujourdHui: string;
   maintenant: number;
   reprise: boolean;
@@ -64,7 +65,7 @@ type Lecture = {
 };
 
 /** Les lundis des semaines gardées qui ont au moins un jour prévu. */
-function lundisRemplis(magasin: Magasin): Set<string> {
+function lundisRemplis(magasin: LecteurDeLignes): Set<string> {
   const lundis = new Set<string>();
   for (const { id, valeur } of magasin.lignes(COLLECTION_PLANNING)) {
     if (!estPlanValide(id, valeur) || !valeur.jours.some((jour) => jour !== false)) continue;
@@ -74,12 +75,12 @@ function lundisRemplis(magasin: Magasin): Set<string> {
   return lundis;
 }
 
-function marqueGardee(magasin: Magasin, lundi: string): MarqueDeSemaine | null {
+function marqueGardee(magasin: LecteurDeLignes, lundi: string): MarqueDeSemaine | null {
   const valeur = magasin.valeur(COLLECTION_SEMAINES, lundi);
   return estMarqueValide(lundi, valeur) ? valeur : null;
 }
 
-function lecture(magasin: Magasin, maintenant: number): Lecture {
+function lecture(magasin: LecteurDeLignes, maintenant: number): Lecture {
   return {
     magasin,
     aujourdHui: jourEnChiffres(new Date(maintenant)),
@@ -127,17 +128,17 @@ function derniereRemplie(l: Lecture, lundi: string): SemaineAffichee | null {
 }
 
 /** Une semaine, nommée par son lundi, telle qu'elle s'affiche. */
-export function semaineAffichee(magasin: Magasin, lundi: string, maintenant: number): SemaineAffichee {
+export function semaineAffichee(magasin: LecteurDeLignes, lundi: string, maintenant: number): SemaineAffichee {
   return affichee(lecture(magasin, maintenant), lundi);
 }
 
 /** Les lignes d'une semaine (nommée par son lundi) et où elles en sont, d'après le planning affiché, les minuteurs et les cases gardés. */
-export function lignesDeLaSemaine(magasin: Magasin, lundi: string, maintenant: number): LigneEtEtat[] {
+export function lignesDeLaSemaine(magasin: LecteurDeLignes, lundi: string, maintenant: number): LigneEtEtat[] {
   return semaineAffichee(magasin, lundi, maintenant).lignes;
 }
 
-/** Les lignes de plusieurs semaines, lues ensemble. */
-export function lignesDesSemaines(magasin: Magasin, lundis: Iterable<string>, maintenant: number): LigneEtEtat[] {
+/** Les lignes de plusieurs semaines, lues ensemble (dans l'appareil, ou au serveur pour le rappel du soir, D-039). */
+export function lignesDesSemaines(magasin: LecteurDeLignes, lundis: Iterable<string>, maintenant: number): LigneEtEtat[] {
   const l = lecture(magasin, maintenant);
   return [...lundis].flatMap((lundi) => affichee(l, lundi).lignes);
 }

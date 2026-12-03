@@ -32,7 +32,8 @@ import { autreMoitie, doseProposee, etatDe, jourDeLArrosage, mmArroses, type Arr
 import { ajouterJours, estJour, lundiDe } from './calendrier.ts';
 import { DIXIEMES_PAR_MM, estAuDixieme } from './pluie.ts';
 import { estDeNuit, joursDeLaSemaine, lignesDuJour, type PlanningDeLaSemaine } from './planning.ts';
-import { DOSE_MM_MAX, FACONS, type Facon } from './reglages.ts';
+import { dureeEnMinutes } from './duree.ts';
+import { DOSE_MM_MAX, FACONS, mmParHeureDe, type Facon } from './reglages.ts';
 import { BLOCS_B, ZONES, zoneParId, type Zone } from './zones.ts';
 
 /** Une case cochée par ligne du planning ; son identifiant est celui de la ligne. */
@@ -297,6 +298,15 @@ export function cocheDeLaLigne(ligne: Ligne, etat: EtatDeLaLigne): Coche {
 export function mmADemarrer(l: Pick<LigneEtEtat, 'ligne' | 'etat'>): number | null {
   if (l.etat.quoi === 'en-partie') return l.etat.resteMm !== null && l.etat.resteMm > 0 ? l.etat.resteMm : null;
   return l.etat.quoi === 'a-faire' ? l.ligne.prevu : null;
+}
+
+/**
+ * La durée à régler au programmateur pour une ligne de nuit (§ 4.2 bis) :
+ * ses mm à arroser au mm/h des réglages ; `null` sans l'un ou l'autre. La
+ * liste du soir et le rappel du soir (D-039) la calculent ainsi.
+ */
+export function dureeAuProgrammateur(l: Pick<LigneEtEtat, 'ligne' | 'etat'>, lire: (cle: string) => unknown): number | null {
+  return dureeEnMinutes(mmADemarrer(l), mmParHeureDe(l.ligne.zone, l.ligne.facon, lire));
 }
 
 /** La dose proposée dans « Irriguer maintenant », d'où elle vient, la ligne du jour de la zone et sa ligne prévue un autre jour (§ 4.2 point 1). */

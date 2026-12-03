@@ -40,6 +40,23 @@ export type Ligne = {
   appareilNom: NomAppareil;
 };
 
+/** Une ligne lue par les règles de la ferme : son identifiant, sa donnée, l'appareil qui l'a écrite la dernière fois. */
+export type LigneLue = Pick<Ligne, 'id' | 'valeur' | 'appareil'>;
+
+/**
+ * Ce qui garde les lignes, vu de qui les lit : le magasin de l'appareil
+ * (src/donnees/magasin.ts), ou le registre du serveur (serveur/registre.ts).
+ * Les alertes météo (D-035) et la liste du soir au programmateur (D-039) se
+ * calculent par les mêmes fonctions sur l'un et l'autre : la notification
+ * dit ce que dit l'écran.
+ */
+export interface LecteurDeLignes {
+  /** La valeur d'une ligne ; `undefined` si elle n'existe pas ou est effacée. */
+  valeur(collection: string, id: string): unknown;
+  /** Les lignes non effacées d'une collection. */
+  lignes(collection: string): readonly LigneLue[];
+}
+
 /** Les collections connues et la validation de leurs valeurs ; chaque étape y ajoute les siennes. */
 const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean>> = {
   reglages: (id, valeur) => estReglageValide(id, valeur),
@@ -92,8 +109,10 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * D-031).
  * Version 9 : les heures de silence des notifications, dont des heures de
  * la journée (étape 8, D-035).
+ * Version 10 : le rappel du soir « Pensez au programmateur ce soir » et son
+ * heure (étape 8, D-039).
  */
-const VERSION_DES_REGLES = 9;
+const VERSION_DES_REGLES = 10;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

@@ -15,7 +15,9 @@
  *   clé publique de l'appli ; POST /api/notifications/abonnement, corps
  *   `{ abonnement }` tel que le navigateur le donne ;
  *   POST /api/notifications/desabonnement et POST /api/notifications/essai,
- *   corps `{ adresse }`, l'adresse de l'abonnement de l'appareil.
+ *   corps `{ adresse }`, l'adresse de l'abonnement de l'appareil ;
+ *   GET /api/notifications/envoyees, les alertes déjà notifiées, pour la
+ *   pastille « notification envoyée » des bandeaux (D-039).
  * - Dans l'environnement d'essai local seulement (introuvables en ligne),
  *   pour les parcours navigateur : POST /api/essai/veiller, une veille à une
  *   heure choisie, avec un faux Open-Meteo ; GET /api/essai/reveil, l'heure
@@ -45,6 +47,7 @@ export interface FermeDistante {
   recevoir(depuis: number, limite: number): Promise<ResultatReception>;
   veiller(maintenant: number, options?: OptionsDeVeille): Promise<BilanDeVeille>;
   cleDesNotifications(): Promise<string>;
+  alertesNotifiees(): Promise<string[]>;
   abonner(abonnement: Abonnement): Promise<boolean>;
   desabonner(adresse: string): Promise<void>;
   essayerLesNotifications(adresse: string): Promise<boolean>;
@@ -99,6 +102,7 @@ const ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/notifications/abonnement': 'POST',
   '/api/notifications/desabonnement': 'POST',
   '/api/notifications/essai': 'POST',
+  '/api/notifications/envoyees': 'GET',
   '/api/essai/veiller': 'POST',
   '/api/essai/reveil': 'GET',
   '/api/essai/sonner': 'POST',
@@ -213,9 +217,10 @@ function lireUneVeilleDEssai(corps: Record<string, unknown>): VeilleDEssai | nul
   return { veilleA: maintenant, options: openMeteo === undefined ? {} : { openMeteo } };
 }
 
-/** Les notifications : clé, abonnement, désabonnement, essai ; et la veille à la demande des essais locaux. */
+/** Les notifications : clé, abonnement, désabonnement, essai, alertes notifiées ; et la veille à la demande des essais locaux. */
 async function repondreNotifications(chemin: string, requete: Request, ferme: FermeDistante, essai: boolean): Promise<Response> {
   if (chemin === '/api/notifications/cle') return json({ cle: await ferme.cleDesNotifications() });
+  if (chemin === '/api/notifications/envoyees') return json({ envoyees: await ferme.alertesNotifiees() });
   if (chemin === '/api/essai/reveil') return json({ reveil: await ferme.reveilPourEssai() });
   const lu = await lireCorps(requete);
   if (typeof lu === 'string') return erreur(lu);

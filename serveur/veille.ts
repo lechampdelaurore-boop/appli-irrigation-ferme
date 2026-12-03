@@ -16,18 +16,32 @@
  *    visé, ou nettement dégradée depuis (src/metier/alertes.ts), hors des
  *    heures de silence : une notification à chaque appareil abonné.
  *
+ * Avant les alertes, et même sans commune choisie : le rappel du soir
+ * « Pensez au programmateur ce soir » (§ 4.2 bis, D-039), s'il est allumé,
+ * une fois par jour, dans l'heure qui suit l'heure choisie, hors des heures
+ * de silence, et seulement si la liste « Ce soir, au programmateur »,
+ * calculée par les mêmes fonctions que l'écran (src/donnees/cases.ts), a
+ * une vanne.
+ *
  * Ce que la veille garde (la clé de signature, la dernière prévision, les
- * abonnements, les alertes notifiées) est dans la base de la ferme, à côté
- * des lignes mais hors d'elles : rien n'en part vers les appareils.
+ * abonnements, les alertes notifiées, le jour du dernier rappel du soir) est
+ * dans la base de la ferme, à côté des lignes mais hors d'elles : seules les
+ * clés des alertes notifiées en partent, pour la pastille « notification
+ * envoyée » des bandeaux (D-039).
  */
 import { versBase64url } from '../src/donnees/base64url.ts';
-import { alertesDeLaLecture, type Lignes } from '../src/donnees/alertes.ts';
+import { alertesDeLaLecture } from '../src/donnees/alertes.ts';
+import { lecteurDesReglages } from '../src/donnees/arrosages.ts';
+import { journeeGardee } from '../src/donnees/cases.ts';
+import type { LecteurDeLignes } from '../src/donnees/lignes.ts';
 import { lireLaPrevision } from '../src/donnees/meteo.ts';
 import { alertesANotifier, cleDEnvoi, ecrireAlerte, forceDe, type AlerteMeteo } from '../src/metier/alertes.ts';
+import { dureeAuProgrammateur, totalDeLaNuit } from '../src/metier/cases.ts';
 import { heureDeLaFerme, jourEnChiffres } from '../src/metier/dates.ts';
 import { lireLaLectureGardee, memePosition, type LectureMeteo, type Lieu } from '../src/metier/meteo.ts';
-import { contenuDAlerte, estEnSilence, NOTIFICATION_D_ESSAI, type ContenuDeNotification } from '../src/metier/notifications.ts';
-import { CLE_COMMUNE, heuresDeSilence, valeurDuReglage } from '../src/metier/reglages.ts';
+import { contenuDAlerte, contenuDuRappelDuSoir, estEnSilence, NOTIFICATION_D_ESSAI, type ContenuDeNotification } from '../src/metier/notifications.ts';
+import { estLHeureDuRappel, texteDuRappelDuSoir } from '../src/metier/rappel-du-soir.ts';
+import { CLE_COMMUNE, heuresDeSilence, rappelDuSoir, valeurDuReglage } from '../src/metier/reglages.ts';
 import { MILLISECONDES_PAR_HEURE, MILLISECONDES_PAR_MINUTE, SECONDES_PAR_HEURE, SECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import type { Sql } from './registre.ts';
 import {
@@ -51,6 +65,8 @@ const MIGRATIONS = [
 const CLE_DE_SIGNATURE = 'cle-de-signature';
 const PREVISION = 'prevision';
 const TENTATIVE = 'tentative';
+/** Le jour du dernier rappel du soir parti (« 2026-12-01 ») : un seul par jour. */
+const DERNIER_RAPPEL = 'rappel-du-soir';
 
 /** Une veille toutes les 5 minutes, tant qu'un appareil est abonné. */
 const INTERVALLE_MS = 5 * MILLISECONDES_PAR_MINUTE;
@@ -70,6 +86,8 @@ const ENVOIS_PAR_VEILLE_MAX = 10;
 /** Combien de temps le service de notification garde un message pour un appareil éteint ou sans réseau. */
 const GARDE_D_UNE_ALERTE_S = 12 * SECONDES_PAR_HEURE;
 const GARDE_D_UN_ESSAI_S = 10 * SECONDES_PAR_MINUTE;
+/** Le rappel du soir ne sert plus le lendemain : gardé 3 heures. */
+const GARDE_D_UN_RAPPEL_S = 3 * SECONDES_PAR_HEURE;
 /** Le contact que la signature des envois doit donner (RFC 8292) : le dépôt public de l'appli, jamais une adresse électronique. */
 const CONTACT = 'https://github.com/lechampdelaurore-boop/appli-irrigation-ferme';
 
@@ -84,10 +102,12 @@ function notificationDAlerte(alerte: AlerteMeteo, aujourdHui: string): ContenuDe
 }
 
 export type BilanDeVeille = {
-  /** Pourquoi rien n'est parti, ou « fait » : la veille est allée au bout. */
+  /** Pourquoi aucune alerte n'est partie, ou « fait » : la veille des alertes est allée au bout. */
   etat: 'sans-abonnement' | 'sans-commune' | 'sans-prevision' | 'silence' | 'fait';
   /** Les alertes notifiées par cette veille : « gel-2026-12-01 »… */
   notifiees: string[];
+  /** Présent quand le rappel du soir est parti avec cette veille (D-039). */
+  rappel?: true;
 };
 
 /** Essais locaux seulement (`env.FERMES_D_ESSAI`) : l'adresse d'un faux Open-Meteo sur cette machine. */
@@ -106,14 +126,14 @@ export type VeilleDEssai = { veilleA: number; options: OptionsDeVeille };
 
 export class Veille {
   readonly #sql: Sql;
-  readonly #lignes: Lignes;
+  readonly #lignes: LecteurDeLignes;
   readonly #telecharger: Telecharger;
   readonly #essai: boolean;
   #cle: Promise<CleDeSignature> | null = null;
   #enCours: Promise<BilanDeVeille> | null = null;
 
-  /** `lignes` : le registre de la même base, d'où la veille lit les réglages et la purge. */
-  constructor(sql: Sql, lignes: Lignes, options: { telecharger?: Telecharger; essai?: boolean } = {}) {
+  /** `lignes` : le registre de la même base, d'où la veille lit les réglages, la purge et le planning. */
+  constructor(sql: Sql, lignes: LecteurDeLignes, options: { telecharger?: Telecharger; essai?: boolean } = {}) {
     this.#sql = sql;
     this.#lignes = lignes;
     this.#telecharger = options.telecharger ?? ((adresse, init) => fetch(adresse, init));
@@ -148,6 +168,11 @@ export class Veille {
   /** Oublie l'abonnement d'un appareil (« Ne plus les recevoir ici »). */
   desabonner(adresse: string): void {
     this.#sql.exec('DELETE FROM abonnements WHERE adresse = ?', adresse);
+  }
+
+  /** Les clés d'envoi des alertes déjà notifiées (« gel-2026-12-01 ») : la pastille « notification envoyée » des bandeaux (D-039). */
+  alertesNotifiees(): string[] {
+    return [...this.#notifiees().keys()].sort();
   }
 
   /** La notification d'essai, au seul appareil qui la demande ; vrai si son service de notification l'a prise. */
@@ -191,8 +216,41 @@ export class Veille {
   }
 
   async #veiller(maintenant: number, options: OptionsDeVeille): Promise<BilanDeVeille> {
+    if (this.#abonnements().length === 0) return { etat: 'sans-abonnement', notifiees: [] };
+    const place = { reste: ENVOIS_PAR_VEILLE_MAX };
+    const rappel = await this.#rappelDuSoir(maintenant, place);
+    const bilan = await this.#alertes(maintenant, options, place);
+    return rappel ? { ...bilan, rappel } : bilan;
+  }
+
+  /**
+   * Le rappel du soir (§ 4.2 bis, D-039), s'il est allumé : une fois par
+   * jour, dans l'heure qui suit l'heure choisie, hors des heures de silence,
+   * quand la liste « Ce soir, au programmateur » a au moins une vanne ; à
+   * chaque appareil abonné. Vrai s'il est parti. Non remis (service de
+   * notification injoignable), il repart à la veille suivante.
+   */
+  async #rappelDuSoir(maintenant: number, place: { reste: number }): Promise<boolean> {
+    const lire = lecteurDesReglages(this.#lignes);
+    const rappel = rappelDuSoir(lire);
+    const date = new Date(maintenant);
+    const heure = heureDeLaFerme(date);
+    const aujourdHui = jourEnChiffres(date);
+    if (!rappel.allume || !estLHeureDuRappel(heure, rappel.heure) || this.#repere(DERNIER_RAPPEL) === aujourdHui) return false;
+    if (estEnSilence(heure, heuresDeSilence(lire))) return false;
+    const { soir } = journeeGardee(this.#lignes, aujourdHui, maintenant);
+    if (soir.length === 0) return false;
+    const abonnements = this.#abonnements();
+    place.reste -= abonnements.length;
+    const texte = texteDuRappelDuSoir(soir.length, totalDeLaNuit(soir, (l) => dureeAuProgrammateur(l, lire)));
+    if ((await this.#envoyer(abonnements, contenuDuRappelDuSoir(texte), GARDE_D_UN_RAPPEL_S, maintenant)) === 0) return false;
+    this.#ecrire(DERNIER_RAPPEL, aujourdHui);
+    return true;
+  }
+
+  /** Les alertes météo de la veille (voir l'en-tête), dans la place d'envoi qui reste. */
+  async #alertes(maintenant: number, options: OptionsDeVeille, place: { reste: number }): Promise<BilanDeVeille> {
     const rien = (etat: BilanDeVeille['etat']): BilanDeVeille => ({ etat, notifiees: [] });
-    if (this.#abonnements().length === 0) return rien('sans-abonnement');
     const reglage = (cle: string) => this.#lignes.valeur('reglages', cle);
     const lieu = valeurDuReglage(CLE_COMMUNE, reglage);
     if (typeof lieu !== 'object' || lieu === null) return rien('sans-commune');
@@ -205,11 +263,10 @@ export class Veille {
     const aNotifier = alertesANotifier(alertesDeLaLecture(this.#lignes, lecture, aujourdHui).alertes, this.#notifiees());
     if (aNotifier.length > 0 && estEnSilence(heureDeLaFerme(date), heuresDeSilence(reglage))) return rien('silence');
     const notifiees: string[] = [];
-    let place = ENVOIS_PAR_VEILLE_MAX;
     for (const alerte of aNotifier) {
       const abonnements = this.#abonnements();
-      if (abonnements.length === 0 || abonnements.length > place) break;
-      place -= abonnements.length;
+      if (abonnements.length === 0 || abonnements.length > place.reste) break;
+      place.reste -= abonnements.length;
       if ((await this.#envoyer(abonnements, notificationDAlerte(alerte, aujourdHui), GARDE_D_UNE_ALERTE_S, maintenant)) === 0) continue;
       this.#sql.exec(
         'INSERT INTO notifiees (cle, jour, force, le) VALUES (?, ?, ?, ?) ON CONFLICT (cle) DO UPDATE SET force = excluded.force, le = excluded.le',

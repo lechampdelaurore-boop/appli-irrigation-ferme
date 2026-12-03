@@ -6,10 +6,11 @@
  */
 import { COLLECTION_PLANNING, estPlanValide, idDuPlan, lireIdDuPlan, type PlanDeZone, type PlanningDeLaSemaine } from '../metier/planning.ts';
 import type { Facon } from '../metier/reglages.ts';
+import type { LecteurDeLignes } from './lignes.ts';
 import type { Magasin } from './magasin.ts';
 
 /** Le planning gardé d'une semaine, nommée par son lundi. */
-export function planningGarde(magasin: Magasin, lundi: string): PlanningDeLaSemaine {
+export function planningGarde(magasin: LecteurDeLignes, lundi: string): PlanningDeLaSemaine {
   const planning: Record<Facon, Map<string, PlanDeZone>> = { aspersion: new Map(), 'goutte-a-goutte': new Map() };
   const debut = `${lundi}.`;
   for (const { id, valeur } of magasin.lignes(COLLECTION_PLANNING)) {

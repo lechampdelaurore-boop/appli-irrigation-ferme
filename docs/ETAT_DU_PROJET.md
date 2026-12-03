@@ -24,7 +24,9 @@ projet la met à jour.
   des alertes météo, même appli fermée, avec les heures de silence (#28),
   puis la vérification par le serveur lui-même du jeton de la connexion
   par code (#29, D-036), puis le bouton des réglages redessiné, trois
-  curseurs au lieu de la roue dentée (#30, D-038). **Aucun secret.**
+  curseurs au lieu de la roue dentée (#30, D-038), puis le rappel du soir
+  « Pensez au programmateur ce soir » et la pastille « notification
+  envoyée » (#31, D-039). **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
@@ -41,11 +43,12 @@ projet la met à jour.
   déploiement (#25, D-032) ; puis les notifications des alertes, même
   appli fermée, et les heures de silence (#28, D-035), sans second Worker
   ni tâche planifiée : la base de la ferme lance elle-même la veille, à
-  son réveil, toutes les 5 minutes. **Le rappel du soir et la pastille
-  « notification envoyée »** (dernière PR de l'étape 8) viennent
-  ensuite, après le correctif du serveur (#29, D-036) et le nouveau
-  dessin du bouton des réglages (#30, D-038), demandé par le porteur
-  après son essai.
+  son réveil, toutes les 5 minutes. Puis, après le correctif du serveur
+  (#29, D-036) et le nouveau dessin du bouton des réglages (#30, D-038),
+  demandé par le porteur après son essai, le rappel du soir et la
+  pastille « notification envoyée » (#31, D-039). **Le code de l'étape 8
+  est fini** ; reste son essai sur le téléphone du porteur, une fois ses
+  deux secrets saisis (D-036).
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
@@ -63,8 +66,10 @@ projet la met à jour.
   Son journal a été relu par l'assistant (API des journaux de GitHub, le
   3 décembre, sans l'afficher) : l'identifiant du compte y est masqué
   (« *** »). Le déploiement qui suit le rangement du contrat (#27) est vert
-  aussi (3 décembre, 21 h 24 heure de Paris), comme celui qui suit les
-  notifications (#28 ; 3 décembre, 21 h 48 heure de Paris).
+  aussi (3 décembre, 21 h 24 heure de Paris), comme ceux qui suivent les
+  notifications (#28 ; 3 décembre, 21 h 48 heure de Paris), le correctif
+  du serveur (#29 ; 22 h 23) et le bouton des réglages (#30 ; 22 h 41),
+  vérifiés job par job.
 - **En ligne, le serveur refusait toute demande de l'appli** (constaté à
   l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
   ordinateur : « acces-absent ») : la commune choisie sur le téléphone
@@ -402,7 +407,7 @@ projet la met à jour.
   au départ (de 21 h à 6 h proposé), communes aux deux appareils : rien
   ne part pendant, tout part à la fin. Un toucher ouvre la page Météo.
   Version des règles 9. Le rappel du soir et la pastille « notification
-  envoyée » viennent après le correctif du serveur (#29).
+  envoyée » sont venus ensuite (#31, D-039).
 - **Connexion par code vérifiée par le serveur (#29, D-036)** : le serveur
   vérifie lui-même le jeton que Cloudflare Access joint à chaque demande
   admise (signé par une clé de l'équipe Access, pour l'application de
@@ -411,6 +416,21 @@ projet la met à jour.
   `POLICY_AUD`. Sans eux : « accès à régler » ; sans jeton : « accès
   absent » ; jeton refusé : « accès refusé » ; l'appli dit dans les trois
   cas « Le serveur n'est pas encore en service ».
+- **Rappel du soir et pastille « notification envoyée » (#31, étape 8,
+  3e partie, D-039)** : le rappel facultatif « Pensez au programmateur ce
+  soir » (§ 4.2 bis), éteint par défaut. Dans les réglages, carte
+  « Programmateur du soir », son interrupteur et, allumé, « Heure du
+  rappel » (18 h 30 proposé) ; le même interrupteur dans « Ce soir, au
+  programmateur », avec l'heure choisie. La veille du serveur l'envoie à
+  chaque appareil abonné une fois par soir, dans l'heure qui suit l'heure
+  choisie, seulement si la liste du soir a au moins une vanne, jamais
+  pendant les heures de silence : « Pensez au programmateur ce soir :
+  3 vannes, 4 h 10 en tout. » ; un toucher ouvre la Semaine. Le serveur
+  calcule la liste par les mêmes fonctions que l'appareil, sur les lignes
+  de sa base. Sur le bandeau rouge de la page Météo, la pastille
+  « notification envoyée » quand le serveur dit avoir notifié toutes ses
+  alertes (nouvelle adresse `GET /api/notifications/envoyees`). Version
+  des règles 10. **Le code de l'étape 8 est fini.**
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -544,6 +564,14 @@ projet la met à jour.
   réussis, 12 sautés ; poids : 82,8 Ko hors polices ; l'essai à blanc du
   déploiement montre toujours la seule liaison de la base) et Lighthouse
   mobile (performance 100, accessibilité 100, sur la page d’accueil).
+  La PR #31 rejoue en local les mêmes contrôles (tests : 602, dont 21
+  nouveaux : le rappel du soir dans la veille du serveur, sur une base
+  SQLite en mémoire, chaque message déchiffré comme l'appareil, la liste
+  du soir du serveur comparée à celle de l'appareil, et les alertes déjà
+  notifiées ; parcours navigateur : 210 réussis, 12 sautés, dont le
+  rappel du soir de bout en bout et la pastille ; poids : 83,6 Ko hors
+  polices) et Lighthouse mobile (performance 100, accessibilité 100, sur
+  la page d’accueil).
 - **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
   injoignable depuis la machine de l'assistant) ; le squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
@@ -605,7 +633,10 @@ projet la met à jour.
   réveil de la base chez Cloudflare (essayé sur le moteur local de
   Cloudflare), le service de notification de Google (simulé, chaque
   message déchiffré comme l'appareil) et la lecture d'Open-Meteo par le
-  serveur en ligne.
+  serveur en ligne ; le rappel du soir (#31, D-039) un vrai soir sur le
+  téléphone du porteur, et la pastille « notification envoyée » en ligne
+  (les parcours navigateur les jouent avec le serveur local et un faux
+  service de notification).
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) le jeton et le premier déploiement : **faits le 3 décembre
@@ -636,7 +667,8 @@ projet la met à jour.
   météo », « Recevoir les notifications sur ce téléphone », « Autoriser »
   quand Chrome le
   demande, puis « Envoyer une notification d'essai » ; de même sur
-  l'ordinateur s'il le veut. Rien à saisir.
+  l'ordinateur s'il le veut. Rien à saisir. Le rappel du soir (#31), s'il
+  le veut : réglages, carte « Programmateur du soir ».
 - **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel
   et des mm/h de la ferme réelle (lecture du module) ; stockage des
   sauvegardes ; toute autre création sur Cloudflare. La base du serveur et
@@ -659,10 +691,10 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir et pastille « notification envoyée » : à suivre ; essai sur le téléphone à faire |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; code fini, essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de trois autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27 et de #28 (21 h 48) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de cinq autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23) et de #30 (22 h 41) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -709,4 +741,7 @@ projet la met à jour.
   (5 sur 5 sur le compte, avec le module), en ligne à 21 h 48 ; essai du
   porteur sur son téléphone : appli installée, passerelle essayée,
   l'Horloge gardée (D-037) ; en ligne, le serveur refusait toute demande :
-  il vérifie désormais lui-même le jeton d'Access (#29, D-036).
+  il vérifie désormais lui-même le jeton d'Access (#29, D-036), en ligne à
+  22 h 23 ; bouton des réglages à trois curseurs (#30, D-038), en ligne à
+  22 h 41 ; rappel du soir et pastille « notification envoyée » (#31,
+  D-039) : le code de l'étape 8 est fini.

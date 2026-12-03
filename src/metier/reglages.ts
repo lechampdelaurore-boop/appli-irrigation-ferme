@@ -3,8 +3,8 @@
  * § 4.2 bis, § 4.7 et § 6) : mm/h et doses habituelles par matériel,
  * surfaces des zones, « Deux lignes dans ce bloc », commune de la météo, ce
  * qui sonne à la fin d'un arrosage, le repère de durée de la nuit au
- * programmateur, les alertes météo et les heures de silence de leurs
- * notifications.
+ * programmateur et son rappel du soir, les alertes météo et les heures de
+ * silence des notifications.
  * Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
@@ -113,6 +113,14 @@ export const CLE_REPERE_DE_NUIT = 'programmateur.repere-heures';
 /** Le repère de départ : 6 h (§ 4.2 bis) ; au plus une journée entière. */
 const REPERE_DE_NUIT_H = 6;
 const REPERE_DE_NUIT_MAX_H = 24;
+/**
+ * Le rappel « Pensez au programmateur ce soir » (§ 4.2 bis, D-039) : une
+ * notification facultative, éteinte par défaut, à l'heure choisie ; 18 h 30
+ * proposé (maquette).
+ */
+export const CLE_RAPPEL_DU_SOIR = 'programmateur.rappel';
+export const CLE_HEURE_DU_RAPPEL = 'programmateur.rappel-heure';
+const HEURE_DU_RAPPEL = '18:30';
 /** Les alertes météo (§ 4.7, D-031) : chaque alerte a son interrupteur, chaque culture sa case. */
 export const CLE_ALERTE_GEL = 'alertes.gel-cultures';
 export const cleCulture = (culture: CultureGel) => `alertes.culture.${culture.cle}`;
@@ -163,6 +171,9 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
     CLE_REPERE_DE_NUIT,
     { sorte: 'nombre', libelle: 'durée de nuit au-delà de laquelle prévenir', unite: 'h', max: REPERE_DE_NUIT_MAX_H, defaut: REPERE_DE_NUIT_H, obligatoire: true },
   ],
+  // Le rappel du soir : éteint par défaut, 18 h 30 proposé (§ 4.2 bis, maquette, D-039).
+  [CLE_RAPPEL_DU_SOIR, { sorte: 'booleen', libelle: 'rappel « Pensez au programmateur ce soir »', defaut: false }],
+  [CLE_HEURE_DU_RAPPEL, { sorte: 'heure', libelle: 'heure du rappel du soir', defaut: HEURE_DU_RAPPEL }],
   // Les alertes météo (§ 4.7, D-031) : le gel des cultures et la purge allumés, aucune culture cochée, les rafales éteintes.
   [CLE_ALERTE_GEL, { sorte: 'booleen', libelle: 'alerte de gel des cultures', defaut: true }],
   ...CULTURES_GEL.map((c): [string, Definition] => [cleCulture(c), { sorte: 'booleen', libelle: `culture en place : ${minuscule(c.nom)}`, defaut: false }]),
@@ -244,6 +255,12 @@ export function doseHabituelleDe(zone: Zone, facon: Facon, lire: (cle: string) =
 export function repereDeNuitHeures(lire: (cle: string) => unknown): number {
   const valeur = valeurDuReglage(CLE_REPERE_DE_NUIT, lire);
   return typeof valeur === 'number' ? valeur : REPERE_DE_NUIT_H;
+}
+
+/** Le rappel « Pensez au programmateur ce soir » (§ 4.2 bis, D-039) : allumé ou non, et son heure à la ferme (« 18:30 »). */
+export function rappelDuSoir(lire: (cle: string) => unknown): { allume: boolean; heure: string } {
+  const heure = valeurDuReglage(CLE_HEURE_DU_RAPPEL, lire);
+  return { allume: valeurDuReglage(CLE_RAPPEL_DU_SOIR, lire) === true, heure: typeof heure === 'string' ? heure : HEURE_DU_RAPPEL };
 }
 
 /** Ce qui sonne à la fin d'un arrosage, d'après les réglages (§ 4.2, D-023). */

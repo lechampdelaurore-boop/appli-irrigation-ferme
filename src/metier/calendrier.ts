@@ -69,7 +69,7 @@ export function ecrireDateComplete(dateHeure: string): string {
 /** « 7 h 50 », « 18 h 05 » */
 export function ecrireHeureDe(dateHeure: string): string {
   const [, , , , heure = '', minute = ''] = DATE_HEURE.exec(dateHeure) ?? [];
-  return `${Number(heure)} h ${minute}`;
+  return ecrireHeureDuJour(`${heure}:${minute}`);
 }
 
 /** Minutes de cette horloge au début du jour « 2026-07-06 », à 0 h ; `null` si le jour n'existe pas. */
@@ -88,6 +88,12 @@ const HEURE_DU_JOUR = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** Vrai pour une heure de la journée bien écrite, de « 00:00 » à « 23:59 ». */
 export function estHeureDuJour(x: unknown): x is string {
   return typeof x === 'string' && HEURE_DU_JOUR.test(x);
+}
+
+/** « 18 h 30 », « 6 h 05 » : une heure de la journée (« 18:30 ») comme à l'écran. */
+export function ecrireHeureDuJour(heure: string): string {
+  const [heures = '', minutes = ''] = heure.split(':');
+  return `${Number(heures)} h ${minutes}`;
 }
 
 /** Le jour « AAAA-MM-JJ » d'une date-heure de cette horloge, ou d'un nombre de minutes. */

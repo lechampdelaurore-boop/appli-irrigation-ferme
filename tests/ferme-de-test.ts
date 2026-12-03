@@ -83,6 +83,7 @@ export function espaceDeFermes(
       recevoir: async (depuis, limite) => ferme(String(id)).registre.recevoir(depuis, limite),
       veiller: (maintenant, optionsDeVeille) => ferme(String(id)).veille.veiller(maintenant, optionsDeVeille),
       cleDesNotifications: () => ferme(String(id)).veille.clePublique(),
+      alertesNotifiees: async () => ferme(String(id)).veille.alertesNotifiees(),
       abonner: async (abonnement) => {
         const { veille, reveil } = ferme(String(id));
         const abonne = await veille.abonner(abonnement, horloge());

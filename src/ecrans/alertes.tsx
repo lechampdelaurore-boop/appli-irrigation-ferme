@@ -1,17 +1,20 @@
 /**
  * Les alertes météo de la page Météo (cahier des charges, § 4.7 ; maquette
  * version 17 ; D-031) : en haut, le bandeau rouge « Alerte météo »
- * (aujourd'hui et les 3 jours suivants) et le bandeau jaune « À surveiller »
- * (du 4e au 7e jour) ; dans la carte d'aujourd'hui, « Alerte aujourd'hui ».
- * Chaque ligne ouvre le réglage de son alerte ; celle de la purge a son
- * bouton « Purgé ». Rien d'autre ne change : ce sont des informations.
+ * (aujourd'hui et les 3 jours suivants), avec la pastille « notification
+ * envoyée » quand le serveur les a toutes notifiées (D-039), et le bandeau
+ * jaune « À surveiller » (du 4e au 7e jour) ; dans la carte d'aujourd'hui,
+ * « Alerte aujourd'hui ». Chaque ligne ouvre le réglage de son alerte ;
+ * celle de la purge a son bouton « Purgé ». Rien d'autre ne change : ce
+ * sont des informations.
  */
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { alertesDeLaLecture, noterLaPurge, type AlertesDuJour } from '../donnees/alertes.ts';
-import { useMagasin } from '../donnees/contexte.ts';
+import { useMagasin, useNotifications } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
-import { ecrireAlerte, type AlerteMeteo } from '../metier/alertes.ts';
+import { cleDEnvoi, ecrireAlerte, type AlerteMeteo } from '../metier/alertes.ts';
 import type { LectureMeteo } from '../metier/meteo.ts';
+import { MILLISECONDES_PAR_MINUTE } from '../metier/temps.ts';
 import { ANCRES_DES_ALERTES } from './reglages-alertes.tsx';
 
 export type Alertes = AlertesDuJour & {
@@ -20,19 +23,38 @@ export type Alertes = AlertesDuJour & {
   purger: (jourVise: string) => void;
   /** Ce que dit l'écran après « Purgé ». */
   message: string | null;
+  /** Les alertes que le serveur a déjà notifiées, par leur clé d'envoi (D-039). */
+  envoyees: ReadonlySet<string>;
 };
 
 const AUCUNE: AlertesDuJour = { alertes: [], sansCultureCochee: false };
 
+/** Tant qu'une alerte du bandeau rouge n'est pas dite notifiée, la question est reposée au serveur au rythme de sa veille. */
+const RELECTURE_DES_ENVOYEES_MS = 5 * MILLISECONDES_PAR_MINUTE;
+
 /** Les alertes de la dernière lecture, une seule fois pour le haut de la page et la carte d'aujourd'hui. */
 export function useAlertes(lecture: LectureMeteo | null, aujourdHui: string, ouvrirReglage: (ancre: string) => void): Alertes {
   const magasin = useMagasin();
+  const notifications = useNotifications();
   const [message, setMessage] = useState<string | null>(null);
   const purger = (jourVise: string) =>
     void noterLaPurge(magasin, aujourdHui, jourVise).then(() =>
       setMessage('Rappel de purge éteint jusqu’au prochain épisode de froid. « Circuit remis en eau », dans les réglages, le rallume.'),
     );
-  return { ...(lecture ? alertesDeLaLecture(magasin, lecture, aujourdHui) : AUCUNE), aujourdHui, ouvrirReglage, purger, message };
+  const alertes = lecture ? alertesDeLaLecture(magasin, lecture, aujourdHui) : AUCUNE;
+  const { envoyees } = notifications;
+  // Les alertes du bandeau rouge que le serveur n'a pas encore dites notifiées.
+  const aVerifier = alertes.alertes
+    .filter((a) => a.niveau === 'alerte' && !envoyees.has(cleDEnvoi(a)))
+    .map(cleDEnvoi)
+    .join(' ');
+  useEffect(() => {
+    if (aVerifier === '') return undefined;
+    void notifications.relireLesEnvoyees();
+    const minuteur = setInterval(() => void notifications.relireLesEnvoyees(), RELECTURE_DES_ENVOYEES_MS);
+    return () => clearInterval(minuteur);
+  }, [aVerifier, notifications]);
+  return { ...alertes, aujourdHui, ouvrirReglage, purger, message, envoyees };
 }
 
 /** Une alerte : son texte, qui ouvre son réglage (« Régler »), et « Purgé » pour la purge. */
@@ -66,6 +88,8 @@ function Lignes({ liste, alertes }: { liste: readonly AlerteMeteo[]; alertes: Al
 export function BandeauxDAlerte({ alertes }: { alertes: Alertes }) {
   const rouges = alertes.alertes.filter((a) => a.niveau === 'alerte');
   const jaunes = alertes.alertes.filter((a) => a.niveau === 'a-surveiller');
+  // « notification envoyée » (maquette) : seulement quand le serveur dit les avoir toutes notifiées.
+  const notifiees = rouges.length > 0 && rouges.every((a) => alertes.envoyees.has(cleDEnvoi(a)));
   return (
     <>
       {rouges.length > 0 && (
@@ -74,6 +98,7 @@ export function BandeauxDAlerte({ alertes }: { alertes: Alertes }) {
           <div class="pile">
             <p>
               <b>Alerte météo</b>
+              {notifiees && <span class="etiquette attention">notification envoyée</span>}
             </p>
             <Lignes liste={rouges} alertes={alertes} />
           </div>

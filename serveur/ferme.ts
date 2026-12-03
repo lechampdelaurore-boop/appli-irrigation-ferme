@@ -61,6 +61,10 @@ export class Ferme extends DurableObject {
     return this.#veille.clePublique();
   }
 
+  alertesNotifiees(): string[] {
+    return this.#veille.alertesNotifiees();
+  }
+
   async abonner(abonnement: Abonnement): Promise<boolean> {
     const abonne = await this.#veille.abonner(abonnement, Date.now());
     if (abonne) await this.#veille.armer(this.#reveil, Date.now());

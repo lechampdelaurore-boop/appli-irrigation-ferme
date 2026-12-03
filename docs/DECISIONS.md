@@ -1880,3 +1880,66 @@ l'assistant (fil de l'étape 8, PR #30).
 - **Écart** à la maquette version 17 (D-003) et au contrat (§ 6 et § 8,
   point 1 : « réglages derrière un engrenage »), voulu par le porteur ; le
   texte du contrat n'est pas réécrit (D-034).
+
+## D-039 — Rappel du soir « Pensez au programmateur ce soir » : envoyé par la veille du serveur, une fois par soir, à l'heure choisie, quand des vannes sont à régler ; pastille « notification envoyée » sur la parole du serveur
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #31), sur le
+« vas-y » du porteur du 3 décembre 2026 à 20 h 16 (D-032), dans le cadre du
+contrat § 4.2 bis et § 4.7, de la maquette version 17 et de D-022. Dernière
+PR de l'étape 8 (D-035).
+
+- **Le réglage** (§ 4.2 bis, maquette) : facultatif, éteint par défaut.
+  Dans les réglages, carte « Programmateur du soir » : l'interrupteur
+  « Rappel « Pensez au programmateur ce soir » » et, allumé, « Heure du
+  rappel », 18 h 30 proposé (maquette) ; le même interrupteur dans la
+  carte « Ce soir, au programmateur » de la Semaine, avec l'heure choisie
+  (« à 18 h 30 »), l'heure se réglant dans les réglages. Commun aux deux
+  appareils, comme tout réglage. Il arrive sur chaque appareil qui reçoit
+  les notifications ; quand celui-ci ne les reçoit pas, l'appli le dit
+  sous le réglage, et où les allumer. Version des règles 10 (deux
+  réglages).
+- **Quand il part** : la veille du serveur (D-035), toutes les 5 minutes,
+  l'envoie une fois par soir, dans l'heure qui suit l'heure choisie (de
+  18 h 30 compris à 19 h 30 non compris, pour 18 h 30), et **seulement si
+  la liste « Ce soir, au programmateur » a au moins une vanne**. Le
+  contrat ne le dit pas : c'est un choix de l'assistant, un rappel les
+  soirs sans rien à régler apprenant à l'ignorer ; le porteur peut
+  demander le contraire. Jamais pendant les heures de silence : il part à
+  leur fin si elle tombe dans l'heure, sinon pas ce soir-là. Passé l'heure
+  (serveur ou service de notification injoignable), il ne part plus ce
+  soir-là : un rappel tardif ne sert plus. Le service de notification le
+  garde 3 heures pour un appareil éteint ou sans réseau. Il ne dépend pas
+  de la météo : il part aussi sans commune choisie.
+- **Ce qu'il dit** : « Pensez au programmateur ce soir : 3 vannes, 4 h 10
+  en tout. » (le total de la nuit de la carte ; « 3 vannes. » quand une
+  durée manque), sous le titre « Irrigation ». Un toucher ouvre la
+  Semaine, où est la liste. Sur l'appareil, il remplace celui de la veille.
+- **La liste du serveur est celle de l'appareil** : le serveur la calcule
+  par les mêmes fonctions que la carte « Ce soir, au programmateur »
+  (planning, cases « fait », « Pas fait », « Faire de jour cette fois »,
+  reprise automatique en aperçu), sur les lignes gardées dans sa base.
+  Pour cela, les fonctions de `src/donnees/` qui ne font que lire les
+  données acceptent la copie de l'appareil comme la base du serveur
+  (`LecteurDeLignes`), et la durée au programmateur passe de l'écran à
+  `src/metier/cases.ts`. Aucun changement de comportement ; un test
+  compare la liste du serveur à celle de l'appareil.
+- **Il passe avant les alertes** dans les 10 envois d'une veille (D-035) :
+  une alerte qui n'y tient plus part 5 minutes plus tard. Une fois parti,
+  il est noté pour la journée, même si la base redémarre.
+- **La pastille « notification envoyée »** (maquette) : sur le bandeau
+  rouge de la page Météo, quand le serveur dit avoir notifié toutes ses
+  alertes, à cet appareil ou à l'autre. L'appareil le demande au serveur
+  (nouvelle adresse `GET /api/notifications/envoyees`, avec les gardes de
+  toutes les autres : même site, connexion par code) à l'ouverture de la
+  page Météo, puis toutes les 5 minutes tant qu'une alerte rouge n'est pas
+  confirmée. Sans réseau, serveur pas en service ou réponse mal formée :
+  pas de pastille. Elle dit qu'une notification est partie, pas qu'elle a
+  été vue.
+- **Rien de créé sur Cloudflare**, aucune tâche planifiée (D-035), aucun
+  paquet ajouté.
+- **Non vérifié** : le rappel un vrai soir, sur le téléphone du porteur,
+  et la pastille en ligne ; le serveur en ligne attend les deux secrets
+  de D-036. Le rappel et la pastille sont essayés par les tests (la veille
+  sur une base SQLite en mémoire, chaque message déchiffré comme
+  l'appareil) et par les parcours navigateur, avec le serveur local et un
+  faux service de notification.

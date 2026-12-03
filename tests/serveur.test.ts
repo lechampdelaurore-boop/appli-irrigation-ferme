@@ -280,6 +280,7 @@ describe('le serveur, adresse par adresse', () => {
       recevoir: panne,
       veiller: panne,
       cleDesNotifications: panne,
+      alertesNotifiees: panne,
       abonner: panne,
       desabonner: panne,
       essayerLesNotifications: panne,
@@ -290,6 +291,7 @@ describe('le serveur, adresse par adresse', () => {
     const env: Env = { FERME: { idFromName: (nom) => nom, get: () => enPanne } };
     assert.deepEqual(await lire(await serveur.repondre(envoi({ lignes: [ligne()] }), env, ACCES)), [500, { erreur: 'serveur' }]);
     assert.deepEqual(await lire(await serveur.repondre(demande('/api/synchro/recevoir'), env, ACCES)), [500, { erreur: 'serveur' }]);
+    assert.deepEqual(await lire(await serveur.repondre(demande('/api/notifications/envoyees'), env, ACCES)), [500, { erreur: 'serveur' }]);
   });
 
   it('une ferme par essai local, et seulement dans l’environnement d’essai', async () => {

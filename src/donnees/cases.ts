@@ -11,6 +11,7 @@ import { ajouterJours, lundiDe } from '../metier/calendrier.ts';
 import { arrosagesParLigne, cocheDeLaLigne, COLLECTION_COCHES, journee, lireIdDeLaLigne, type Coche, type Journee, type Ligne, type LigneEtEtat } from '../metier/cases.ts';
 import { jourEnChiffres } from '../metier/dates.ts';
 import { arrosagesGardes, lecteurDesReglages } from './arrosages.ts';
+import type { LecteurDeLignes } from './lignes.ts';
 import type { Magasin } from './magasin.ts';
 import { avantUnGeste, cochesGardees, lignesDesSemaines, ouSontLesLignes } from './semaines.ts';
 
@@ -21,9 +22,10 @@ const semaineDe = (magasin: Magasin, ligne: Ligne) => avantUnGeste(magasin, lund
  * Les cartes d'aujourd'hui (§ 4.2 bis, § 4.4) : d'après les lignes de la
  * semaine d'aujourd'hui, de la veille (le dimanche, pour le lundi matin), et
  * des lignes renvoyées à un soir ou passées de jour hier ou cette semaine,
- * de quelque semaine qu'elles soient.
+ * de quelque semaine qu'elles soient. Le serveur lit ainsi la liste du soir
+ * pour le rappel du soir (D-039).
  */
-export function journeeGardee(magasin: Magasin, aujourdHui: string, maintenant: number): Journee {
+export function journeeGardee(magasin: LecteurDeLignes, aujourdHui: string, maintenant: number): Journee {
   const veille = ajouterJours(aujourdHui, -1);
   const lundis = new Set([lundiDe(aujourdHui), lundiDe(veille)]);
   for (const [id, coche] of cochesGardees(magasin)) {

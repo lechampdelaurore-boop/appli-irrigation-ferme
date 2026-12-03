@@ -212,6 +212,17 @@ source détaillée commit par commit.
   bandeau ; un toucher ouvre la page Météo. Heures de silence
   facultatives, éteintes au départ (de 21 h à 6 h proposé), communes aux
   deux appareils : rien ne part pendant, tout part à la fin.
+- **Rappel du soir « Pensez au programmateur ce soir »** (#31, D-039) :
+  facultatif, éteint au départ ; dans les réglages, carte « Programmateur
+  du soir », son interrupteur et son heure (18 h 30 proposé), et le même
+  interrupteur dans « Ce soir, au programmateur ». Le serveur l'envoie à
+  chaque appareil qui reçoit les notifications, une fois par soir, dans
+  l'heure qui suit l'heure choisie, seulement quand des vannes sont à
+  régler, jamais pendant les heures de silence : « Pensez au programmateur
+  ce soir : 3 vannes, 4 h 10 en tout. » ; un toucher ouvre la Semaine.
+- **Pastille « notification envoyée »** (#31, D-039) : sur le bandeau
+  rouge de la page Météo, quand le serveur dit avoir notifié toutes ses
+  alertes, à ce téléphone ou à l'ordinateur.
 
 ### Modifié
 

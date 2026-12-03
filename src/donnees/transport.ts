@@ -92,6 +92,8 @@ export interface TransportDesNotifications {
   abonner(abonnement: unknown): Promise<unknown>;
   desabonner(adresse: string): Promise<unknown>;
   essayer(adresse: string): Promise<unknown>;
+  /** Les alertes que le serveur a déjà notifiées, à cet appareil ou à l'autre (D-039). */
+  envoyees(): Promise<unknown>;
 }
 
 export function transportDesNotifications(recuperer: typeof fetch = (...a) => fetch(...a)): TransportDesNotifications {
@@ -100,5 +102,6 @@ export function transportDesNotifications(recuperer: typeof fetch = (...a) => fe
     abonner: (abonnement) => poster(recuperer, '/api/notifications/abonnement', { abonnement }),
     desabonner: (adresse) => poster(recuperer, '/api/notifications/desabonnement', { adresse }),
     essayer: (adresse) => poster(recuperer, '/api/notifications/essai', { adresse }),
+    envoyees: () => echanger(recuperer, '/api/notifications/envoyees'),
   };
 }
