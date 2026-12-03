@@ -20,6 +20,7 @@ async function importer(page: Page, fichier: string | { name: string; mimeType: 
 
 test('exporter, puis importer : les données reviennent comme dans le fichier', async ({ page }) => {
   const { erreurs } = await ouvrir(page, '/reglages', 'Réglages');
+  await expect(page.getByText('Aucun fichier de vos données n’a encore été exporté. Rappel une fois par mois, sur la page Météo.')).toBeVisible();
   await saisir(page, MM_H_BLOCS, '6,5');
 
   const telechargement = page.waitForEvent('download');
@@ -29,13 +30,18 @@ test('exporter, puis importer : les données reviennent comme dans le fichier', 
   const chemin = await fichier.path();
   const contenu = JSON.parse(await readFile(chemin, 'utf8')) as { format: string; lignes: { id: string; valeur: unknown }[] };
   expect(contenu.format).toBe('irrigation-ferme');
-  expect(contenu.lignes.map((l) => [l.id, l.valeur])).toEqual([['mm-par-heure.aspersion.blocs', 6.5]]);
+  // Le réglage, et l'heure de cet export, que le fichier contient (D-030).
+  expect(contenu.lignes.map((l) => [l.id, l.valeur])).toEqual([
+    ['mm-par-heure.aspersion.blocs', 6.5],
+    ['dernier-export', { le: expect.any(Number) }],
+  ]);
   await expect(page.getByText(/^Fichier « irrigation-ferme-\d{4}-\d{2}-\d{2}\.json » prêt/)).toBeVisible();
+  await expect(page.getByText(/^Dernier fichier : aujourd’hui à \d{1,2} h \d{2}\. Rappel une fois par mois, sur la page Météo\.$/)).toBeVisible();
 
   await saisir(page, MM_H_BLOCS, '8');
   await importer(page, chemin);
   const confirmation = page.getByRole('alert').filter({ hasText: 'Remplacer toutes les données de l’appli par celles de ce fichier ?' });
-  await expect(confirmation).toContainText(/Sauvegarde faite à \d{1,2} h \d{2} sur (le téléphone|l’ordinateur) : 1 donnée\. Ce qui a été noté depuis sera remplacé/);
+  await expect(confirmation).toContainText(/Sauvegarde faite à \d{1,2} h \d{2} sur (le téléphone|l’ordinateur) : 2 données\. Ce qui a été noté depuis sera remplacé/);
   await expect(page.getByRole('textbox', { name: MM_H_BLOCS }), 'rien ne change avant la confirmation').toHaveValue('8');
   await confirmation.getByRole('button', { name: 'Remplacer' }).click();
   await expect(page.getByText('C’est fait : les données de l’appli sont celles du fichier.')).toBeVisible();

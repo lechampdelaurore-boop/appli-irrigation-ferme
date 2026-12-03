@@ -1346,3 +1346,62 @@ version 17 (« Bilan de saison »).
   `surfaceDe` (`src/metier/reglages.ts`), comme le mm/h ; le litre par m³
   vient de `src/metier/compteurs.ts`. Les règles du bilan sont dans
   `src/metier/bilan.ts`.
+
+## D-030 — Rappel d'export : un mois après le dernier fichier de toutes les données, un bandeau sur la page Météo ; « Plus tard » le repousse d'une semaine ; le dernier export, une donnée commune aux deux appareils, que le fichier contient
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 9, troisième PR,
+#23), sur l'option recommandée, dans le cadre du contrat § 4.9
+(« Exporter mes données » / « Importer », avec un rappel une fois par
+mois), de D-016 et D-028, et de la maquette version 17 (réglages,
+« Fichiers et tableurs »).
+
+- **Ce qui est rappelé** : le fichier de toutes les données (« Exporter
+  toutes mes données (fichier) », D-016), le seul qui se réimporte et
+  protège d'une erreur. Les tableurs (D-028, D-029) ne comptent pas : ils
+  ne remettent rien en place.
+- **Quand** : un mois après le jour du dernier fichier, le même jour du
+  mois suivant (du 3 novembre au 3 décembre ; du 31 janvier au
+  28 février, quand ce jour manque au mois suivant). Tant qu'aucun
+  fichier n'a été exporté, un mois après la plus ancienne donnée notée ;
+  sans donnée notée, jamais : rien à protéger. Les données que l'appli
+  note seule (la pluie prévue, D-021, et le rappel lui-même) ne comptent
+  pas.
+- **Où et comment** : un bandeau d'information sur la page Météo,
+  l'accueil, sous la ligne du jour : « Pensez à exporter vos données »,
+  le dernier fichier (« Dernier fichier : le vendredi 30 octobre à
+  18 h 12. », avec l'année pour un fichier d'une année passée, ou
+  « Aucun fichier de vos données n'a encore été exporté. ») et « Le
+  fichier protège d'une erreur : gardez-le en lieu sûr. » (D-016). Deux
+  boutons : « Exporter le fichier » fait l'export tout de suite (le même
+  fichier que dans les réglages) et éteint le rappel pour un mois ;
+  « Plus tard » le repousse d'une semaine (« Le rappel reviendra le
+  mardi 8 décembre. »). Pas de notification : le contrat n'en prévoit que
+  pour l'arrosage, les alertes météo et le rappel du soir (§ 4.7).
+- **Les deux appareils** : le dernier export et le report sont des
+  données de la ferme (collection `rappel-export`), qui passent au
+  serveur comme toute saisie : un fichier exporté sur l'ordinateur éteint
+  le rappel du téléphone, et « Plus tard » vaut pour les deux. Comme la
+  pluie prévue, elles ne comptent pas dans « saisies en attente », et
+  leur remplacement par l'autre appareil n'est pas annoncé. Le dernier
+  fichier est dit sans l'appareil qui l'a fait : la phrase reste juste
+  après un import.
+- **Le fichier contient son propre export** : l'heure de l'export est
+  notée juste avant que le fichier soit écrit. Un fichier réimporté dit
+  donc de quand il date, et le rappel repart de lui. La confirmation de
+  l'import compte cette donnée avec les autres (« 2 données » pour un
+  seul réglage noté).
+- **Dans les réglages** : la carte « Fichiers et tableurs » dit le
+  dernier fichier et « Rappel une fois par mois, sur la page Météo. ».
+- **Écarts à la maquette** : elle dit « Rappel chaque semaine pour le
+  fichier » ; une fois par mois est retenu (D-028), et le porteur peut le
+  changer d'un mot. Elle ne montrait pas le rappel lui-même : le bandeau
+  prend la forme des autres bandeaux d'information de l'appli. La phrase
+  « La copie automatique protège déjà d'un téléphone perdu » attend
+  toujours la copie automatique (D-016).
+- **Les règles** sont dans `src/metier/rappel-export.ts` (le jour du
+  rappel, le report, les textes, et la validation des lignes, partagée
+  par l'appli, le serveur et le fichier) et `src/donnees/rappel-export.ts`
+  (le rappel d'après les données de l'appareil). « Un mois plus tard »
+  (`unMoisPlusTard`) et l'année d'un jour (`anneeDe`, avant dans
+  `src/metier/bilan.ts`, désormais partagée) sont dans
+  `src/metier/calendrier.ts`.

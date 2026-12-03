@@ -10,7 +10,7 @@
  *   le graphique de l'onglet Compteurs (src/metier/consommation.ts).
  */
 import type { ArrosageFait } from './arrosages-faits.ts';
-import { ajouterJours, estJour } from './calendrier.ts';
+import { ajouterJours, anneeDe, estJour } from './calendrier.ts';
 import { calculerReleves, COMPTEURS, LITRES_PAR_M3, nomDuCompteur, type Compteur, type ReleveRange } from './compteurs.ts';
 import { consommationDeLaPeriode, ecrireLesRelevesDuTotal, etendueDeLAnnee, type ConsommationDeLaPeriode, type Etendue } from './consommation.ts';
 import { ecrireNombre, INCONNU, pluriel } from './nombres.ts';
@@ -28,8 +28,6 @@ const LITRES_PAR_MM_ET_PAR_M2 = 1;
 /** Les totaux des tuiles s'écrivent au m³ près (maquette) ; les m³ d'une zone, au dixième. */
 const DECIMALES_TOTAL_M3 = 0;
 const DECIMALES_M3_D_UNE_ZONE = 1;
-
-const anneeDe = (jour: string) => Number(jour.slice(0, 4));
 
 /** Le même jour, un an plus tôt ; un 29 février devient le 28, seul jour qui peut manquer. */
 function memeJourLAnPasse(jour: string): string {

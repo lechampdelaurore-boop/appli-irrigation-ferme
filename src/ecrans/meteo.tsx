@@ -1,7 +1,8 @@
 /**
  * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1 et § 4.8 ;
  * maquette version 17) : en tête, ce qu'il y a à arroser aujourd'hui, qui
- * mène à la Semaine ; puis aujourd'hui, les 7 prochains jours et les 7 derniers
+ * mène à la Semaine, et, une fois par mois, le rappel d'exporter le fichier
+ * des données (D-030) ; puis aujourd'hui, les 7 prochains jours et les 7 derniers
  * jours, avec la pluie, l'ET0 (eau qui s'évapore), les températures, le vent
  * et le déficit (ET0 − pluie, D-007), où une pluie notée au pluviomètre
  * remplace l'estimation du modèle ; « Noter la pluie » ; l'historique des
@@ -39,6 +40,7 @@ import { pluieRetenue, type PluieNotee, type SourcesDePluie } from '../metier/pl
 import { LienDuJour } from './aujourdhui.tsx';
 import { HistoriqueDesPluies } from './historique-pluie.tsx';
 import { FeuillePluie } from './pluie.tsx';
+import { RappelDExport } from './sauvegarde.tsx';
 
 const ICONES_DU_CIEL: Readonly<Record<SorteDeCiel, NomIcone>> = { soleil: 'soleil', nuages: 'meteo', pluie: 'pluie', neige: 'neige', orage: 'orage' };
 
@@ -355,6 +357,7 @@ export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirSemaine }: { main
       <>
         <h1 class="titre-page">Météo</h1>
         <LienDuJour maintenant={maintenant} aller={ouvrirSemaine} />
+        <RappelDExport maintenant={maintenant} />
         <SansCommune ouvrirReglages={ouvrirReglages} />
       </>
     );
@@ -367,6 +370,7 @@ export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirSemaine }: { main
     <>
       <h1 class="titre-page">Météo</h1>
       <LienDuJour maintenant={maintenant} aller={ouvrirSemaine} />
+      <RappelDExport maintenant={maintenant} />
       {lecture && <BandeauDeLaLecture etat={meteo.etat} lecture={lecture} maintenant={maintenant} />}
       <div class="meteo-grille">
         {lecture && (

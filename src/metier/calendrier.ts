@@ -117,6 +117,22 @@ export function ajouterMois(jour: string, n: number): string {
   return jourDe(date.getTime() / MILLISECONDES_PAR_MINUTE);
 }
 
+/**
+ * Le même jour, un mois plus tard : du 3 novembre au 3 décembre ; le
+ * dernier jour du mois suivant quand ce jour lui manque (du 31 janvier au
+ * 28 février).
+ */
+export function unMoisPlusTard(jour: string): string {
+  const memeJour = `${ajouterMois(jour, 1).slice(0, 8)}${jour.slice(8)}`;
+  const dernierDuMoisSuivant = ajouterJours(ajouterMois(jour, 2), -1);
+  return memeJour < dernierDuMoisSuivant ? memeJour : dernierDuMoisSuivant;
+}
+
+/** L'année d'un jour : 2026 pour « 2026-12-03 ». */
+export function anneeDe(jour: string): number {
+  return Number(jour.slice(0, 4));
+}
+
 /** Le 1er janvier d'une année : « 2026-01-01 ». */
 export function premierJourDeLAnnee(annee: number): string {
   return `${String(annee).padStart(4, '0')}-01-01`;
