@@ -3,11 +3,11 @@
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
  * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; « Proposer
  * les mm d'après la météo » ; « Nouvelle semaine » (§ 4.5 bis) ; les
- * alertes météo (§ 4.7) ; le programmateur du soir (§ 4.2 bis) ; l'état des
+ * alertes météo et les heures de silence de leurs notifications (§ 4.7) ;
+ * le programmateur du soir et son rappel (§ 4.2 bis, D-039) ; l'état des
  * données de l'appareil ; le fichier de sauvegarde ; le compte (« Fermer la
- * session »). Les autres rubriques de la maquette (le rappel du soir et les
- * heures de silence des notifications, la sauvegarde automatique)
- * arrivent avec leurs étapes.
+ * session »). La sauvegarde automatique de la maquette arrive avec son
+ * étape.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -22,6 +22,7 @@ import { useChampNombre } from './champ-nombre.tsx';
 import { CarteMeteo } from './commune.tsx';
 import { InterrupteurProposerMm, InterrupteurReprise } from './interrupteurs.tsx';
 import { CarteCompte } from './compte.tsx';
+import { ReglageDuRappel } from './programmateur.tsx';
 import { CarteAlertes } from './reglages-alertes.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
@@ -206,7 +207,7 @@ function CarteNouvelleSemaine() {
   );
 }
 
-/** « Programmateur du soir » (§ 4.2 bis, maquette) : le repère de durée de la nuit. Le rappel du soir arrive avec les notifications (étape 8, D-022). */
+/** « Programmateur du soir » (§ 4.2 bis, maquette) : le repère de durée de la nuit, et le rappel du soir (D-039). */
 function CarteProgrammateur() {
   const champ = useChampNombre(CLE_REPERE_DE_NUIT);
   const id = useId();
@@ -219,6 +220,7 @@ function CarteProgrammateur() {
         {champ.message}
       </div>
       <p class="sous">Un simple repère, 6 h par défaut : l’avertissement est jaune et ne bloque rien.</p>
+      <ReglageDuRappel />
     </section>
   );
 }

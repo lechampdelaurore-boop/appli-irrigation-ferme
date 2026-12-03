@@ -1,10 +1,10 @@
 /**
- * Les notifications de l'appli (cahier des charges, § 4.7 ; maquette
- * version 17 ; D-035) : ce qu'une notification contient, et les heures de
- * silence. Le serveur les envoie, même appli fermée (serveur/veille.ts) ; le
- * service worker de l'appareil les montre (src/hors-reseau/sw.ts). Les deux
- * lisent ces règles ici : ce fichier n'importe rien, pour que le service
- * worker reste petit.
+ * Les notifications de l'appli (cahier des charges, § 4.2 bis et § 4.7 ;
+ * maquette version 17 ; D-035, D-039) : ce qu'une notification contient, et
+ * les heures de silence. Le serveur les envoie, même appli fermée
+ * (serveur/veille.ts) ; le service worker de l'appareil les montre
+ * (src/hors-reseau/sw.ts). Les deux lisent ces règles ici : ce fichier
+ * n'importe rien, pour que le service worker reste petit.
  */
 
 /** Le titre de toutes les notifications de l'appli (maquette : « Irrigation »). */
@@ -12,6 +12,8 @@ const TITRE = 'Irrigation';
 
 /** La page Météo (src/navigation.ts), où le bandeau de chaque alerte reste visible. */
 const PAGE_METEO = '/';
+/** La page Semaine (src/navigation.ts), où « Ce soir, au programmateur » dit quoi régler. */
+const PAGE_SEMAINE = '/semaine';
 
 /**
  * Ce qu'une notification montre : son titre, son texte, son étiquette (une
@@ -23,6 +25,15 @@ export type ContenuDeNotification = { titre: string; texte: string; etiquette: s
 /** Une alerte : son texte est celui du bandeau de la Météo, qu'elle ouvre. */
 export function contenuDAlerte(texte: string, etiquette: string): ContenuDeNotification {
   return { titre: TITRE, texte, etiquette, adresse: PAGE_METEO };
+}
+
+/**
+ * Le rappel « Pensez au programmateur ce soir » (§ 4.2 bis, D-039) : son
+ * texte vient de src/metier/rappel-du-soir.ts ; il ouvre la Semaine, où est
+ * la liste du soir.
+ */
+export function contenuDuRappelDuSoir(texte: string): ContenuDeNotification {
+  return { titre: TITRE, texte, etiquette: 'rappel-du-soir', adresse: PAGE_SEMAINE };
 }
 
 /** La notification d'essai, envoyée à un seul appareil depuis les réglages. */

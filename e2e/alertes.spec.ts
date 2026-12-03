@@ -140,6 +140,7 @@ test('le gel des cultures : « Cocher mes cultures en place » ouvre la liste ; 
   await expect(gel).toContainText('Allumée. 2 cultures cochées.');
   await expect(gel.getByRole('button', { name: 'Mes cultures en place (2 sur 51)' })).toBeVisible();
   await expect.poll(() => ligneGardee(page, 'alertes.culture.tomate')).toMatchObject({ valeur: true });
+  const relue = page.waitForResponse((reponse) => new URL(reponse.url()).pathname === '/api/notifications/envoyees');
   await page.getByRole('button', { name: 'Retour' }).click();
 
   await expect(lignes(rouge(page))).toHaveText([
@@ -148,6 +149,9 @@ test('le gel des cultures : « Cocher mes cultures en place » ouvre la liste ; 
     'Gel demain : −0,6 °C. Aubergine et tomate à protéger. Régler',
     'Risque de gel jeudi 3 : minimale +2 °C. Aubergine et tomate à protéger. Régler',
   ]);
+  // Aucun appareil abonné, rien de notifié : pas de pastille « notification envoyée » (D-039).
+  expect(await (await relue).json()).toEqual({ envoyees: [] });
+  await expect(rouge(page)).not.toContainText('notification envoyée');
   await expect(jaune(page)).toContainText('À surveiller (dans 4 à 7 jours, sans notification)');
   await expect(lignes(jaune(page))).toHaveText([
     'Risque de gel dimanche 6 : minimale +3 °C. Aubergine et tomate à protéger. Régler',

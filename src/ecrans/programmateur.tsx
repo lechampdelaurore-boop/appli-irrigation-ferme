@@ -9,26 +9,35 @@
  * la même nuit. « Faire de jour cette fois » passe une ligne au minuteur.
  * Le lendemain matin, « Cette nuit : fait ? » : « Tout fait comme prévu »
  * en une touche, ou ligne par ligne ; « Pas fait » renvoie la ligne au soir.
- * Aucun lien avec le programmateur lui-même : l'appli dit quoi régler.
+ * Aucun lien avec le programmateur lui-même : l'appli dit quoi régler. Le
+ * rappel « Pensez au programmateur ce soir », une notification facultative,
+ * s'allume ici ou dans les réglages, où se règle son heure (D-039).
  */
 import { useId } from 'preact/hooks';
+import { nomDeCetAppareil } from '../donnees/appareil.ts';
 import { lecteurDesReglages } from '../donnees/arrosages.ts';
 import { cocher, faireDeJour, pasFaitCetteNuit, toutFaitCommePrevu } from '../donnees/cases.ts';
-import { useMagasin } from '../donnees/contexte.ts';
+import { useMagasin, useNotifications } from '../donnees/contexte.ts';
+import type { EtatDesNotifications } from '../donnees/notifications.ts';
 import { Icone } from '../icones.tsx';
 import { ecrireMmDArrosage, lireDeuxLignes } from '../metier/arrosages.ts';
-import { blocsNordEtSud, estReportee, mmADemarrer, totalDeLaNuit, type LigneEtEtat } from '../metier/cases.ts';
-import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
+import { ecrireHeureDuJour } from '../metier/calendrier.ts';
+import { blocsNordEtSud, dureeAuProgrammateur, estReportee, mmADemarrer, totalDeLaNuit, type LigneEtEtat } from '../metier/cases.ts';
+import { ecrireDuree } from '../metier/duree.ts';
 import { ecrireNombre, INCONNU } from '../metier/nombres.ts';
-import { mmParHeureDe, repereDeNuitHeures } from '../metier/reglages.ts';
+import { CLE_HEURE_DU_RAPPEL, CLE_RAPPEL_DU_SOIR, estReglageValide, heuresDeSilence, rappelDuSoir, repereDeNuitHeures } from '../metier/reglages.ts';
 import { MINUTES_PAR_HEURE } from '../metier/temps.ts';
+import { Interrupteur } from './interrupteurs.tsx';
+
+/** Le nom du rappel du soir, le même dans la carte du soir et dans les réglages (maquette). */
+const NOM_DU_RAPPEL = 'Rappel « Pensez au programmateur ce soir »';
 
 const mm = (x: number | null) => (x === null ? INCONNU : ecrireMmDArrosage(x));
 
 /** La durée à régler pour une ligne : ses mm (la part, ou le reste d'une ligne en partie) au mm/h des réglages ; « — » sans lui. */
 function useDuree(): (l: LigneEtEtat) => number | null {
   const lire = lecteurDesReglages(useMagasin());
-  return (l) => dureeEnMinutes(mmADemarrer(l), mmParHeureDe(l.ligne.zone, l.ligne.facon, lire));
+  return (l) => dureeAuProgrammateur(l, lire);
 }
 
 /** Une vanne de la liste du soir : son rang, la durée à régler, ses mm, et « Faire de jour cette fois ». */
@@ -62,11 +71,62 @@ function VanneDuSoir({ l, rang, minutes, aujourdHui }: { l: LigneEtEtat; rang: n
   );
 }
 
+/** Ce que dit le rappel du soir des notifications de cet appareil, quand il ne les reçoit pas. */
+const SANS_NOTIFICATIONS: Partial<Record<EtatDesNotifications, (ici: string) => string>> = {
+  eteintes: (ici) => `Sur ${ici}, les notifications sont éteintes : « Recevoir les notifications », dans la rubrique « Alertes météo », les allume.`,
+  bloquees: (ici) => `Sur ${ici}, les notifications sont bloquées : la rubrique « Alertes météo » dit comment les permettre.`,
+  impossible: () => 'Ce navigateur ne peut pas recevoir les notifications : le rappel arrive sur les autres appareils qui les reçoivent.',
+};
+
+/**
+ * Le rappel du soir dans les réglages (§ 4.2 bis, maquette ; D-039) :
+ * facultatif, éteint par défaut ; allumé, son heure, 18 h 30 proposé. Le
+ * serveur l'envoie aux appareils qui reçoivent les notifications.
+ */
+export function ReglageDuRappel() {
+  const magasin = useMagasin();
+  const { etat } = useNotifications();
+  const lire = lecteurDesReglages(magasin);
+  const rappel = rappelDuSoir(lire);
+  const id = useId();
+  const ici = nomDeCetAppareil() === 'téléphone' ? 'ce téléphone' : 'cet ordinateur';
+  const garder = (heure: string) => {
+    if (estReglageValide(CLE_HEURE_DU_RAPPEL, heure)) void magasin.modifier('reglages', CLE_HEURE_DU_RAPPEL, heure);
+  };
+  const sansNotifications = SANS_NOTIFICATIONS[etat];
+  return (
+    <div class="sous-rubrique" role="group" aria-label="Rappel du soir">
+      <Interrupteur
+        cle={CLE_RAPPEL_DU_SOIR}
+        nom={NOM_DU_RAPPEL}
+        allume="Allumé : une notification à l’heure choisie, les soirs où « Ce soir, au programmateur » a des vannes à régler."
+        eteint="Éteint. Facultatif : une notification en fin de journée, les soirs où des vannes sont à régler."
+      />
+      {rappel.allume && (
+        <>
+          <div class="champ">
+            <label for={id}>Heure du rappel</label>
+            <input id={id} type="time" required value={rappel.heure} onChange={(evenement) => garder(evenement.currentTarget.value)} />
+          </div>
+          <p class="sous">
+            {`Il arrive sur chaque appareil qui reçoit les notifications${heuresDeSilence(lire).allumees ? ', jamais pendant vos heures de silence' : ''}.`}
+            {sansNotifications && ` ${sansNotifications(ici)}`}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Le rappel du soir, dans la carte du soir (maquette) : son interrupteur et son heure, qui se règle dans les réglages. */
+function InterrupteurDuRappel({ heure }: { heure: string }) {
+  return <Interrupteur cle={CLE_RAPPEL_DU_SOIR} nom={NOM_DU_RAPPEL} allume={`à ${ecrireHeureDuJour(heure)}`} eteint="éteint (heure dans les réglages)" />;
+}
+
 /**
  * « Ce soir, au programmateur » (§ 4.2 bis) : la liste du soir, numérotée
- * dans l'ordre des zones, le total de la nuit et les avertissements doux.
- * Le rappel « Pensez au programmateur ce soir » est une notification : il
- * arrive avec l'étape 8 (D-022).
+ * dans l'ordre des zones, le total de la nuit et les avertissements doux ;
+ * puis le rappel du soir (D-039).
  */
 export function CarteDuSoir({ lignes, aujourdHui }: { lignes: readonly LigneEtEtat[]; aujourdHui: string }) {
   const lire = lecteurDesReglages(useMagasin());
@@ -75,6 +135,7 @@ export function CarteDuSoir({ lignes, aujourdHui }: { lignes: readonly LigneEtEt
   const total = totalDeLaNuit(lignes, duree);
   const repere = repereDeNuitHeures(lire);
   const blocs = blocsNordEtSud(lignes, lireDeuxLignes(lire));
+  const rappel = rappelDuSoir(lire);
   return (
     <section class="bloc" aria-labelledby={id}>
       <h3 id={id} class="titre-avec-icone">
@@ -83,7 +144,10 @@ export function CarteDuSoir({ lignes, aujourdHui }: { lignes: readonly LigneEtEt
       </h3>
       <p class="sous">En fin de journée, ouvrez ces vannes dans cet ordre et réglez le programmateur à l’heure de votre choix. Pas de minuteur ni d’alarme.</p>
       {lignes.length === 0 ? (
-        <p class="sous">Rien à programmer ce soir.</p>
+        <>
+          <p class="sous">Rien à programmer ce soir.</p>
+          <InterrupteurDuRappel heure={rappel.heure} />
+        </>
       ) : (
         <>
           <ol class="lignes-a-cocher">
@@ -113,6 +177,7 @@ export function CarteDuSoir({ lignes, aujourdHui }: { lignes: readonly LigneEtEt
               </span>
             </p>
           ))}
+          <InterrupteurDuRappel heure={rappel.heure} />
           <p class="sous">Demain matin, l’appli vous demandera « Fait cette nuit ? ».</p>
         </>
       )}

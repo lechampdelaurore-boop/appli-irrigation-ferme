@@ -5,7 +5,9 @@
  * même appli fermée (serveur/veille.ts) ; le service worker les montre
  * (src/hors-reseau/sw.ts). Le téléphone et l'ordinateur s'abonnent chacun de
  * leur côté, par un bouton : le navigateur ne laisse pas une appli s'abonner
- * sans un geste de la personne.
+ * sans un geste de la personne. Et les alertes que le serveur a déjà
+ * notifiées, à un appareil ou à l'autre : la pastille « notification
+ * envoyée » des bandeaux (D-039).
  *
  * Ce fichier n'importe pas src/metier/notifications.ts, réservé au service
  * worker et au serveur (voir sw.ts).
@@ -82,6 +84,20 @@ function lireLaCle(reponse: unknown): string {
 
 const estEnvoyee = (reponse: unknown) => typeof reponse === 'object' && reponse !== null && (reponse as { envoyee?: unknown }).envoyee === true;
 
+/** La clé d'envoi d'une alerte, telle que le serveur la garde (src/metier/alertes.ts) : « gel-2026-12-01 ». */
+const CLE_D_ALERTE = /^[a-z]{1,20}-\d{4}-\d{2}-\d{2}$/;
+/** Le serveur en garde quelques-unes (3 sortes sur 4 jours) ; au-delà, la réponse n'est pas la sienne. */
+const ENVOYEES_MAX = 100;
+
+/** Les alertes notifiées rendues par le serveur ; un `EchecDEchange` si la réponse est mal formée. */
+function lireLesEnvoyees(reponse: unknown): ReadonlySet<string> {
+  const envoyees = typeof reponse === 'object' && reponse !== null ? (reponse as { envoyees?: unknown }).envoyees : undefined;
+  if (!Array.isArray(envoyees) || envoyees.length > ENVOYEES_MAX || !envoyees.every((cle) => typeof cle === 'string' && CLE_D_ALERTE.test(cle))) {
+    throw new EchecDEchange('erreur');
+  }
+  return new Set(envoyees as string[]);
+}
+
 const ECHECS: Readonly<Record<Echec, string>> = {
   'hors-reseau': 'Hors réseau : réessayez une fois le réseau revenu.',
   connexion: 'Connexion expirée : reconnectez-vous, puis réessayez.',
@@ -109,6 +125,8 @@ export class Notifications {
   #occupe = false;
   #message: string | null = null;
   #rappele = false;
+  #envoyees: ReadonlySet<string> = new Set();
+  #relecture: Promise<void> | null = null;
 
   constructor(navigateur: Navigateur, transport: TransportDesNotifications) {
     this.#navigateur = navigateur;
@@ -129,6 +147,38 @@ export class Notifications {
   /** Ce que le dernier geste a donné, en mots simples ; `null` avant tout geste. */
   get message(): string | null {
     return this.#message;
+  }
+
+  /**
+   * Les alertes que le serveur a déjà notifiées, par leur clé d'envoi
+   * (« gel-2026-12-01 ») : la pastille « notification envoyée » des bandeaux
+   * (D-039). Vide tant que le serveur ne l'a pas dit.
+   */
+  get envoyees(): ReadonlySet<string> {
+    return this.#envoyees;
+  }
+
+  /**
+   * Relit au serveur les alertes déjà notifiées, une relecture à la fois.
+   * Sans réseau, connexion expirée ou serveur pas encore en service : rien ne
+   * change, la pastille attend une réponse du serveur.
+   */
+  relireLesEnvoyees(): Promise<void> {
+    this.#relecture ??= this.#relireLesEnvoyees().finally(() => {
+      this.#relecture = null;
+    });
+    return this.#relecture;
+  }
+
+  async #relireLesEnvoyees(): Promise<void> {
+    try {
+      const lues = lireLesEnvoyees(await this.#transport.envoyees());
+      if (lues.size === this.#envoyees.size && [...lues].every((cle) => this.#envoyees.has(cle))) return;
+      this.#envoyees = lues;
+      this.#signaler();
+    } catch {
+      // Rien à dire : la pastille ne se montre que sur la parole du serveur.
+    }
   }
 
   /** Augmente à chaque changement : l'écran se redessine quand elle change. */

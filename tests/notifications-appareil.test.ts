@@ -2,14 +2,16 @@
  * Les notifications côté appareil (src/donnees/notifications.ts, D-035) :
  * l'accord du navigateur, l'abonnement de l'appareil auprès du vrai serveur
  * (sur une base en mémoire), la notification d'essai reçue et déchiffrée
- * comme le ferait l'appareil, « Ne plus les recevoir ici », et ce que
- * l'écran dit quand le réseau ou le navigateur fait défaut.
+ * comme le ferait l'appareil, « Ne plus les recevoir ici », ce que
+ * l'écran dit quand le réseau ou le navigateur fait défaut, et les alertes
+ * déjà notifiées que l'appareil relit pour la pastille « notification
+ * envoyée » (D-039).
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { depuisBase64url } from '../src/donnees/base64url.ts';
 import { Notifications, type AbonnementDuNavigateur, type Autorisation, type GestionnaireDAbonnements, type Navigateur } from '../src/donnees/notifications.ts';
-import { transportDesNotifications } from '../src/donnees/transport.ts';
+import { EchecDEchange, transportDesNotifications, type TransportDesNotifications } from '../src/donnees/transport.ts';
 import { NOTIFICATION_D_ESSAI } from '../src/metier/notifications.ts';
 import type { Telecharger } from '../serveur/web-push.ts';
 import { serveurDeTest } from './ferme-de-test.ts';
@@ -194,5 +196,92 @@ describe('« Ne plus les recevoir ici », et l’appareil retrouvé par le serve
     await a.notifications.essayer();
     assert.equal(a.notifications.message, 'Notification d’essai envoyée : elle arrive dans quelques secondes.');
     assert.equal(a.recus.length, 1);
+  });
+});
+
+/** Un appareil dont le serveur rend, à chaque relecture, la réponse suivante ; `lectures` : combien de fois il a été interrogé. */
+function appareilQuiRelit(reponses: (() => Promise<unknown>)[]) {
+  const inutile = () => Promise.reject(new Error('inutile ici'));
+  const compte = { lectures: 0 };
+  const transport: TransportDesNotifications = {
+    cle: inutile,
+    abonner: inutile,
+    desabonner: inutile,
+    essayer: inutile,
+    envoyees: () => {
+      compte.lectures += 1;
+      return reponses.shift()?.() ?? inutile();
+    },
+  };
+  return { notifications: new Notifications(fauxNavigateur().navigateur, transport), compte };
+}
+
+const rend = (reponse: unknown) => () => Promise.resolve(reponse);
+const echoue = (raison: ConstructorParameters<typeof EchecDEchange>[0]) => () => Promise.reject(new EchecDEchange(raison));
+
+describe('les alertes déjà notifiées, pour la pastille « notification envoyée » (D-039)', () => {
+  it('vides tant que le serveur ne l’a pas dit ; l’écran n’est prévenu que quand elles changent', async () => {
+    const a = appareilQuiRelit([
+      rend({ envoyees: ['gel-2026-12-02'] }),
+      rend({ envoyees: ['gel-2026-12-02'] }),
+      rend({ envoyees: ['gel-2026-12-02', 'rafales-2026-12-03'] }),
+      rend({ envoyees: [] }),
+    ]);
+    let prevenu = 0;
+    a.notifications.ecouter(() => (prevenu += 1));
+    assert.deepEqual([...a.notifications.envoyees], []);
+    await a.notifications.relireLesEnvoyees();
+    assert.deepEqual([...a.notifications.envoyees], ['gel-2026-12-02']);
+    assert.equal(prevenu, 1);
+    await a.notifications.relireLesEnvoyees();
+    assert.equal(prevenu, 1, 'la même réponse : rien à redessiner');
+    await a.notifications.relireLesEnvoyees();
+    assert.deepEqual([...a.notifications.envoyees].sort(), ['gel-2026-12-02', 'rafales-2026-12-03']);
+    assert.equal(prevenu, 2);
+    await a.notifications.relireLesEnvoyees();
+    assert.deepEqual([...a.notifications.envoyees], [], 'le serveur les a oubliées : la pastille s’en va');
+    assert.equal(prevenu, 3);
+  });
+
+  it('sans réseau, connexion expirée, serveur absent ou réponse qui n’est pas la sienne : rien ne change', async () => {
+    const malFormees: unknown[] = [
+      null,
+      'gel-2026-12-02',
+      {},
+      { envoyees: 'gel-2026-12-02' },
+      { envoyees: [42] },
+      { envoyees: ['<b>gel</b>-2026-12-02'] },
+      { envoyees: ['gel-02/12/2026'] },
+      { envoyees: Array.from({ length: 101 }, (_, i) => `gel-2026-12-${String((i % 28) + 1).padStart(2, '0')}`) },
+    ];
+    const a = appareilQuiRelit([
+      rend({ envoyees: ['purge-2026-12-02'] }),
+      echoue('hors-reseau'),
+      echoue('connexion'),
+      echoue('serveur-absent'),
+      echoue('erreur'),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      ...malFormees.map(rend),
+    ]);
+    await a.notifications.relireLesEnvoyees();
+    const version = a.notifications.version;
+    for (let i = 0; i < 5 + malFormees.length; i += 1) await a.notifications.relireLesEnvoyees();
+    assert.equal(a.compte.lectures, 6 + malFormees.length);
+    assert.deepEqual([...a.notifications.envoyees], ['purge-2026-12-02'], 'la dernière parole du serveur reste');
+    assert.equal(a.notifications.version, version, 'l’écran n’a pas été dérangé');
+  });
+
+  it('une relecture à la fois : deux demandes rapprochées n’interrogent le serveur qu’une fois', async () => {
+    let repondre: (reponse: unknown) => void = () => undefined;
+    const a = appareilQuiRelit([() => new Promise((ok) => (repondre = ok)), rend({ envoyees: ['rafales-2026-12-03'] })]);
+    const premiere = a.notifications.relireLesEnvoyees();
+    const seconde = a.notifications.relireLesEnvoyees();
+    repondre({ envoyees: ['gel-2026-12-02'] });
+    await Promise.all([premiere, seconde]);
+    assert.equal(a.compte.lectures, 1);
+    assert.deepEqual([...a.notifications.envoyees], ['gel-2026-12-02']);
+    await a.notifications.relireLesEnvoyees();
+    assert.equal(a.compte.lectures, 2, 'la suivante repart, une fois la première finie');
+    assert.deepEqual([...a.notifications.envoyees], ['rafales-2026-12-03']);
   });
 });

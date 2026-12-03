@@ -3,8 +3,10 @@
  * part, à qui et quand, et ce qui ne part pas (aucun appareil abonné, aucune
  * commune, prévision trop vieille, heures de silence, alerte déjà notifiée),
  * avec un faux Open-Meteo et un faux service de notification. Chaque message
- * envoyé est déchiffré comme le ferait l'appareil. Puis le réveil de la base,
- * qui lance la veille toutes les 5 minutes tant qu'un appareil est abonné.
+ * envoyé est déchiffré comme le ferait l'appareil. Le rappel du soir (D-039) :
+ * à l'heure choisie, une fois par soir, d'après la liste du soir. Puis le
+ * réveil de la base, qui lance la veille toutes les 5 minutes tant qu'un
+ * appareil est abonné.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -12,7 +14,19 @@ import type { Json } from '../src/donnees/lignes.ts';
 import { COLLECTION_PURGE, CULTURES_GEL, ID_PURGE } from '../src/metier/alertes.ts';
 import { ajouterJours } from '../src/metier/calendrier.ts';
 import { lireUnContenuDeNotification, NOTIFICATION_D_ESSAI, type ContenuDeNotification } from '../src/metier/notifications.ts';
-import { CLE_ALERTE_PURGE, CLE_COMMUNE, CLE_SEUIL_RAFALES, CLE_SILENCE, CLE_SILENCE_A, CLE_SILENCE_DE, cleCulture } from '../src/metier/reglages.ts';
+import {
+  CLE_ALERTE_PURGE,
+  CLE_COMMUNE,
+  CLE_HEURE_DU_RAPPEL,
+  CLE_RAPPEL_DU_SOIR,
+  CLE_SEUIL_RAFALES,
+  CLE_SILENCE,
+  CLE_SILENCE_A,
+  CLE_SILENCE_DE,
+  cleCulture,
+  cleMmParHeure,
+  MATERIELS,
+} from '../src/metier/reglages.ts';
 import { MILLISECONDES_PAR_HEURE, MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import { Registre } from '../serveur/registre.ts';
 import { Veille, type Reveil } from '../serveur/veille.ts';
@@ -240,6 +254,151 @@ describe('les heures de silence (§ 4.7, maquette)', () => {
   });
 });
 
+describe('le rappel du soir « Pensez au programmateur ce soir » (§ 4.2 bis, D-039)', () => {
+  const BLOCS = MATERIELS.find((m) => m.cle === 'aspersion.blocs');
+  assert.ok(BLOCS);
+  /** Mardi 1er décembre 2026 (ou un autre jour de cette semaine), à cette heure de la ferme. */
+  const a = (heure: number, minute: number, jour = 1) => Date.UTC(2026, 11, jour, heure - 1, minute);
+  /** Le plan d'une zone d'aspersion de la semaine du lundi 30 novembre : `x` pour chaque jour coché, du lundi au dimanche. */
+  const plan = (zone: string, jours: string, mm: number) => saisie('planning', `2026-11-30.aspersion.${zone}`, { jours: [...jours].map((j) => j === 'x'), mm });
+  const rappel = (texte: string): ContenuDeNotification => ({ titre: 'Irrigation', texte, etiquette: 'rappel-du-soir', adresse: '/semaine' });
+  /** Mardi soir au programmateur : B1 nord (12 mm, 2 h 00) et BF1 (7 mm, 1 h 10), les blocs à 6 mm/h. */
+  function mardiSoir(options: { allume?: boolean } = {}) {
+    const f = ferme();
+    f.enregistrer(plan('B1n', '.x.....', 12), plan('BF1', '.x.....', 7));
+    f.regler(cleMmParHeure(BLOCS!), 6);
+    if (options.allume !== false) f.regler(CLE_RAPPEL_DU_SOIR, true);
+    return f;
+  }
+
+  it('éteint au départ ; allumé, il part à l’heure choisie, une seule fois, à chaque appareil, et ouvre la Semaine', async () => {
+    const f = mardiSoir({ allume: false });
+    const telephone = await abonner(f.veille, 1);
+    const ordinateur = await abonner(f.veille, 2);
+    f.horloge.maintenant = a(18, 30);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: [] }, 'éteint par défaut');
+    f.regler(CLE_RAPPEL_DU_SOIR, true);
+    f.horloge.maintenant = a(18, 29);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: [] }, 'pas avant l’heure');
+    f.horloge.maintenant = a(18, 30);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: [], rappel: true });
+    assert.equal(f.reseau.envois.length, 2);
+    for (const appareil of [telephone, ordinateur]) {
+      const envoye = f.reseau.envois.find((e) => e.adresse === appareil.adresse);
+      assert.ok(envoye);
+      assert.deepEqual(await lu(envoye, appareil), rappel('Pensez au programmateur ce soir : 2 vannes, 3 h 10 en tout.'));
+      // Gardé 3 heures pour un téléphone éteint : le lendemain, il ne sert plus.
+      assert.equal(envoye.entetes.get('TTL'), '10800');
+      assert.equal(envoye.entetes.get('Topic'), 'rappel-du-soir');
+    }
+    f.horloge.maintenant = a(18, 35);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: [] }, 'une seule fois par soir');
+    assert.equal(f.reseau.envois.length, 2);
+  });
+
+  it('à l’heure réglée ; chaque soir qui a des vannes à régler, et rien les soirs sans', async () => {
+    const f = ferme();
+    f.enregistrer(plan('B1n', '.x.x...', 12));
+    f.regler(cleMmParHeure(BLOCS!), 6);
+    f.regler(CLE_RAPPEL_DU_SOIR, true);
+    f.regler(CLE_HEURE_DU_RAPPEL, '20:15');
+    const telephone = await abonner(f.veille, 1);
+    f.horloge.maintenant = a(18, 30);
+    assert.equal((await f.veiller()).rappel, undefined);
+    f.horloge.maintenant = a(20, 15);
+    assert.equal((await f.veiller()).rappel, true, 'mardi');
+    f.horloge.maintenant = a(20, 15, 2);
+    assert.equal((await f.veiller()).rappel, undefined, 'mercredi, rien à programmer');
+    f.horloge.maintenant = a(20, 20, 3);
+    assert.equal((await f.veiller()).rappel, true, 'jeudi');
+    assert.deepEqual(
+      await Promise.all(f.reseau.envois.map((e) => lu(e, telephone))),
+      [rappel('Pensez au programmateur ce soir : 1 vanne, 1 h 00.'), rappel('Pensez au programmateur ce soir : 1 vanne, 1 h 00.')],
+    );
+  });
+
+  it('il dit la liste du soir de l’écran : une ligne renvoyée par « Pas fait » y est, une ligne passée de jour n’y est plus', async () => {
+    const f = mardiSoir();
+    f.enregistrer(
+      plan('B3n', 'x......', 6),
+      saisie('coches', '2026-11-30.aspersion.B3n', { etat: 'pas-fait', au: AUJOURDHUI }),
+      saisie('coches', '2026-12-01.aspersion.B1n', { etat: 'de-jour', le: AUJOURDHUI }),
+    );
+    const telephone = await abonner(f.veille, 1);
+    f.horloge.maintenant = a(18, 30);
+    assert.equal((await f.veiller()).rappel, true);
+    assert.deepEqual(await lu(f.reseau.envois[0]!, telephone), rappel('Pensez au programmateur ce soir : 2 vannes, 2 h 10 en tout.'));
+  });
+
+  it('sans mm/h noté pour les blocs, il dit le nombre de vannes seul', async () => {
+    const f = mardiSoir();
+    f.enregistrer(saisie('reglages', cleMmParHeure(BLOCS!), null, true));
+    const telephone = await abonner(f.veille, 1);
+    f.horloge.maintenant = a(18, 30);
+    assert.equal((await f.veiller()).rappel, true);
+    assert.deepEqual(await lu(f.reseau.envois[0]!, telephone), rappel('Pensez au programmateur ce soir : 2 vannes.'));
+  });
+
+  it('les heures de silence le retiennent ; il part à leur fin si c’est dans l’heure, sinon plus ce soir-là', async () => {
+    const f = mardiSoir();
+    f.regler(CLE_SILENCE, true);
+    f.regler(CLE_SILENCE_DE, '18:00');
+    f.regler(CLE_SILENCE_A, '19:00');
+    await abonner(f.veille, 1);
+    f.horloge.maintenant = a(18, 30);
+    assert.equal((await f.veiller()).rappel, undefined, 'dans le silence');
+    f.horloge.maintenant = a(19, 0);
+    assert.equal((await f.veiller()).rappel, true, 'le silence fini, dans l’heure');
+
+    const g = mardiSoir();
+    g.regler(CLE_SILENCE, true);
+    g.regler(CLE_SILENCE_DE, '18:00');
+    g.regler(CLE_SILENCE_A, '20:00');
+    await abonner(g.veille, 1);
+    for (const [heure, minute] of [[18, 30], [19, 25], [19, 30], [20, 0], [22, 0]] as const) {
+      g.horloge.maintenant = a(heure, minute);
+      assert.equal((await g.veiller()).rappel, undefined, `${heure} h ${minute}`);
+    }
+    assert.equal(g.reseau.envois.length, 0);
+  });
+
+  it('sans commune choisie, il part quand même : il ne dépend pas de la météo', async () => {
+    const f = mardiSoir();
+    f.enregistrer(saisie('reglages', CLE_COMMUNE, null, true));
+    await abonner(f.veille, 1);
+    f.horloge.maintenant = a(18, 30);
+    assert.deepEqual(await f.veiller(), { etat: 'sans-commune', notifiees: [], rappel: true });
+  });
+
+  it('non remis (service de notification en panne), il repart à la veille suivante', async () => {
+    const f = mardiSoir();
+    const telephone = await abonner(f.veille, 1);
+    f.reseau.statuts.set(telephone.adresse, 500);
+    f.horloge.maintenant = a(18, 30);
+    assert.equal((await f.veiller()).rappel, undefined);
+    f.reseau.statuts.delete(telephone.adresse);
+    f.horloge.maintenant = a(18, 35);
+    assert.equal((await f.veiller()).rappel, true);
+    assert.equal(f.reseau.envois.length, 2);
+  });
+
+  it('avec des alertes : le rappel d’abord, puis les alertes, au plus 10 envois par veille', async () => {
+    const f = mardiSoir();
+    f.reseau.meteo.set('2026-12-02', { tMinC: -1 });
+    f.reseau.meteo.set('2026-12-03', { tMinC: -2 });
+    for (const numero of [1, 2, 3, 4, 5]) await abonner(f.veille, numero);
+    f.horloge.maintenant = a(18, 30);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: ['gel-2026-12-02'], rappel: true });
+    assert.equal(f.reseau.envois.length, 10);
+    f.horloge.maintenant = a(18, 35);
+    assert.deepEqual(await f.veiller(), { etat: 'fait', notifiees: ['gel-2026-12-03'] });
+    assert.deepEqual(
+      [...new Set(f.reseau.envois.map((e) => e.entetes.get('Topic')))],
+      ['rappel-du-soir', 'gel-2026-12-02', 'gel-2026-12-03'],
+    );
+  });
+});
+
 describe('la prévision, relue chez Open-Meteo par le serveur', () => {
   it('au plus une fois par heure ; après un échec, pas avant 15 minutes, et la dernière lue sert encore', async () => {
     const f = ferme();
@@ -405,6 +564,37 @@ describe('ce que la veille garde dans la base de la ferme', () => {
     await veille.veiller(Date.UTC(2026, 11, 2, 8, 0));
     assert.deepEqual(notees(), []);
   });
+
+  it('les alertes notifiées, pour la pastille « notification envoyée » : leurs clés seules, triées, gardées après un redémarrage', async () => {
+    const { registre, reseau, nouvelle } = deuxVeillesSurLaMemeBase();
+    const veille = nouvelle();
+    assert.deepEqual(veille.alertesNotifiees(), []);
+    registre.envoyer([saisie('reglages', CLE_COMMUNE, EXEMPLEVILLE), saisie('reglages', cleCulture(TOMATE!), true), saisie('reglages', CLE_SEUIL_RAFALES, 70)]);
+    reseau.meteo.set('2026-12-03', { tMinC: -1 });
+    reseau.meteo.set('2026-12-02', { rafalesKmH: 80 });
+    await veille.abonner({ ...(await nouvelAppareil()), adresse: `${SERVICE}1` }, MAINTENANT);
+    await veille.veiller(MAINTENANT);
+    // Le rappel de purge, allumé d'office, part aussi pour le froid du jeudi.
+    assert.deepEqual(nouvelle().alertesNotifiees(), ['gel-2026-12-03', 'purge-2026-12-03', 'rafales-2026-12-02']);
+  });
+
+  it('le jour du dernier rappel du soir est gardé : un redémarrage du serveur ne le renvoie pas', async () => {
+    const { registre, reseau, nouvelle } = deuxVeillesSurLaMemeBase();
+    const blocs = MATERIELS.find((m) => m.cle === 'aspersion.blocs');
+    assert.ok(blocs);
+    registre.envoyer([
+      saisie('planning', '2026-11-30.aspersion.B1n', { jours: [false, true, false, false, false, false, false], mm: 12 }),
+      saisie('reglages', cleMmParHeure(blocs), 6),
+      saisie('reglages', CLE_RAPPEL_DU_SOIR, true),
+    ]);
+    const appareil = { ...(await nouvelAppareil()), adresse: `${SERVICE}1` };
+    const premiere = nouvelle();
+    await premiere.abonner(appareil, MAINTENANT);
+    const aDixHuitHeuresTrente = Date.UTC(2026, 11, 1, 17, 30);
+    assert.equal((await premiere.veiller(aDixHuitHeuresTrente)).rappel, true);
+    assert.equal((await nouvelle().veiller(aDixHuitHeuresTrente + 5 * MINUTE)).rappel, undefined);
+    assert.equal(reseau.envois.length, 1);
+  });
 });
 
 /** Le réveil de la base, comme `ctx.storage` chez Cloudflare : une seule heure à la fois. */
@@ -455,11 +645,10 @@ describe('le réveil de la base : une veille toutes les 5 minutes, tant qu’un 
     const { sql, enTransaction } = baseEnMemoire();
     const registre = new Registre(sql, enTransaction, () => MAINTENANT);
     registre.preparer();
-    const enPanne = {
-      valeur: () => {
-        throw new Error('SQLITE_IOERR');
-      },
+    const panne = () => {
+      throw new Error('SQLITE_IOERR');
     };
+    const enPanne = { valeur: panne, lignes: panne };
     const veille = new Veille(sql, enPanne, { telecharger: fauxReseau().telecharger });
     veille.preparer();
     await abonner(veille, 1);

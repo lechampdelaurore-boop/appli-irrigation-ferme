@@ -5,20 +5,23 @@
  * sud la même nuit), « Cette nuit : fait ? » le lendemain matin, même le
  * lundi pour le dimanche, « Faire de jour cette fois » et « Remettre de
  * nuit », la zone suivante d'un bloc passé de jour ; puis la garde dans
- * l'appareil.
+ * l'appareil. Enfin le rappel du soir (D-039) : ses réglages, son heure, ce
+ * qu'il dit, et la liste du soir que le serveur lit, la même que l'écran.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { faireDeJour, journeeGardee, pasFaitCetteNuit, remettreDeNuit, toutFaitCommePrevu } from '../src/donnees/cases.ts';
-import { lireLigne } from '../src/donnees/lignes.ts';
+import { lireLigne, type Json } from '../src/donnees/lignes.ts';
 import { Magasin, persistanceEnMemoire } from '../src/donnees/magasin.ts';
 import { ecrirePlan } from '../src/donnees/planning.ts';
 import { type Arrosage, type ArrosageRange } from '../src/metier/arrosages.ts';
+import { ecrireHeureDe, ecrireHeureDuJour } from '../src/metier/calendrier.ts';
 import {
   arrosagesParLigne,
   blocsNordEtSud,
   COLLECTION_COCHES,
   doseDuPlanning,
+  dureeAuProgrammateur,
   estCocheValide,
   estReportee,
   etatDeLaLigne,
@@ -36,8 +39,10 @@ import {
   type LigneEtEtat,
 } from '../src/metier/cases.ts';
 import type { PlanDeZone, PlanningDeLaSemaine } from '../src/metier/planning.ts';
-import type { Facon } from '../src/metier/reglages.ts';
+import { estLHeureDuRappel, texteDuRappelDuSoir } from '../src/metier/rappel-du-soir.ts';
+import { CLE_HEURE_DU_RAPPEL, CLE_RAPPEL_DU_SOIR, CLE_REPRISE_AUTO, cleMmParHeure, estReglageValide, MATERIELS, rappelDuSoir, type Facon } from '../src/metier/reglages.ts';
 import { zoneParId, type Zone } from '../src/metier/zones.ts';
+import { nouveauRegistre } from './ferme-de-test.ts';
 
 const MINUTE = 60_000;
 const HEURE = 60 * MINUTE;
@@ -281,5 +286,92 @@ describe('le soir au programmateur, gardé dans l’appareil', () => {
     await pasFaitCetteNuit(magasin, dimanche.ligne, LUNDI);
     assert.deepEqual(resume(journeeGardee(magasin, LUNDI, MAINTENANT).soir), [`${DIMANCHE_AVANT} B3n`]);
     assert.deepEqual(resume(journeeGardee(magasin, MARDI, MAINTENANT).aConfirmer), [`${DIMANCHE_AVANT} B3n`], 'renvoyée au lundi soir, elle est demandée le mardi matin');
+  });
+});
+
+describe('le rappel du soir « Pensez au programmateur ce soir » (§ 4.2 bis, D-039)', () => {
+  it('ses réglages : éteint au départ, 18 h 30 proposé ; une heure de la journée, jamais vide', () => {
+    assert.deepEqual(rappelDuSoir(() => undefined), { allume: false, heure: '18:30' });
+    const regles = new Map<string, unknown>([[CLE_RAPPEL_DU_SOIR, true], [CLE_HEURE_DU_RAPPEL, '19:45']]);
+    assert.deepEqual(rappelDuSoir((cle) => regles.get(cle)), { allume: true, heure: '19:45' });
+    for (const valide of ['00:00', '18:30', '23:59']) assert.ok(estReglageValide(CLE_HEURE_DU_RAPPEL, valide), valide);
+    for (const refusee of ['24:00', '6:30', '18:60', '18:30:00', '', null, 1830]) assert.ok(!estReglageValide(CLE_HEURE_DU_RAPPEL, refusee), String(refusee));
+    assert.ok(estReglageValide(CLE_RAPPEL_DU_SOIR, true));
+    assert.ok(!estReglageValide(CLE_RAPPEL_DU_SOIR, 'oui'));
+    assert.deepEqual(rappelDuSoir((cle) => (cle === CLE_HEURE_DU_RAPPEL ? '7h' : undefined)), { allume: false, heure: '18:30' }, 'une heure mal écrite garde celle de départ');
+    // Comme tout réglage, ils passent d'un appareil à l'autre.
+    const ligneDuRappel = { collection: 'reglages', id: CLE_HEURE_DU_RAPPEL, valeur: '19:00', efface: false, modifieLe: MAINTENANT, appareil: ICI, appareilNom: 'téléphone' };
+    assert.ok(lireLigne(ligneDuRappel, MAINTENANT));
+    assert.equal(lireLigne({ ...ligneDuRappel, valeur: '19 h' }, MAINTENANT), null);
+  });
+
+  it('il part dans l’heure qui suit l’heure choisie, jamais avant, jamais après minuit', () => {
+    for (const oui of ['18:30', '18:31', '19:00', '19:29']) assert.ok(estLHeureDuRappel(oui, '18:30'), oui);
+    for (const non of ['18:29', '19:30', '23:00', '00:10', '06:00']) assert.ok(!estLHeureDuRappel(non, '18:30'), non);
+    assert.ok(estLHeureDuRappel('23:59', '23:30'));
+    assert.ok(!estLHeureDuRappel('00:10', '23:30'), 'le lendemain, ce n’est plus ce soir');
+    assert.ok(estLHeureDuRappel('00:00', '00:00'));
+  });
+
+  it('ce qu’il dit : les vannes du soir et le total de la nuit, au singulier pour une vanne ; sans durée connue, les vannes seules', () => {
+    assert.equal(texteDuRappelDuSoir(3, 250), 'Pensez au programmateur ce soir : 3 vannes, 4 h 10 en tout.');
+    assert.equal(texteDuRappelDuSoir(1, 120), 'Pensez au programmateur ce soir : 1 vanne, 2 h 00.');
+    assert.equal(texteDuRappelDuSoir(2, 45), 'Pensez au programmateur ce soir : 2 vannes, 45 min en tout.');
+    assert.equal(texteDuRappelDuSoir(3, null), 'Pensez au programmateur ce soir : 3 vannes.');
+  });
+
+  it('son heure à l’écran : « à 18 h 30 », comme les autres heures de l’appli', () => {
+    assert.equal(ecrireHeureDuJour('18:30'), '18 h 30');
+    assert.equal(ecrireHeureDuJour('06:05'), '6 h 05');
+    assert.equal(ecrireHeureDuJour('00:00'), '0 h 00');
+    assert.equal(ecrireHeureDe('2026-07-06T07:50'), '7 h 50');
+  });
+
+  it('la durée à régler d’une vanne : ses mm au mm/h des blocs, le reste d’une ligne en partie ; inconnue sans mm/h', () => {
+    const blocs = MATERIELS.find((m) => m.cle === 'aspersion.blocs');
+    assert.ok(blocs);
+    const lire = (cle: string) => (cle === cleMmParHeure(blocs) ? 6 : undefined);
+    const b1 = ligne(MARDI, 'B1n', 12);
+    assert.equal(dureeAuProgrammateur({ ligne: b1, etat: { quoi: 'a-faire' } }, lire), 120);
+    assert.equal(dureeAuProgrammateur({ ligne: b1, etat: { quoi: 'en-partie', arroseMm: 9, resteMm: 3 } }, lire), 30);
+    assert.equal(dureeAuProgrammateur({ ligne: b1, etat: { quoi: 'a-faire' } }, () => undefined), null);
+    assert.equal(dureeAuProgrammateur({ ligne: ligne(MARDI, 'B1n', null), etat: { quoi: 'a-faire' } }, lire), null);
+  });
+
+  it('le serveur lit la même liste du soir que l’appareil, sur les mêmes lignes : renvoyées, passées de jour, et la semaine reprise en aperçu', async () => {
+    const magasin = await Magasin.ouvrir(persistanceEnMemoire(), 'téléphone', { horloge: () => MAINTENANT, nouvelIdentifiant: () => ICI });
+    // La semaine d'avant seulement : la semaine en cours n'est qu'un aperçu de reprise (D-027), jamais enregistré.
+    await ecrirePlan(magasin, LUNDI_AVANT, 'aspersion', 'B1n', plan('.xx....', 12));
+    await ecrirePlan(magasin, LUNDI_AVANT, 'aspersion', 'B2s', plan('..x....', 8));
+    await ecrirePlan(magasin, LUNDI_AVANT, 'aspersion', 'BF1', plan('..x....', 6));
+    const registre = nouveauRegistre(() => MAINTENANT);
+    const copier = () => assert.deepEqual(registre.envoyer(magasin.toutesLesLignes()).invalides, []);
+    const lesDeux = (jour: string, maintenant = MAINTENANT) => {
+      copier();
+      const ici = resume(journeeGardee(magasin, jour, maintenant).soir);
+      assert.deepEqual(resume(journeeGardee(registre, jour, maintenant).soir), ici);
+      return ici;
+    };
+    assert.equal(magasin.valeur('reglages', CLE_REPRISE_AUTO), undefined, 'la reprise automatique, allumée par défaut');
+    // Mercredi, la semaine reprise : B1 nord, B2 sud et BF1, comme à l'écran, sans rien écrire.
+    assert.deepEqual(lesDeux(MERCREDI), [`${MERCREDI} B1n`, `${MERCREDI} B2s`, `${MERCREDI} BF1`]);
+    assert.equal(magasin.lignes('planning').filter((l) => l.id.startsWith(LUNDI)).length, 0, 'l’aperçu n’est pas enregistré');
+    // Mardi soir non fait : B1 nord revient mercredi, « reportée d'hier » ; « Faire de jour cette fois » retire BF1.
+    const [mardi] = journeeGardee(magasin, MERCREDI, MAINTENANT).aConfirmer;
+    assert.ok(mardi);
+    await pasFaitCetteNuit(magasin, mardi.ligne, MERCREDI);
+    const bf1 = journeeGardee(magasin, MERCREDI, MAINTENANT).soir.find((l) => l.ligne.zone.id === 'BF1');
+    assert.ok(bf1);
+    await faireDeJour(magasin, bf1.ligne, MERCREDI);
+    assert.deepEqual(lesDeux(MERCREDI), [`${MARDI} B1n`, `${MERCREDI} B1n`, `${MERCREDI} B2s`]);
+    assert.deepEqual(lesDeux(JEUDI, MAINTENANT + 24 * HEURE), []);
+  });
+
+  it('le serveur ne lit que les lignes non effacées, avec l’appareil qui les a écrites', () => {
+    const registre = nouveauRegistre(() => MAINTENANT);
+    const saisie = (id: string, valeur: Json, efface = false) => ({ collection: 'planning', id, valeur, efface, modifieLe: MAINTENANT, appareil: ICI, appareilNom: 'téléphone' });
+    assert.deepEqual(registre.envoyer([saisie(`${LUNDI}.aspersion.B1n`, plan('.x.....', 6)), saisie(`${LUNDI}.aspersion.B2n`, null, true)]).invalides, []);
+    assert.deepEqual(registre.lignes('planning'), [{ id: `${LUNDI}.aspersion.B1n`, valeur: plan('.x.....', 6), appareil: ICI }]);
+    assert.deepEqual(registre.lignes('coches'), []);
   });
 });

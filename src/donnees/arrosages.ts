@@ -8,20 +8,21 @@
  */
 import { COLLECTION_ARROSAGES, etatDe, estArrosageValide, jourANoter, vusAGarder, type Alarme, type Arrosage, type ArrosageRange } from '../metier/arrosages.ts';
 import type { Facon } from '../metier/reglages.ts';
+import type { LecteurDeLignes } from './lignes.ts';
 import type { Magasin } from './magasin.ts';
 
 /** Clé d'état de cet appareil : les fins déjà vues (jamais envoyées au serveur). */
 const ETAT_FINS_VUES = 'arrosages.fins-vues';
 
-/** Les arrosages gardés dans l'appareil, avec l'appareil qui a écrit chacun le dernier. */
-export function arrosagesGardes(magasin: Magasin): ArrosageRange[] {
+/** Les arrosages gardés dans l'appareil (ou au serveur), avec l'appareil qui a écrit chacun le dernier. */
+export function arrosagesGardes(magasin: LecteurDeLignes): ArrosageRange[] {
   return magasin
     .lignes(COLLECTION_ARROSAGES)
     .flatMap((ligne) => (estArrosageValide(ligne.valeur) ? [{ id: ligne.id, arrosage: ligne.valeur, appareil: ligne.appareil }] : []));
 }
 
 /** Les réglages gardés, lus comme les règles des arrosages les attendent (src/metier/arrosages.ts). */
-export function lecteurDesReglages(magasin: Magasin): (cle: string) => unknown {
+export function lecteurDesReglages(magasin: LecteurDeLignes): (cle: string) => unknown {
   return (cle) => magasin.valeur('reglages', cle);
 }
 

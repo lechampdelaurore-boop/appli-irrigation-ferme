@@ -6,6 +6,7 @@ import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import { dechiffrer, nouvelAppareil } from '../tests/notifications-de-test.ts';
 import { EXEMPLEVILLE, MAINTENANT, PREVISIONS, simulerOpenMeteo } from './open-meteo.ts';
 import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, surTelephone, test, textesTropPetits } from './outils.ts';
+import { carte, ouvrirListe } from './semaine.ts';
 import { surLeServeur, type Donnee } from './tableur.ts';
 
 /**
@@ -22,6 +23,8 @@ import { surLeServeur, type Donnee } from './tableur.ts';
  * worker (playwright.config.ts) : l'accord et l'abonnement du navigateur sont
  * simulés, tels que Chrome les donne. Le service worker qui montre les
  * notifications a son propre parcours (e2e/notifications-affichees.spec.ts).
+ * Puis la pastille « notification envoyée » du bandeau et le rappel du soir
+ * « Pensez au programmateur ce soir » (§ 4.2 bis, D-039).
  */
 
 test.beforeEach(async ({ page }) => {
@@ -202,7 +205,10 @@ test('recevoir les notifications ici : l’essai, puis les alertes de la veille 
     expect(contenus.every((contenu) => contenu.titre === 'Irrigation' && contenu.adresse === '/')).toBe(true);
     // Chacune dit ce que dit sa ligne du bandeau rouge de la Météo.
     await page.getByRole('button', { name: 'Retour' }).click();
-    await expect(page.getByRole('region', { name: 'Alerte météo' }).locator('.texte-d-alerte')).toHaveText(contenus.map((contenu) => `${contenu.texte} Régler`));
+    const bandeau = page.getByRole('region', { name: 'Alerte météo' });
+    await expect(bandeau.locator('.texte-d-alerte')).toHaveText(contenus.map((contenu) => `${contenu.texte} Régler`));
+    // Le serveur dit les avoir toutes notifiées : la pastille « notification envoyée » (D-039).
+    await expect(bandeau.locator('.etiquette')).toHaveText('notification envoyée');
 
     // Une seule fois par alerte et par jour visé : la veille suivante n'envoie rien.
     expect(await veiller(request, info, new Date('2026-12-01T15:05:00+01:00'), openMeteo)).toEqual({ etat: 'fait', notifiees: [] });
@@ -221,6 +227,81 @@ test('recevoir les notifications ici : l’essai, puis les alertes de la veille 
     expect(services.recus).toHaveLength(5);
     expect(erreurs).toEqual([]);
     // La page elle-même ne joint qu'Open-Meteo (simulé) : jamais le service de notification.
+    expect(ailleurs.filter((adresse) => new URL(adresse).hostname !== 'api.open-meteo.com')).toEqual([]);
+  } finally {
+    await services.fermer();
+  }
+});
+
+const RAPPEL = 'Rappel « Pensez au programmateur ce soir »';
+
+test('le rappel du soir : allumé dans les réglages, à l’heure choisie, il part une fois par soir quand des vannes sont à régler, à chaque appareil abonné ; son interrupteur est aussi dans « Ce soir, au programmateur »', async ({
+  page,
+  request,
+}, info) => {
+  const services = await fauxServices();
+  try {
+    const appareil = await nouvelAppareil();
+    await navigateurQuiNotifie(page, { endpoint: `${services.adresse}/push/appareil-1`, p256dh: appareil.p256dh, auth: appareil.auth });
+    // B1 nord mardi et mercredi : 12 mm en deux nuits, 6 mm à 6 mm/h, 1 h 00 chaque soir au programmateur.
+    await surLeServeur(request, info, [
+      { collection: 'reglages', id: 'mm-par-heure.aspersion.blocs', valeur: 6 },
+      { collection: 'planning', id: '2026-11-30.aspersion.B1n', valeur: { jours: [false, true, true, false, false, false, false], mm: 12 } },
+    ]);
+    const ici = surTelephone() ? 'ce téléphone' : 'cet ordinateur';
+    const { erreurs, ailleurs } = await ouvrir(page, '/reglages', 'Réglages');
+
+    // Éteint au départ ; allumé, son heure, 18 h 30 proposé ; sans notifications ici, l'appli dit où les allumer.
+    const rappel = page.getByRole('group', { name: 'Rappel du soir' });
+    const interrupteur = rappel.getByRole('switch', { name: RAPPEL });
+    await expect(interrupteur).not.toBeChecked();
+    await expect(rappel).toContainText('Éteint. Facultatif : une notification en fin de journée, les soirs où des vannes sont à régler.');
+    await interrupteur.check();
+    await expect(rappel).toContainText('Allumé : une notification à l’heure choisie, les soirs où « Ce soir, au programmateur » a des vannes à régler.');
+    const heure = rappel.getByLabel('Heure du rappel');
+    await expect(heure).toHaveValue('18:30');
+    await expect(rappel).toContainText(`Sur ${ici}, les notifications sont éteintes : « Recevoir les notifications », dans la rubrique « Alertes météo », les allume.`);
+    await page.getByRole('group', { name: `Notifications sur ${ici}` }).getByRole('button', { name: `Recevoir les notifications sur ${ici}` }).click();
+    await expect(rappel).toContainText('Il arrive sur chaque appareil qui reçoit les notifications.');
+    await expect(rappel).not.toContainText('éteintes');
+    await heure.fill('18:45');
+    expect(await textesTropPetits(page)).toEqual([]);
+    expect(await ciblesTropPetites(page)).toEqual([]);
+    expect(await debordement(page)).toBe(0);
+    await expect.poll(() => reglagesSurLeServeur(request, info)).toMatchObject({ 'programmateur.rappel': true, 'programmateur.rappel-heure': '18:45' });
+
+    // 18 h 44 : pas encore. 18 h 45 : il part, avec la liste du soir. 18 h 50 : déjà parti ce soir.
+    const openMeteo = `${services.adresse}/v1/forecast`;
+    expect(await veiller(request, info, new Date('2026-12-01T18:44:00+01:00'), openMeteo)).toEqual({ etat: 'sans-commune', notifiees: [] });
+    expect(services.recus).toHaveLength(0);
+    expect(await veiller(request, info, new Date('2026-12-01T18:45:00+01:00'), openMeteo)).toEqual({ etat: 'sans-commune', notifiees: [], rappel: true });
+    expect(services.recus).toHaveLength(1);
+    const [recu] = services.recus;
+    expect(recu?.chemin).toBe('/push/appareil-1');
+    expect(recu?.entetes).toMatchObject({ 'content-encoding': 'aes128gcm', ttl: '10800', topic: 'rappel-du-soir' });
+    expect(JSON.parse(await dechiffrer(recu!.corps, appareil))).toEqual({
+      titre: 'Irrigation',
+      texte: 'Pensez au programmateur ce soir : 1 vanne, 1 h 00.',
+      etiquette: 'rappel-du-soir',
+      adresse: '/semaine',
+    });
+    expect(await veiller(request, info, new Date('2026-12-01T18:50:00+01:00'), openMeteo)).toEqual({ etat: 'sans-commune', notifiees: [] });
+    expect(services.recus).toHaveLength(1);
+
+    // Dans « Ce soir, au programmateur » : le même interrupteur, avec l'heure choisie.
+    await page.goto('/semaine');
+    await expect(page.getByRole('heading', { level: 1, name: 'Semaine' })).toBeVisible();
+    await ouvrirListe(page, 'Toute la semaine');
+    const soir = carte(page, 'Ce soir, au programmateur');
+    await expect(soir.getByRole('switch', { name: RAPPEL })).toBeChecked();
+    await expect(soir).toContainText('à 18 h 45');
+    await soir.getByRole('switch', { name: RAPPEL }).uncheck();
+    await expect(soir).toContainText('éteint (heure dans les réglages)');
+    await expect.poll(() => reglagesSurLeServeur(request, info)).toMatchObject({ 'programmateur.rappel': false });
+    // Éteint : mercredi soir, B1 nord à régler, mais pas de rappel.
+    expect(await veiller(request, info, new Date('2026-12-02T18:45:00+01:00'), openMeteo)).toEqual({ etat: 'sans-commune', notifiees: [] });
+    expect(services.recus).toHaveLength(1);
+    expect(erreurs).toEqual([]);
     expect(ailleurs.filter((adresse) => new URL(adresse).hostname !== 'api.open-meteo.com')).toEqual([]);
   } finally {
     await services.fermer();

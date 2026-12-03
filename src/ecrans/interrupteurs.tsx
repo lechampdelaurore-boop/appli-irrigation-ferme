@@ -2,8 +2,9 @@
  * Les réglages oui ou non de toute l'appli, en interrupteurs (maquette
  * version 17) : « Proposer les mm d'après la météo » (§ 4.3), éteint par
  * défaut, « Reprendre la semaine passée automatiquement » (§ 4.5 bis,
- * D-027), allumé par défaut, et ceux des alertes météo (§ 4.7,
- * src/ecrans/reglages-alertes.tsx). Chacun dit ce qu'il fait, allumé ou
+ * D-027), allumé par défaut, ceux des alertes météo (§ 4.7,
+ * src/ecrans/reglages-alertes.tsx) et le rappel du soir (§ 4.2 bis, D-039,
+ * src/ecrans/programmateur.tsx). Chacun dit ce qu'il fait, allumé ou
  * éteint.
  */
 import { useId } from 'preact/hooks';

@@ -2,8 +2,9 @@
  * Les notifications des alertes (cahier des charges, § 4.7 ; D-035) : ce
  * qu'une notification contient et ce que l'appareil accepte d'en montrer,
  * quelles alertes la méritent, les heures de silence et leurs réglages, puis
- * les adresses du serveur qui servent aux appareils (clé, abonnement, essai)
- * et celles des seuls essais locaux (la veille et le réveil de la base).
+ * les adresses du serveur qui servent aux appareils (clé, abonnement, essai,
+ * alertes déjà notifiées) et celles des seuls essais locaux (la veille et le
+ * réveil de la base).
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -12,6 +13,7 @@ import { alertesANotifier, cleDEnvoi, CULTURES_GEL, type AlerteMeteo } from '../
 import { estHeureDuJour } from '../src/metier/calendrier.ts';
 import { heureDeLaFerme } from '../src/metier/dates.ts';
 import {
+  contenuDuRappelDuSoir,
   ETIQUETTE,
   estEnSilence,
   estPageDeLAppli,
@@ -59,8 +61,10 @@ describe('quelles alertes méritent une notification (§ 4.7)', () => {
 describe('ce que l’appareil accepte de montrer', () => {
   const bonne: ContenuDeNotification = { titre: 'Irrigation', texte: 'Gel demain : −1\u00a0°C. Tomate à protéger.', etiquette: 'gel-2026-12-02', adresse: '/' };
 
-  it('une notification bien formée, l’essai et celle par défaut', () => {
-    for (const contenu of [bonne, NOTIFICATION_D_ESSAI, NOTIFICATION_PAR_DEFAUT]) assert.deepEqual(lireUnContenuDeNotification(contenu), contenu);
+  it('une notification bien formée, l’essai, celle par défaut et le rappel du soir, qui ouvre la Semaine (D-039)', () => {
+    const rappel = contenuDuRappelDuSoir('Pensez au programmateur ce soir : 3 vannes, 4 h 10 en tout.');
+    assert.equal(rappel.adresse, '/semaine');
+    for (const contenu of [bonne, NOTIFICATION_D_ESSAI, NOTIFICATION_PAR_DEFAUT, rappel]) assert.deepEqual(lireUnContenuDeNotification(contenu), contenu);
   });
 
   it('rien de mal formé, de trop long, ni de lien vers un autre site', () => {
@@ -283,5 +287,33 @@ describe('le réveil de la base, vu des adresses des essais locaux', () => {
     for (const corps of [{}, { maintenant: MAINTENANT, openMeteo: 'https://api.open-meteo.com/v1/forecast' }]) {
       assert.deepEqual(await sonner(corps), [400, { erreur: 'requete' }], JSON.stringify(corps));
     }
+  });
+});
+
+describe('les alertes déjà notifiées, pour la pastille « notification envoyée » (D-039)', () => {
+  it('aucune avant la première notification, puis celles que la veille a envoyées ; les gardes de toutes les adresses', async () => {
+    const telecharger: Telecharger = async (adresse) =>
+      new URL(adresse).pathname === '/previsions'
+        ? Response.json({ timezone: 'Europe/Paris', daily: { time: ['2026-12-01', '2026-12-02'], temperature_2m_min: [-1, -4], wind_gusts_10m_max: [20, 85] } })
+        : new Response(null, { status: 201 });
+    const essai = serveurDeTest({ horloge: () => MAINTENANT, ferme: { essai: true, telecharger } });
+    const entetes = { 'X-Essai-Ferme': 'parcours-1' };
+    const envoyees = async (init: RequestInit = {}) =>
+      lire(await essai.serveur.repondre(new Request(new URL('/api/notifications/envoyees', ADRESSE), { ...init, headers: { ...entetes, ...init.headers } }), essai.env, ACCES));
+    assert.deepEqual(await envoyees(), [200, { envoyees: [] }]);
+
+    const reglage = (id: string, valeur: unknown) => ({ collection: 'reglages', id, valeur, efface: false, modifieLe: Date.UTC(2026, 10, 30), appareil: APPAREIL, appareilNom: 'téléphone' });
+    const lignes = [reglage('meteo.commune', EXEMPLEVILLE), reglage('alertes.culture.tomate', true), reglage('alertes.purge', false), reglage('alertes.rafales-seuil', 70)];
+    assert.equal((await essai.serveur.repondre(poster('/api/synchro/envoyer', { lignes }, entetes), essai.env, ACCES)).status, 200);
+    const { abonnement } = await abonnementDuNavigateur('http://127.0.0.1:9999/push/1');
+    assert.equal((await essai.serveur.repondre(poster('/api/notifications/abonnement', { abonnement }, entetes), essai.env, ACCES)).status, 200);
+    const [statut, bilan] = await lire(await essai.serveur.repondre(poster('/api/essai/veiller', { maintenant: MAINTENANT, openMeteo: 'http://127.0.0.1:9999/previsions' }, entetes), essai.env, ACCES));
+    assert.equal(statut, 200);
+    assert.deepEqual([...(bilan as { notifiees: string[] }).notifiees].sort(), ['gel-2026-12-01', 'gel-2026-12-02', 'rafales-2026-12-02']);
+    assert.deepEqual(await envoyees(), [200, { envoyees: ['gel-2026-12-01', 'gel-2026-12-02', 'rafales-2026-12-02'] }], 'à cet appareil comme à l’autre');
+
+    assert.deepEqual(await envoyees({ headers: { 'Sec-Fetch-Site': 'cross-site' } }), [403, { erreur: 'origine' }]);
+    assert.deepEqual(await envoyees({ method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } }), [405, { erreur: 'methode' }]);
+    assert.deepEqual(await lire(await essai.serveur.repondre(new Request(new URL('/api/notifications/envoyees', ADRESSE), { headers: entetes }), essai.env, {})), [503, { erreur: 'acces-a-regler' }]);
   });
 });
