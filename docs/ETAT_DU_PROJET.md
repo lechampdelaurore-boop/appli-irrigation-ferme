@@ -26,7 +26,9 @@ projet la met à jour.
   par code (#29, D-036), puis le bouton des réglages redessiné, trois
   curseurs au lieu de la roue dentée (#30, D-038), puis le rappel du soir
   « Pensez au programmateur ce soir » et la pastille « notification
-  envoyée » (#31, D-039), puis la sauvegarde automatique (#32, D-040).
+  envoyée » (#31, D-039), puis la sauvegarde automatique (#32, D-040),
+  puis deux parcours navigateur des minuteurs qui échouaient s'ils
+  partaient juste avant minuit, corrigés (#33).
   **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
@@ -78,7 +80,8 @@ projet la met à jour.
   aussi (3 décembre, 21 h 24 heure de Paris), comme ceux qui suivent les
   notifications (#28 ; 3 décembre, 21 h 48 heure de Paris), le correctif
   du serveur (#29 ; 22 h 23), le bouton des réglages (#30 ; 22 h 41) et
-  le rappel du soir (#31 ; 23 h 07), vérifiés job par job.
+  le rappel du soir (#31 ; 23 h 07) et la sauvegarde automatique (#32 ;
+  le 4 décembre à 0 h 16), vérifiés job par job.
 - **En ligne, le serveur refusait toute demande de l'appli** (constaté à
   l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
   ordinateur : « acces-absent ») : la commune choisie sur le téléphone
@@ -458,6 +461,7 @@ projet la met à jour.
   maquette qui l'attendait : « La copie automatique protège déjà d'un
   téléphone perdu ». Nouvelles adresses `GET /api/sauvegardes`,
   `POST /api/sauvegardes/maintenant` et `GET /api/sauvegardes/copie`.
+  En ligne depuis le 4 décembre 2026 à 0 h 16.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -613,6 +617,13 @@ projet la met à jour.
   Poids : 85,4 Ko hors polices ; l'essai à blanc du déploiement montre
   toujours la seule liaison de la base) et Lighthouse mobile
   (performance 100, accessibilité 100, sur la page d’accueil).
+  La PR #33 ne change que deux parcours navigateur des minuteurs et leur
+  outil commun : elle rejoue en local les mêmes contrôles (tests : 619 ;
+  parcours navigateur : 214 réussis, 12 sautés ; poids : 85,4 Ko hors
+  polices) et Lighthouse mobile (performance 100, accessibilité 100, sur
+  la page d’accueil). Lancés comme s'ils partaient à 23 h 52, les deux
+  parcours échouent sur `main` (4 échecs, sur les deux appareils) et
+  réussissent avec la correction (4 réussites).
 - **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
   injoignable depuis la machine de l'assistant) ; le squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
@@ -738,7 +749,7 @@ projet la met à jour.
 | Socle technique (PR #2) | ✅ fusionné ; déployé le 3 décembre 2026 à 20 h 42 (D-033) |
 | Registres (cinq fichiers) | ✅ posés (#1) |
 | Contrat de l'appli (version 3) | ✅ rangé dans `docs/contrat-appli-simplifiee.md` (D-034), avec la liste des écarts constatés ; texte non réécrit |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; en ligne, le serveur refusait toute demande : jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; sauvegarde automatique dans la base de la ferme, 8 copies, « Sauvegarder maintenant », « Restaurer cette copie » (#32, D-040) ; 🔶 reprise du matériel : attend l'ordinateur de François |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; en ligne, le serveur refusait toute demande : jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; sauvegarde automatique dans la base de la ferme, 8 copies, « Sauvegarder maintenant », « Restaurer cette copie » (#32, D-040, en ligne le 4 décembre à 0 h 16) ; 🔶 reprise du matériel : attend l'ordinateur de François |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
@@ -746,7 +757,7 @@ projet la met à jour.
 | Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; code fini, essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de six autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41) et de #31 (23 h 07) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de sept autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07) et de #32 (4 décembre, 0 h 16) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -800,3 +811,7 @@ projet la met à jour.
   du porteur (21 h 20) pour la reprise du matériel et la sauvegarde
   automatique : la sauvegarde automatique, dans la base de la ferme
   (#32, D-040) ; la reprise du matériel attend l'ordinateur du porteur.
+- **4 décembre 2026** — la sauvegarde automatique en ligne à 0 h 16
+  (#32) ; deux parcours navigateur des minuteurs, qui échouaient s'ils
+  partaient entre 23 h 26 et minuit (leur horloge simulée passait au
+  lendemain), corrigés (#33).

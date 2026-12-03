@@ -243,6 +243,13 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **Deux parcours navigateur des minuteurs ne dépendent plus de l'heure**
+  (#33) : « Arrêter plus tôt » et la fin qui sonne avant la zone suivante
+  échouaient s'ils partaient entre 23 h 26 (ou 23 h 50) et minuit : leur
+  horloge simulée part de l'heure réelle et avance de 34 (ou 10) minutes,
+  si bien qu'ils cherchaient l'arrosage de la veille sous « aujourd'hui ».
+  Dans ce cas, ils partent désormais un peu plus tôt. L'appli ne change
+  pas. Trouvé en lançant les contrôles de #32 à 23 h 27.
 - **Le serveur en ligne accepte les demandes de l'appli** (#29, D-036) :
   il les refusait toutes, même passées par la connexion par code (« Le
   serveur n'est pas encore en service » dans les réglages, rien ne
