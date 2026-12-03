@@ -2178,3 +2178,24 @@ body:has(.feuille[open]) {
   gap: var(--e2);
   align-items: flex-start;
 }
+
+/* ===== Exports en tableur (§ 4.9 ; maquette version 17, « Exporter : … » ; D-028) ===== */
+.apercu-tableur {
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  font: 1rem/1.4 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Un nom de fichier n'a pas d'espace : il se coupe n'importe où plutôt que de déborder. */
+.nom-de-fichier {
+  overflow-wrap: anywhere;
+}
+
+/* Le message d'un export, sous une rangée de boutons : sur sa propre ligne. */
+.rangee-boutons > .statut {
+  flex-basis: 100%;
+}

@@ -54,7 +54,7 @@ const MOIS_AVANT_UN_AN = 11;
 /** Jusqu'à 100 jours, une barre par semaine ; au-delà, une barre par mois (maquette version 17). */
 const JOURS_MAX_EN_SEMAINES = 100;
 /** Le premier jour d'une période choisie, comme pour un relevé (D-018). */
-const PREMIER_JOUR_POSSIBLE = '2000-01-01';
+export const PREMIER_JOUR_POSSIBLE = '2000-01-01';
 /** Une consommation s'écrit avec un chiffre après la virgule : la centaine de litres. */
 const DECIMALES_CONSOMMATION = 1;
 /** Une graduation de l'axe s'écrit au litre près au plus. */

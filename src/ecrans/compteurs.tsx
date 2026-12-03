@@ -3,21 +3,20 @@
  * D-018) : deux onglets, « Eau potable » et « Forage », un compteur chacun.
  * Dans chaque onglet, de haut en bas : le dernier relevé et « Nouveau
  * relevé », puis l'historique des relevés et le graphique de consommation,
- * repliés au départ.
+ * repliés au départ. Sous les onglets, l'export des relevés des deux
+ * compteurs en tableur (§ 4.9, D-028).
  */
 import { useId, useState } from 'preact/hooks';
 import { useMagasin } from '../donnees/contexte.ts';
-import type { Magasin } from '../donnees/magasin.ts';
+import { relevesGardes } from '../donnees/releves.ts';
 import { Icone } from '../icones.tsx';
 import { ecrireDateComplete, ecrireHeureDe, ecrireJourDuMois } from '../metier/calendrier.ts';
 import {
   calculerReleves,
-  COLLECTION_RELEVES,
   COMPTEURS,
   ecrireJours,
   ecrireLeVolume,
   ecrireM3,
-  estReleveValide,
   nomDuCompteur,
   titreDuReleve,
   type Compteur,
@@ -25,15 +24,9 @@ import {
   type ReleveRange,
 } from '../metier/compteurs.ts';
 import { INCONNU } from '../metier/nombres.ts';
+import { BoutonExport } from './export.tsx';
 import { GraphiqueDeConsommation } from './graphique.tsx';
 import { FeuilleReleve, FeuilleSuppression } from './releve.tsx';
-
-/** Les relevés d'un compteur gardés dans l'appareil. */
-function relevesDu(magasin: Magasin, compteur: Compteur): ReleveRange[] {
-  return magasin
-    .lignes(COLLECTION_RELEVES)
-    .flatMap(({ id, valeur }) => (estReleveValide(valeur) && valeur.compteur === compteur ? [{ id, releve: valeur }] : []));
-}
 
 /** « du lundi 6 juillet 2026 à 7 h 50 » : un relevé nommé sans ambiguïté, pour les boutons. */
 function nommer(r: ReleveRange): string {
@@ -99,7 +92,7 @@ function OngletCompteur({ compteur }: { compteur: Compteur }) {
   const magasin = useMagasin();
   const [feuille, setFeuille] = useState<FeuilleOuverte | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const releves = relevesDu(magasin, compteur);
+  const releves = relevesGardes(magasin).filter((r) => r.releve.compteur === compteur);
   const calcules = calculerReleves(releves);
   const dernier = calcules.at(-1);
 
@@ -167,6 +160,9 @@ export function EcranCompteurs() {
       </div>
       {/* Un onglet par compteur : changer d'onglet repart d'un écran replié, sans feuille ouverte. */}
       <OngletCompteur key={compteur} compteur={compteur} />
+      <BoutonExport sorte="releves" classe="bouton contour plein">
+        Exporter les relevés en tableur
+      </BoutonExport>
       <p class="sous">Les mm arrosés ne sont pas rapprochés des relevés : ce sont deux suivis séparés.</p>
     </>
   );

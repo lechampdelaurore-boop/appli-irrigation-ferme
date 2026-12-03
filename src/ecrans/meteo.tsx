@@ -11,8 +11,8 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { useMagasin, useMeteo } from '../donnees/contexte.ts';
-import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatMeteo } from '../donnees/meteo.ts';
+import { pluiesNotees, pluiesPrevues } from '../donnees/pluies.ts';
 import { Icone, type NomIcone } from '../icones.tsx';
 import { ajouterJours, ecrireJourCourt, ecrireJourEtDate } from '../metier/calendrier.ts';
 import { capitale, ecrireQuandProche, jourEnChiffres } from '../metier/dates.ts';
@@ -35,15 +35,7 @@ import {
   type SorteDeCiel,
 } from '../metier/meteo.ts';
 import { ecrireNombre, pluriel } from '../metier/nombres.ts';
-import {
-  COLLECTION_PLUIES,
-  COLLECTION_PREVISIONS,
-  estPluieNoteeValide,
-  estPluiePrevueValide,
-  pluieRetenue,
-  type PluieNotee,
-  type SourcesDePluie,
-} from '../metier/pluie.ts';
+import { pluieRetenue, type PluieNotee, type SourcesDePluie } from '../metier/pluie.ts';
 import { LienDuJour } from './aujourdhui.tsx';
 import { HistoriqueDesPluies } from './historique-pluie.tsx';
 import { FeuillePluie } from './pluie.tsx';
@@ -63,16 +55,6 @@ function joursDe(lecture: LectureMeteo, aujourdHui: string, decalage: number, no
 
 /** La pluie d'un jour dans le déficit : la mesurée si elle est notée, sinon celle du modèle (§ 4.8). */
 const pluieDuJour = (j: JourAffiche) => pluieRetenue(j.chiffres?.pluieMm ?? null, j.mesureeMm);
-
-/** Les pluies notées au pluviomètre, par jour (aussi pour le déficit de la semaine du planning). */
-export function pluiesNotees(magasin: Magasin): Map<string, PluieNotee> {
-  return new Map(magasin.lignes(COLLECTION_PLUIES).flatMap(({ id, valeur }) => (estPluieNoteeValide(id, valeur) ? [[id, valeur] as const] : [])));
-}
-
-/** Les pluies prévues gardées la veille, par jour. */
-function pluiesPrevues(magasin: Magasin): Map<string, number> {
-  return new Map(magasin.lignes(COLLECTION_PREVISIONS).flatMap(({ id, valeur }) => (estPluiePrevueValide(id, valeur) ? [[id, valeur.mm] as const] : [])));
-}
 
 function Tuile({ classe, chiffre, children }: { classe?: string; chiffre: string; children: ComponentChildren }) {
   return (

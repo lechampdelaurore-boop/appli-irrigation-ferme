@@ -13,6 +13,7 @@ import { useId, useState } from 'preact/hooks';
 import { lecteurDesReglages } from '../donnees/arrosages.ts';
 import { lireReglage, useMagasin, useMeteo } from '../donnees/contexte.ts';
 import { ecrirePlan } from '../donnees/planning.ts';
+import { pluiesNotees } from '../donnees/pluies.ts';
 import { avantDeChangerLePlanning, ouSontLesLignes } from '../donnees/semaines.ts';
 import { Icone } from '../icones.tsx';
 import { ecrireMmDArrosage } from '../metier/arrosages.ts';
@@ -46,7 +47,6 @@ import { ZONES, type Cote, type Zone } from '../metier/zones.ts';
 import { Feuille } from './feuille.tsx';
 import { InterrupteurProposerMm } from './interrupteurs.tsx';
 import { ChoixDesZones } from './irriguer.tsx';
-import { pluiesNotees } from './meteo.tsx';
 
 type Lire = (cle: string) => unknown;
 

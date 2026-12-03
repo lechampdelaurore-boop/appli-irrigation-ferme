@@ -26,7 +26,7 @@ porteur ; tout écart se demande avant de commencer.
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
-| 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (fréquence à trancher, D-016) ; import fait à l'étape 3 (#8) | ⬜ | Opus 5.5 · Max |
+| 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; à venir : le bilan de saison et son export, puis le rappel d'export | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
 Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
@@ -75,7 +75,11 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    forfait), reprise le 3 décembre sur son « vas-y ». Reste l'essai sur le
    téléphone de François.
 7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
-8. **Étape 9** (exports et bilan).
+8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
+   attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
+   trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
+   tableur ; puis le bilan de saison et son export ; puis le rappel
+   d'export, une fois par mois.
 9. **Étape 10** (recette finale).
 
 Règle générale : le code se fait dans un seul fil à la fois ; la documentation
@@ -387,14 +391,37 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   de gel sont ceux du module (`seuils-gel-cultures.md`) ; toute correction
   relève du porteur.
 
-### Étape 9 — Exports et bilan ⬜
+### Étape 9 — Exports et bilan 🟡 en cours
 
 - Contrat § 4.9 : exports CSV (arrosages, compteurs, bilan, et les pluies
   de l'historique des précipitations, § 4.8), bilan de saison
   par zone et par façon d'arroser, mm et m³, rappel d'export (une fois par
-  mois au contrat, chaque semaine sur la maquette : 🔶 à trancher par le
-  porteur, D-016). L'export et l'import de toutes les données sont faits à
+  mois au contrat, chaque semaine sur la maquette : une fois par mois
+  retenu, sur la recommandation du coordinateur, que le porteur peut
+  changer, D-028). L'export et l'import de toutes les données sont faits à
   l'étape 3 (#8).
+- **Découpage (D-028)** : trois PR, fusionnées l'une après l'autre : les
+  exports en tableur ; le bilan de saison et son export ; le rappel
+  d'export. Commencée le 3 décembre 2026 sans attendre l'étape 8, dont le
+  Worker attend le « vas-y » du porteur.
+- **Fait (#21, D-028)** : les exports en tableur. Un fichier `.csv` par
+  sorte de données, prêt pour le tableur français (point-virgule, virgule
+  pour les décimales, dates « 06/07/2026 », UTF-8 avec sa marque), sur
+  une période au choix (au départ, la saison en cours, du 1er avril à
+  aujourd'hui), avec la feuille « Exporter : … » de la maquette (début du
+  fichier, ce qu'il compte, « Télécharger le fichier »). Les arrosages
+  faits (minuteurs allés au bout ou arrêtés, lignes cochées à la main, au
+  programmateur ou en complément, durée d'une ligne cochée d'après le
+  mm/h), les relevés des deux compteurs (volume depuis le précédent,
+  compteur remplacé, note) et les précipitations jour par jour (prévue,
+  estimée, mesurée, note) ; depuis les réglages (« Fichiers et
+  tableurs »), l'onglet Compteurs et l'historique des précipitations. Une
+  note qui commence comme une formule est précédée d'une apostrophe. Les
+  règles sont dans `src/metier/tableur.ts`, `src/metier/exports.ts` et
+  `src/metier/arrosages-faits.ts`.
+- **Reste** : le bilan de saison et son export (PR 2) ; le rappel
+  d'export (PR 3) ; l'essai sur le téléphone de François, une fois
+  l'appli en ligne.
 
 ### Étape 10 — Recette finale ⬜
 

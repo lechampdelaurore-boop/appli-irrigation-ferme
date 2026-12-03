@@ -1169,3 +1169,105 @@ Réglages, « Nouvelle semaine »).
   en cours attend l'échange avec le serveur (la maquette n'en a pas) ;
   une reprise plus ancienne que la semaine précédente est nommée par sa
   date.
+
+## D-028 — Exports en tableur : un fichier par sorte de données, prêt pour le tableur français ; les chiffres pris là où l'écran les prend ; le rappel d'export une fois par mois
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 9, première PR,
+#21), sur l'option recommandée, dans le cadre du contrat § 4.6, § 4.8 et
+§ 4.9, de D-016, D-018, D-021, D-022, D-025 et D-026, et de la maquette
+version 17 (« Exporter : Arrosages faits » ; réglages, « Fichiers et
+tableurs »).
+
+- **Découpage de l'étape 9** : trois PR, fusionnées l'une après l'autre :
+  les exports en tableur (celle-ci) ; le bilan de saison et son export ;
+  le rappel d'export. Commencée le 3 décembre sans attendre l'étape 8,
+  dont le Worker attend le « vas-y » exprès du porteur.
+- **Le rappel d'export : une fois par mois.** D-016 le laissait à
+  trancher (« une fois par mois » au contrat, « chaque semaine » sur la
+  maquette). Retenu sur la recommandation du coordinateur, comme le
+  contrat ; **le porteur peut le changer quand il veut**, d'un mot. Il
+  arrive avec la troisième PR de l'étape.
+- **Le fichier** : un `.csv` par sorte de données (§ 4.9 : « un fichier
+  par type »), qui s'ouvre tel quel dans un tableur français : point-virgule
+  entre les colonnes, virgule pour les décimales, pas d'espace dans les
+  milliers, dates « 06/07/2026 », heures « 14:05 », accents gardés
+  (UTF-8, avec la marque qui l'annonce au tableur), fins de ligne de
+  Windows. La première ligne donne les titres des colonnes. Un chiffre
+  inconnu s'écrit « — », comme à l'écran ; une durée aussi, « 1 h 40 »
+  (maquette). Une case qui contient un point-virgule, un guillemet ou un
+  retour à la ligne est mise entre guillemets ; une note qui commence
+  comme une formule (« = », « + », « - », « @ ») est précédée d'une
+  apostrophe : le tableur ne l'exécute jamais. Son nom dit la sorte et la
+  période : `arrosages-2026-04-01-au-2026-12-01.csv`,
+  `releves-compteurs-…`, `precipitations-…`. Il est préparé dans le
+  navigateur et rangé avec les téléchargements : rien ne passe par le
+  serveur (comme le fichier de sauvegarde, D-016).
+- **La feuille « Exporter : … »** (maquette) : la période, « Du » et
+  « Au », au départ la saison en cours, du 1er avril à aujourd'hui (de
+  janvier à mars, depuis le 1er avril de l'année d'avant) ; deux dates
+  inversées sont remises dans l'ordre, et la période reste entre le
+  1er janvier 2000 et aujourd'hui, comme pour le graphique de consommation
+  (D-019) ; tant qu'une date manque, « Indiquez les deux dates de la
+  période. » et le bouton reste éteint. Puis le début du fichier (la ligne
+  des titres et les trois suivantes), ce qu'il compte (« Le fichier « … »
+  compte 3 arrosages. », ou seulement la ligne des titres), une phrase pour
+  bien le lire, « Télécharger le fichier » et « Annuler ». Le
+  téléchargement ferme la feuille et le dit sous le bouton.
+- **Où** : dans les réglages, carte « Fichiers et tableurs », « Exporter
+  les arrosages faits » et « Exporter les relevés de compteurs »
+  (maquette) ; dans l'onglet Compteurs, sous le compteur, « Exporter les
+  relevés en tableur » (§ 4.6 ; les deux compteurs dans un même fichier) ;
+  dans l'historique des précipitations de la page Météo, « Exporter en
+  tableur », à côté de « Voir en tableau » (§ 4.8).
+- **Arrosages faits** (§ 4.9 : zone, façon, date, heure, mm, durée,
+  minuteur ou « fait à la main ») : « Zone ; Façon ; Date ; Heure ; mm ;
+  Durée ; Comment », une ligne par arrosage fait pendant la période, du
+  plus ancien au plus récent.
+  - Un minuteur allé au bout (« minuteur ») ou arrêté plus tôt
+    (« minuteur arrêté plus tôt ») : au jour et à l'heure de son départ,
+    avec ses mm (ceux du temps écoulé s'il a été arrêté, D-022) et sa
+    vraie durée. Une ligne d'hier démarrée aujourd'hui est datée
+    d'aujourd'hui, le jour où l'eau a coulé. Un minuteur qui tourne n'est
+    pas encore fait : il n'y est pas.
+  - Une ligne du planning cochée à la main : au jour de la ligne, sans
+    heure (« — »), avec les mm notés sur sa case (D-025) et une durée
+    calculée avec le mm/h des réglages (« — » sans lui) ; « programmateur
+    (coché à la main) » pour une ligne de nuit (l'aspersion des blocs B et
+    BF, D-026), « fait à la main » sinon ; « complément coché à la main »
+    pour le reste coché d'une ligne qu'un minuteur a commencée, en plus de
+    la ligne du minuteur.
+  - Rien pour une ligne « faite un autre jour » (l'arrosage hors planning
+    qui l'a faite est déjà compté, à son jour), « Pas fait », « Faire de
+    jour cette fois », ni pour la case d'une ligne qui n'est plus au
+    planning : le tableur compte ce que la Semaine montre.
+- **Relevés de compteurs** (§ 4.9 : compteur, date, index, volume depuis
+  le précédent) : « Compteur ; Date ; Index (m³) ; Volume depuis le
+  précédent (m³) ; Compteur remplacé ; Dernier index de l'ancien compteur
+  (m³) ; Note », les relevés des deux compteurs faits pendant la période,
+  par date et heure, index et volumes au litre (trois décimales). Le
+  volume est celui de l'écran (D-018), compté depuis le relevé précédent
+  du même compteur, même s'il est avant la période : le tableur reprend
+  les chiffres de l'historique et du graphique (§ 4.6). Sans compteur
+  remplacé, la case de l'ancien index reste vide.
+- **Précipitations** (§ 4.8) : « Date ; Prévue (mm) ; Estimée (mm) ;
+  Mesurée (mm) ; Note », un jour par ligne sur toute la période, comme le
+  tableau de l'historique : les trois chiffres jamais mélangés (D-021),
+  « — » pour un chiffre inconnu, et la note d'une pluie notée. L'estimée
+  vient de la dernière lecture de la météo, qui couvre les 90 derniers
+  jours : avant, « — ».
+- **Écarts à la maquette** : une ligne cochée n'a pas d'heure (« — ») :
+  l'appli ne sait pas quand l'eau a coulé (la maquette écrivait 00:00 au
+  programmateur et 16:30 pour une ligne faite à la main) ; une ligne de
+  nuit passée de jour puis cochée à la main reste notée au
+  programmateur, la case ne gardant que « fait ». Trois colonnes de plus
+  pour les relevés (compteur remplacé, dernier index de l'ancien, note),
+  sans lesquelles un index qui repart de zéro ne s'explique pas, et la
+  note pour les précipitations.
+- **Rien de dupliqué** : les relevés gardés se lisent dans
+  `src/donnees/releves.ts` (avant, dans l'onglet Compteurs), les pluies
+  notées et prévues dans `src/donnees/pluies.ts` (avant, dans la page
+  Météo), le téléchargement d'un fichier passe par
+  `src/ecrans/telechargement.ts` (avant, dans la carte « Fichiers et
+  tableurs »), et les jours de l'historique des précipitations se
+  calculent sur une période (`joursDeLaPeriode`) : les écrans et les
+  tableurs partagent les mêmes règles, et les écrans ne changent pas.

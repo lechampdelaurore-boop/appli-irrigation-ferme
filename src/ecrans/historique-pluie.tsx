@@ -5,8 +5,8 @@
  * la veille), estimée (par le modèle, après coup) et mesurée (au
  * pluviomètre), et leurs totaux ; un graphique en bâtons, prévue et mesurée
  * côte à côte, dont le doigt choisit un jour ; le tableau des mêmes
- * chiffres, où une pluie notée se modifie. Les chiffres viennent de
- * `src/metier/pluie.ts`.
+ * chiffres, où une pluie notée se modifie ; l'export en tableur (§ 4.9,
+ * D-028). Les chiffres viennent de `src/metier/pluie.ts`.
  */
 import { useId, useState } from 'preact/hooks';
 import { Icone } from '../icones.tsx';
@@ -34,6 +34,7 @@ import {
   type PeriodeDePluie,
   type SourcesDePluie,
 } from '../metier/pluie.ts';
+import { BoutonExport } from './export.tsx';
 
 /** Au plus 5 dates sous les barres. */
 const DATES_MAX = 5;
@@ -243,9 +244,14 @@ function Historique({ sources, aujourdHui, modifier }: { sources: SourcesDePluie
           : `L’appli garde chaque jour la prévision du lendemain : rien de « prévu » pour l’instant (« ${INCONNU} »).`}{' '}
         La pluie estimée d’un jour vient le lendemain, quand il est fini. Une pluie non notée n’est pas comptée comme un zéro.
       </p>
-      <button type="button" class="bouton contour" aria-expanded={tableau} onClick={() => setTableau(!tableau)}>
-        {tableau ? 'Cacher le tableau' : 'Voir en tableau'}
-      </button>
+      <div class="rangee-boutons">
+        <button type="button" class="bouton contour" aria-expanded={tableau} onClick={() => setTableau(!tableau)}>
+          {tableau ? 'Cacher le tableau' : 'Voir en tableau'}
+        </button>
+        <BoutonExport sorte="pluies" classe="bouton contour">
+          Exporter en tableur
+        </BoutonExport>
+      </div>
       {tableau && (
         <>
           <Tableau jours={jours} modifier={modifier} />

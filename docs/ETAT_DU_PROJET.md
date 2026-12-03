@@ -15,14 +15,17 @@ projet la met à jour.
   les cinq registres (#1), le prototype de la passerelle Android (#4), le
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
   page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
-  par la passerelle (#15) et le planning de la semaine (#16, #18, #19
-  et #20).
+  par la passerelle (#15), le planning de la semaine (#16, #18, #19
+  et #20) et les exports en tableur (#21).
   **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
-  la reprise automatique (#20). Vient l'étape 8 (alertes), dont le Worker
-  de notification attend le « vas-y » exprès du porteur.
+  la reprise automatique (#20). L'étape 8 (alertes) attend le « vas-y »
+  exprès du porteur pour son Worker de notification : en attendant,
+  l'étape 9 (exports et bilan) est commencée, en trois PR (D-028) : les
+  exports en tableur (#21), puis le bilan de saison et le rappel
+  d'export.
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -90,9 +93,9 @@ projet la met à jour.
   fichier, après confirmation, sur les deux appareils (l'import attend un
   échange abouti avec le serveur ; tant que la base n'est pas créée, il ne
   vaut que pour l'appareil, et le dit). Un fichier abîmé ou étranger est
-  refusé sans rien changer. Le rappel d'export arrive avec l'étape 9 : une
-  fois par mois au contrat, chaque semaine sur la maquette, **à trancher par
-  le porteur** (recommandation : une fois par mois).
+  refusé sans rien changer. Le rappel d'export arrive avec la troisième PR
+  de l'étape 9 : **une fois par mois** (D-028, recommandation retenue, que
+  le porteur peut changer).
 - **« Fermer la session » (#9, étape 3, D-017)** : dans les réglages, carte
   « Compte » ; les saisies en attente partent d'abord, puis Cloudflare
   Access ferme la session et montre la page de connexion ; les données
@@ -135,8 +138,8 @@ projet la met à jour.
   aujourd'hui compris ; prévue, estimée et mesurée, jamais mélangées ; les
   totaux des seuls jours connus ; un graphique en bâtons (prévue et mesurée
   côte à côte, par jour ou par semaine) et son tableau. **Le code de
-  l'étape 5 est fini** ; l'export en tableur des pluies arrive avec
-  l'étape 9.
+  l'étape 5 est fini** ; l'export en tableur des pluies est venu avec
+  l'étape 9 (#21).
 - **Minuteur (#14, étape 6, 1re partie, D-022)** : « Irriguer
   maintenant », un gros bouton au-dessus des onglets sur le téléphone,
   dans le menu sur l'ordinateur. À l'aspersion, une zone ; au
@@ -253,6 +256,22 @@ projet la met à jour.
   et « Votre ligne est au nord : commencez par B2 nord ? » quand on
   démarre l'autre moitié en premier. Version des règles 7. **Le code de
   l'étape 7 est fini.**
+- **Exports en tableur (#21, étape 9, 1re partie, D-028)** : un fichier
+  `.csv` par sorte de données, qui s'ouvre tel quel dans un tableur
+  français (point-virgule, virgule pour les décimales, dates
+  « 06/07/2026 », accents gardés), sur une période au choix : au départ,
+  la saison en cours, du 1er avril à aujourd'hui. Les arrosages faits
+  (zone, façon, date, heure, mm, durée et comment : minuteur, minuteur
+  arrêté plus tôt, programmateur, à la main, complément), depuis la carte
+  « Fichiers et tableurs » des réglages ; les relevés des deux compteurs
+  (index, volume depuis le précédent, compteur remplacé, note), depuis les
+  réglages et l'onglet Compteurs ; les précipitations, jour par jour
+  (prévue, estimée, mesurée, note), depuis l'historique de la page Météo.
+  La feuille « Exporter : … » montre le début du fichier et ce qu'il
+  compte avant « Télécharger le fichier » ; les chiffres sont ceux des
+  écrans. Une note qui commence comme une formule est précédée d'une
+  apostrophe. Le rappel d'export, une fois par mois, et le bilan de
+  saison viennent ensuite.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -335,7 +354,14 @@ projet la met à jour.
   12 sautés, dont 8 nouveaux pour la semaine suivante et la reprise
   automatique, le lundi à 0 h compris, avec une horloge simulée ; poids :
   70,3 Ko hors polices) et Lighthouse mobile (performance 100,
-  accessibilité 100, sur la page d’accueil).
+  accessibilité 100, sur la page d’accueil). La PR #21 rejoue en local
+  les mêmes contrôles (tests : 446 ; parcours navigateur : 184 réussis,
+  12 sautés, dont 8 nouveaux pour les exports, le fichier téléchargé lu
+  octet par octet ; poids : 72,8 Ko hors polices) et Lighthouse mobile
+  (performance 100, accessibilité 100, sur la page d’accueil) ; les trois
+  fichiers, écrits par l'appli, ont été ouverts dans LibreOffice Calc
+  (import en français) : dates, heures et nombres lus comme tels, accents
+  intacts, une note à formule restée du texte.
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -377,7 +403,10 @@ projet la met à jour.
   qu'il faut régler) ; la semaine suivante et la reprise automatique au
   doigt sur le téléphone, et l'enregistrement de la reprise le lundi à
   0 h avec deux appareils et le vrai serveur (les parcours navigateur le
-  jouent avec une horloge simulée, le serveur local et un seul appareil).
+  jouent avec une horloge simulée, le serveur local et un seul appareil) ;
+  les exports en tableur sur le téléphone du porteur (le téléchargement
+  sous Android) et l'ouverture des fichiers dans Excel (seul LibreOffice
+  Calc a été essayé).
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -422,6 +451,7 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
+| Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison et rappel d'export à venir |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
@@ -452,4 +482,7 @@ projet la met à jour.
 - **3 décembre 2026** — reprise du développement sur le « vas-y » du
   porteur ; le soir au programmateur, « Cette nuit : fait ? » et « Faire
   de jour cette fois » (#19, D-026) ; la semaine suivante et la reprise
-  automatique (#20, D-027) : le code de l'étape 7 est fini.
+  automatique (#20, D-027) : le code de l'étape 7 est fini ; étape 9
+  commencée en attendant le « vas-y » de l'étape 8 : exports en tableur
+  des arrosages faits, des relevés de compteurs et des précipitations
+  (#21, D-028).

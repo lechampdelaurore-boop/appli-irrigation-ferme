@@ -1,15 +1,17 @@
 /**
  * La carte « Fichiers et tableurs » des réglages (maquette version 17 ;
- * cahier des charges, § 4.9 et § 7 bis) : exporter toutes les données dans un
- * fichier, et les remplacer par celles d'un fichier, après confirmation. Les
- * exports tableur (arrosages, compteurs) arrivent avec l'étape 9.
+ * cahier des charges, § 4.9 et § 7 bis) : exporter les arrosages faits et
+ * les relevés des compteurs en tableur (D-028) ; exporter toutes les données
+ * dans un fichier, et les remplacer par celles d'un fichier, après
+ * confirmation.
  */
 import { useRef, useState } from 'preact/hooks';
 import { useMagasin, useSynchro } from '../donnees/contexte.ts';
 import { ecrireSauvegarde, issueDeLImport, lireSauvegarde, MESSAGES_DE_REFUS, nomDuFichier, TAILLE_MAX_OCTETS, type Sauvegarde } from '../donnees/sauvegarde.ts';
 import { ecrireQuand } from '../metier/dates.ts';
 import { pluriel } from '../metier/nombres.ts';
-import { MILLISECONDES_PAR_MINUTE } from '../metier/temps.ts';
+import { BoutonExport } from './export.tsx';
+import { telecharger } from './telechargement.ts';
 
 type Etat = { quoi: 'repos'; message?: string } | { quoi: 'confirmation'; sauvegarde: Sauvegarde } | { quoi: 'remplacement' };
 
@@ -25,14 +27,8 @@ export function CarteFichiers() {
 
   function exporter() {
     const maintenant = new Date();
-    const fichier = new Blob([ecrireSauvegarde(magasin.toutesLesLignes(), maintenant.getTime(), magasin.appareil.nom)], { type: 'application/json' });
-    const lien = document.createElement('a');
-    lien.href = URL.createObjectURL(fichier);
-    lien.download = nomDuFichier(maintenant);
-    lien.click();
-    // Le navigateur a lu le fichier bien avant : la mémoire qu'il occupe est rendue.
-    setTimeout(() => URL.revokeObjectURL(lien.href), MILLISECONDES_PAR_MINUTE);
-    setEtat({ quoi: 'repos', message: `Fichier « ${lien.download} » prêt : votre navigateur l’enregistre avec vos téléchargements.` });
+    const contenu = ecrireSauvegarde(magasin.toutesLesLignes(), maintenant.getTime(), magasin.appareil.nom);
+    setEtat({ quoi: 'repos', message: telecharger(contenu, 'application/json', nomDuFichier(maintenant)) });
   }
 
   async function lire(evenement: Event) {
@@ -76,6 +72,12 @@ export function CarteFichiers() {
   return (
     <section class="bloc" aria-labelledby="titre-fichiers">
       <h2 id="titre-fichiers">Fichiers et tableurs</h2>
+      <BoutonExport sorte="arrosages" classe="bouton plein">
+        Exporter les arrosages faits
+      </BoutonExport>
+      <BoutonExport sorte="releves" classe="bouton plein">
+        Exporter les relevés de compteurs
+      </BoutonExport>
       <button type="button" class="bouton contour plein" onClick={exporter}>
         Exporter toutes mes données (fichier)
       </button>

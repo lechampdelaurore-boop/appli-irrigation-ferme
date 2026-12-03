@@ -153,6 +153,16 @@ source détaillée commit par commit.
   arrosé des deux côtés, la semaine suivante commence là où est restée
   la ligne : le nord et le sud échangent leurs jours. « Ligne au nord »,
   et « Votre ligne est au nord : commencez par B2 nord ? ».
+- **Exports en tableur** (#21, D-028) : les arrosages faits (zone, façon,
+  date, heure, mm, durée, et comment : minuteur, programmateur ou à la
+  main), les relevés des deux compteurs (index, volume depuis le
+  précédent, compteur remplacé) et les précipitations jour par jour
+  (prévue, estimée et mesurée), chacun dans un fichier `.csv` qui s'ouvre
+  tel quel dans un tableur français, sur une période au choix (au départ,
+  la saison en cours, depuis le 1er avril). La feuille d'export montre le
+  début du fichier avant de le télécharger. Depuis les réglages
+  (« Fichiers et tableurs »), l'onglet Compteurs et l'historique des
+  précipitations.
 
 ### Corrigé
 
@@ -169,6 +179,9 @@ source détaillée commit par commit.
 
 ### Sécurité
 
+- **Exports sans formule** (#21, D-028) : dans les fichiers tableur, une
+  note qui commence comme une formule (« = », « + », « - », « @ ») est
+  précédée d'une apostrophe, pour que le tableur ne l'exécute jamais.
 - **Open-Meteo, seule exception nommée** (#12, D-020) : la politique de
   sécurité du site permet à la page de demander des données aux deux seules
   adresses d'Open-Meteo, sans cookie ; rien n'en est chargé ni exécuté. N'y
