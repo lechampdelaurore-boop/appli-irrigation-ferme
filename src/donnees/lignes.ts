@@ -14,6 +14,7 @@ import { COLLECTION_COCHES, estCocheValide } from '../metier/cases.ts';
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
 import { COLLECTION_PLANNING, estPlanValide } from '../metier/planning.ts';
 import { COLLECTION_PLUIES, COLLECTION_PREVISIONS, estPluieNoteeValide, estPluiePrevueValide } from '../metier/pluie.ts';
+import { COLLECTION_RAPPEL_EXPORT, estRappelExportValide } from '../metier/rappel-export.ts';
 import { estReglageValide } from '../metier/reglages.ts';
 import { COLLECTION_SEMAINES, estMarqueValide } from '../metier/semaines.ts';
 import { MILLISECONDES_PAR_JOUR } from '../metier/temps.ts';
@@ -54,6 +55,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_COCHES]: (id, valeur) => estCocheValide(id, valeur),
   // La marque d'une semaine décidée : reprise enregistrée, ou faite à la main (étape 7, D-027) : une ligne par lundi.
   [COLLECTION_SEMAINES]: (id, valeur) => estMarqueValide(id, valeur),
+  // Le dernier fichier de toutes les données et le report du rappel d'export (étape 9, D-030).
+  [COLLECTION_RAPPEL_EXPORT]: (id, valeur) => estRappelExportValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
@@ -62,9 +65,11 @@ export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
  * Les collections que l'appli écrit seule, sans saisie de François (D-021) :
  * elles se gardent et se synchronisent comme les autres, mais ne comptent pas
  * parmi « vos saisies en attente », et leur remplacement par l'autre appareil
- * n'est pas annoncé.
+ * n'est pas annoncé. Le rappel d'export en est (D-030) : l'heure du dernier
+ * export et le report « Plus tard » ne sont pas des saisies, l'appli les
+ * note en passant.
  */
-export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION_PREVISIONS]);
+export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION_PREVISIONS, COLLECTION_RAPPEL_EXPORT]);
 
 /**
  * Version des règles de validation : à augmenter quand une validation

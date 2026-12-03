@@ -170,6 +170,13 @@ source détaillée commit par commit.
   estimés de chaque zone, par façon d'arroser, « — » quand la surface
   manque. « Exporter le bilan en tableur » en fait un fichier `.csv`,
   avec les zones puis les compteurs.
+- **Rappel d'export, une fois par mois** (#23, D-030) : un mois après le
+  dernier fichier de toutes les données (ou, sans fichier, après la plus
+  ancienne donnée notée), la page Météo propose « Exporter le fichier »,
+  tout de suite, ou « Plus tard », qui le repousse d'une semaine. Un
+  fichier exporté sur un appareil éteint le rappel sur l'autre, et le
+  fichier dit lui-même de quand il date. La carte « Fichiers et
+  tableurs » des réglages dit le dernier fichier.
 
 ### Corrigé
 
