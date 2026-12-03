@@ -284,6 +284,9 @@ describe('le serveur, adresse par adresse', () => {
       abonner: panne,
       desabonner: panne,
       essayerLesNotifications: panne,
+      copies: panne,
+      sauvegarder: panne,
+      lignesDeLaCopie: panne,
       reveilPourEssai: panne,
       sonnerPourEssai: panne,
     };
@@ -292,6 +295,7 @@ describe('le serveur, adresse par adresse', () => {
     assert.deepEqual(await lire(await serveur.repondre(envoi({ lignes: [ligne()] }), env, ACCES)), [500, { erreur: 'serveur' }]);
     assert.deepEqual(await lire(await serveur.repondre(demande('/api/synchro/recevoir'), env, ACCES)), [500, { erreur: 'serveur' }]);
     assert.deepEqual(await lire(await serveur.repondre(demande('/api/notifications/envoyees'), env, ACCES)), [500, { erreur: 'serveur' }]);
+    assert.deepEqual(await lire(await serveur.repondre(demande('/api/sauvegardes'), env, ACCES)), [500, { erreur: 'serveur' }]);
   });
 
   it('une ferme par essai local, et seulement dans l’environnement d’essai', async () => {

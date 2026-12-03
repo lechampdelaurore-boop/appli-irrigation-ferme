@@ -1,11 +1,12 @@
 /**
- * Une ferme de test : le vrai registre du serveur et sa vraie veille des
- * alertes sur une base SQLite en mémoire (`node:sqlite`, le même moteur que
- * la base d'un Durable Object chez Cloudflare), et le vrai serveur branché
- * dessus.
+ * Une ferme de test : le vrai registre du serveur, sa vraie veille des
+ * alertes et ses vraies copies de la sauvegarde automatique sur une base
+ * SQLite en mémoire (`node:sqlite`, le même moteur que la base d'un Durable
+ * Object chez Cloudflare), et le vrai serveur branché dessus.
  */
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { creerServeur, type EspaceDeFermes, type Env, type FermeDistante } from '../serveur/api.ts';
+import { Copies } from '../serveur/copies.ts';
 import { Registre, type Sql } from '../serveur/registre.ts';
 import { Veille, type Reveil } from '../serveur/veille.ts';
 import type { Telecharger } from '../serveur/web-push.ts';
@@ -44,23 +45,25 @@ export function nouveauRegistre(horloge?: () => number, identifiant?: string): R
 /** Ce que la veille d'une ferme de test utilise : un faux réseau (Open-Meteo, services de notification), et le mode d'essai local. */
 export type OptionsDeFerme = { telecharger?: Telecharger; essai?: boolean };
 
-/** Une ferme complète : son registre, sa veille et son réveil, sur la même base, comme dans `Ferme` (serveur/ferme.ts). */
+/** Une ferme complète : son registre, sa veille, ses copies et son réveil, sur la même base, comme dans `Ferme` (serveur/ferme.ts). */
 export function nouvelleFerme(
   horloge: () => number = () => Date.now(),
   options: OptionsDeFerme = {},
-): { registre: Registre; veille: Veille; reveil: Reveil & { heure: number | null } } {
+): { registre: Registre; veille: Veille; copies: Copies; reveil: Reveil & { heure: number | null } } {
   const { sql, enTransaction } = baseEnMemoire();
   const registre = new Registre(sql, enTransaction, horloge);
   registre.preparer();
   const veille = new Veille(sql, registre, { telecharger: options.telecharger ?? (() => Promise.reject(new Error('Aucun réseau dans les tests'))), essai: options.essai });
   veille.preparer();
+  const copies = new Copies(sql, enTransaction);
+  copies.preparer();
   // Comme `ctx.storage.getAlarm` et `setAlarm` : une seule heure à la fois.
   const reveil = {
     heure: null as number | null,
     quand: async () => reveil.heure,
     poser: async (heure: number) => void (reveil.heure = heure),
   };
-  return { registre, veille, reveil };
+  return { registre, veille, copies, reveil };
 }
 
 /** Un espace de fermes comme `env.FERME`, une base en mémoire par nom ; `recreer` simule une base perdue. */
@@ -80,7 +83,14 @@ export function espaceDeFermes(
     idFromName: (nom) => nom,
     get: (id): FermeDistante => ({
       envoyer: async (lignes) => ferme(String(id)).registre.envoyer(lignes),
-      recevoir: async (depuis, limite) => ferme(String(id)).registre.recevoir(depuis, limite),
+      recevoir: async (depuis, limite) => {
+        const { registre, copies } = ferme(String(id));
+        copies.copierSiBesoin(horloge());
+        return registre.recevoir(depuis, limite);
+      },
+      copies: async () => ferme(String(id)).copies.liste(),
+      sauvegarder: async () => ferme(String(id)).copies.copier(horloge()),
+      lignesDeLaCopie: async (numero, depuis, limite) => ferme(String(id)).copies.lignesDeLaCopie(numero, depuis, limite),
       veiller: (maintenant, optionsDeVeille) => ferme(String(id)).veille.veiller(maintenant, optionsDeVeille),
       cleDesNotifications: () => ferme(String(id)).veille.clePublique(),
       alertesNotifiees: async () => ferme(String(id)).veille.alertesNotifiees(),

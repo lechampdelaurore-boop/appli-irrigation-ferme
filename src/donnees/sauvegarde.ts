@@ -4,8 +4,9 @@
  * toutes mes données » écrit dans un fichier toutes les lignes de l'appli ;
  * « Importer un fichier de données » remplace, après confirmation, toutes les
  * données par celles d'un tel fichier, sur le téléphone et sur l'ordinateur.
- * La copie automatique du serveur protégera d'un appareil perdu ; le fichier
- * protège d'une erreur.
+ * La copie automatique du serveur protège d'un appareil perdu (D-040) ; le
+ * fichier protège d'une erreur. Les données d'une copie du serveur se
+ * vérifient comme celles d'un fichier (`lireLesDonnees`).
  */
 import { jourEnChiffres } from '../metier/dates.ts';
 import { cleDeLigne, lireLigne, type Json, type Ligne, type NomAppareil } from './lignes.ts';
@@ -18,8 +19,8 @@ const VERSION_DU_FICHIER = 1;
 /** Bien au-delà de plusieurs saisons de données : un fichier plus gros n'est pas une sauvegarde de l'appli. */
 export const TAILLE_MAX_OCTETS = 10_000_000;
 
-/** Une donnée à remettre en place, telle que le fichier la donne. */
-type LigneSauvegardee = { collection: string; id: string; valeur: Json };
+/** Une donnée à remettre en place, telle que le fichier (ou la copie du serveur) la donne. */
+export type LigneSauvegardee = { collection: string; id: string; valeur: Json };
 
 export type Sauvegarde = { exporteeLe: number; appareilNom: NomAppareil; lignes: LigneSauvegardee[] };
 
@@ -51,6 +52,26 @@ function estObjet(x: unknown): x is Record<string, unknown> {
 }
 
 /**
+ * Les données d'une sauvegarde, un fichier ou une copie du serveur (D-040) :
+ * toutes vérifiées par les règles de l'appli, les mêmes que pour une saisie ;
+ * une seule illisible ou en double, et `null` : rien n'est remis en place.
+ */
+export function lireLesDonnees(brutes: readonly unknown[]): LigneSauvegardee[] | null {
+  const vues = new Set<string>();
+  const lignes: LigneSauvegardee[] = [];
+  for (const brute of brutes) {
+    // L'heure et l'appareil d'origine ne comptent plus : la remise en place en fait des saisies de cet appareil.
+    const ligne = lireLigne(brute, Number.POSITIVE_INFINITY);
+    if (!ligne) return null;
+    const cle = cleDeLigne(ligne.collection, ligne.id);
+    if (vues.has(cle)) return null;
+    vues.add(cle);
+    if (!ligne.efface) lignes.push({ collection: ligne.collection, id: ligne.id, valeur: ligne.valeur });
+  }
+  return lignes;
+}
+
+/**
  * Relit un fichier : toutes ses lignes sont vérifiées par les règles de
  * l'appli (les mêmes que pour une saisie) ; une seule ligne illisible, et
  * tout le fichier est refusé.
@@ -70,18 +91,8 @@ export function lireSauvegarde(texte: string): { ok: true; sauvegarde: Sauvegard
   if (!Number.isFinite(exporteeLe) || (brut.appareil !== 'téléphone' && brut.appareil !== 'ordinateur') || !Array.isArray(brut.lignes)) {
     return { ok: false, refus: 'abime' };
   }
-  const vues = new Set<string>();
-  const lignes: LigneSauvegardee[] = [];
-  for (const brute of brut.lignes) {
-    // L'heure et l'appareil d'origine ne comptent plus : l'import en fait des saisies de cet appareil.
-    const ligne = lireLigne(brute, Number.POSITIVE_INFINITY);
-    if (!ligne) return { ok: false, refus: 'abime' };
-    const cle = cleDeLigne(ligne.collection, ligne.id);
-    if (vues.has(cle)) return { ok: false, refus: 'abime' };
-    vues.add(cle);
-    if (!ligne.efface) lignes.push({ collection: ligne.collection, id: ligne.id, valeur: ligne.valeur });
-  }
-  return { ok: true, sauvegarde: { exporteeLe, appareilNom: brut.appareil, lignes } };
+  const lignes = lireLesDonnees(brut.lignes);
+  return lignes ? { ok: true, sauvegarde: { exporteeLe, appareilNom: brut.appareil, lignes } } : { ok: false, refus: 'abime' };
 }
 
 /** Ce que l'import fait après l'échange avec le serveur qui le précède, et ce qu'il dit. */

@@ -24,6 +24,7 @@ import { InterrupteurProposerMm, InterrupteurReprise } from './interrupteurs.tsx
 import { CarteCompte } from './compte.tsx';
 import { ReglageDuRappel } from './programmateur.tsx';
 import { CarteAlertes } from './reglages-alertes.tsx';
+import { CarteSauvegardeAutomatique } from './sauvegarde-automatique.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
 
@@ -254,6 +255,7 @@ export function EcranReglages() {
       <CarteProgrammateur />
       <CarteSurfaces />
       <CarteDonnees />
+      <CarteSauvegardeAutomatique />
       <CarteFichiers />
       <CarteCompte />
     </>

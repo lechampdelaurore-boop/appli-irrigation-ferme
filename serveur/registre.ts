@@ -59,7 +59,8 @@ const MIGRATIONS = [
 
 const COLONNES = 'collection, id, valeur, efface, modifie_le, appareil, appareil_nom, numero';
 
-function versLigne(rang: Record<string, unknown>): LigneNumerotee {
+/** Un rang de la base, avec ses colonnes `COLONNES`, en ligne numérotée ; aussi pour les copies de la sauvegarde automatique (copies.ts). */
+export function versLigne(rang: Record<string, unknown>): LigneNumerotee {
   return {
     collection: String(rang.collection),
     id: String(rang.id),
@@ -72,9 +73,17 @@ function versLigne(rang: Record<string, unknown>): LigneNumerotee {
   };
 }
 
-function sansNumero(ligne: LigneNumerotee): Ligne {
+export function sansNumero(ligne: LigneNumerotee): Ligne {
   const { collection, id, valeur, efface, modifieLe, appareil, appareilNom } = ligne;
   return { collection, id, valeur, efface, modifieLe, appareil, appareilNom };
+}
+
+/** Un paquet demandé, ramené à ce qui est permis : au plus LIGNES_PAR_ECHANGE lignes, après un numéro positif. */
+export function paquetPermis(depuis: number, limite: number): { apres: number; taille: number } {
+  return {
+    apres: Number.isSafeInteger(depuis) ? Math.max(0, depuis) : 0,
+    taille: Number.isSafeInteger(limite) ? Math.max(1, Math.min(LIGNES_PAR_ECHANGE, limite)) : LIGNES_PAR_ECHANGE,
+  };
 }
 
 export class Registre {
@@ -162,8 +171,7 @@ export class Registre {
 
   /** Les lignes arrivées après `depuis`, dans leur ordre d'arrivée, par paquets. */
   recevoir(depuis: number, limite: number = LIGNES_PAR_ECHANGE): ResultatReception {
-    const taille = Number.isSafeInteger(limite) ? Math.max(1, Math.min(LIGNES_PAR_ECHANGE, limite)) : LIGNES_PAR_ECHANGE;
-    const apres = Number.isSafeInteger(depuis) ? Math.max(0, depuis) : 0;
+    const { apres, taille } = paquetPermis(depuis, limite);
     const rangs = this.#sql.exec(`SELECT ${COLONNES} FROM lignes WHERE numero > ? ORDER BY numero LIMIT ?`, apres, taille + 1).toArray();
     const lignes = rangs.slice(0, taille).map(versLigne);
     return {
