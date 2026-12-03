@@ -13,7 +13,7 @@
  */
 
 type Famille = 'B' | 'BF' | 'T';
-type Cote = 'nord' | 'sud';
+export type Cote = 'nord' | 'sud';
 
 export type Zone = {
   /** Identifiant stable, gardé dans les données (« B1n », « BF2 », « T3 »). */

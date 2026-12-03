@@ -295,9 +295,9 @@ test('aujourd’hui et la semaine se lisent et se touchent au doigt ; une ligne 
   expect(await ciblesTropPetites(page)).toEqual([]);
   expect(await debordement(page)).toBe(0);
 
-  // Une autre semaine : ses sept jours, sans cartes du jour.
-  await page.getByRole('button', { name: 'Semaine suivante' }).click();
+  // Une autre semaine : ses sept jours, sans cartes du jour ; encore vierge, elle montre l'aperçu de sa reprise (D-027).
+  await page.getByRole('button', { name: 'Semaine suivante', exact: true }).click();
   await expect(page.getByRole('heading', { level: 2, name: /^Aujourd’hui/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Semaine vide' })).toBeVisible();
+  await expect(page.getByText('Aperçu : reprise de la semaine du 30 novembre, pas encore enregistrée.')).toBeVisible();
   expect(erreurs).toEqual([]);
 });

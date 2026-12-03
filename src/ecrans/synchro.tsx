@@ -14,10 +14,11 @@ import { COLLECTION_ARROSAGES, estArrosageValide, nomDeLaFacon } from '../metier
 import { ecrireJourDuMois, ecrireJourEtDate } from '../metier/calendrier.ts';
 import { COLLECTION_COCHES, estCocheValide, lireIdDeLaLigne } from '../metier/cases.ts';
 import { COLLECTION_RELEVES, estReleveValide, nomDuCompteur } from '../metier/compteurs.ts';
-import { ecrireQuand } from '../metier/dates.ts';
+import { capitale, ecrireQuand } from '../metier/dates.ts';
 import { COLLECTION_PLANNING, ecrireLaSemaine, lireIdDuPlan } from '../metier/planning.ts';
 import { COLLECTION_PLUIES } from '../metier/pluie.ts';
 import { REGLAGES } from '../metier/reglages.ts';
+import { COLLECTION_SEMAINES, estMarqueValide } from '../metier/semaines.ts';
 import { zoneParId } from '../metier/zones.ts';
 
 /**
@@ -59,6 +60,12 @@ function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
     if (coche.etat === 'pas-fait') return `${quoi}, pas faite : remise au soir du ${ecrireJourEtDate(coche.au)}`;
     if (coche.etat === 'de-jour') return `${quoi}, à faire de jour le ${ecrireJourEtDate(coche.le)}`;
     return `${quoi}, cochée`;
+  }
+  if (r.collection === COLLECTION_SEMAINES) {
+    const marque = magasin.valeur(r.collection, r.id);
+    const semaine = capitale(ecrireLaSemaine(r.id));
+    if (!estMarqueValide(r.id, marque)) return `${semaine} : reprise automatique rétablie`;
+    return marque.reprise === null ? `${semaine} : changée à la main` : `${semaine} : reprise automatique enregistrée`;
   }
   return `${r.id} modifié`;
 }

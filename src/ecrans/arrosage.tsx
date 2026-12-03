@@ -10,13 +10,13 @@
 import { createContext } from 'preact';
 import { useContext, useEffect } from 'preact/hooks';
 import { demarrerArrosages, lecteurDesReglages, passerSansPasserelle } from '../donnees/arrosages.ts';
-import { lignesDeLaSemaine } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
+import { avantUnGeste, lignesDeLaSemaine } from '../donnees/semaines.ts';
 import { Icone } from '../icones.tsx';
 import { dureeDe, ecrireMmDArrosage, finDe, jourDeLArrosage, mmArroses, type ArrosageRange, type Depart } from '../metier/arrosages.ts';
 import { lundiDe } from '../metier/calendrier.ts';
 import { idDeLaLigne } from '../metier/cases.ts';
-import { ecrireHeure } from '../metier/dates.ts';
+import { ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { ecrireDuree } from '../metier/duree.ts';
 import { lienMinuteur, lireLeSecours } from '../metier/passerelle.ts';
 import { sonnerieChoisie } from '../metier/reglages.ts';
@@ -60,6 +60,9 @@ export function useDemarrer(): (departs: readonly DepartPret[], puis?: () => Pro
     const android = surAndroid();
     const alarme = choix !== 'sans-passerelle' && android ? choix : 'sans-passerelle';
     const demandes = departs.map((d) => ({ zone: d.zone.id, facon: d.facon, mm: d.mm, mmParHeure: d.mmParHeure, jour: d.jour }));
+    // Un départ est un geste sur la semaine : un aperçu de reprise est d'abord enregistré (§ 4.5 bis, D-027).
+    const semaines = new Set(demandes.map((d) => lundiDe(d.jour ?? jourEnChiffres(new Date()))));
+    await Promise.all([...semaines].map((lundi) => avantUnGeste(magasin, lundi)));
     const ranges = await demarrerArrosages(magasin, demandes, alarme, Date.now());
     await puis?.();
     if (alarme === 'sans-passerelle') {

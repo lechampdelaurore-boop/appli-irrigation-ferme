@@ -7,12 +7,13 @@
  * le reste ». Cocher = arrosé tel que prévu ; décocher une ligne remplie par
  * un minuteur demande confirmation avant d'effacer les mm notés. Une ligne
  * de bloc passée « de jour cette fois » se démarre comme un tunnel, ou se
- * remet de nuit. Sur l'ordinateur, les sept jours sont en colonnes, une
- * tuile par ligne.
+ * remet de nuit ; démarrée avant l'autre moitié du bloc, là où est restée
+ * la ligne d'aspersion, l'appli le signale (§ 4.5). Sur l'ordinateur, les
+ * sept jours sont en colonnes, une tuile par ligne.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { arrosagesGardes, lecteurDesReglages } from '../donnees/arrosages.ts';
-import { cocher, decocher, remettreDeNuit } from '../donnees/cases.ts';
+import { autreMoitieDAbord, cocher, decocher, remettreDeNuit } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, dureeDe, ecrireMmDArrosage, etatDe, finDe, mmArroses, nomDeLaFacon, preparerDepart, type ArrosageRange } from '../metier/arrosages.ts';
@@ -181,11 +182,11 @@ function CaseFait({ l, basculer }: { l: LigneEtEtat; basculer: () => void }) {
 }
 
 /** Démarrer le minuteur d'une ligne, avec sa part du jour ou son reste ; la ligne d'un jour passé garde son jour (D-025). */
-function useDemarrerLaLigne(l: LigneEtEtat): { lancer: () => Promise<void>; refus: string | null } {
+function useDemarrerUneLigne(): { lancer: (l: LigneEtEtat) => Promise<void>; refus: string | null } {
   const magasin = useMagasin();
   const demarrer = useDemarrer();
   const [refus, setRefus] = useState<string | null>(null);
-  const lancer = async () => {
+  const lancer = async (l: LigneEtEtat) => {
     const dose = mmADemarrer(l);
     if (dose === null) return;
     const enCours = arrosagesEnCours(arrosagesGardes(magasin), Date.now()).map((r) => r.arrosage);
@@ -201,6 +202,31 @@ function useDemarrerLaLigne(l: LigneEtEtat): { lancer: () => Promise<void>; refu
 }
 
 /**
+ * « Votre ligne est au nord : commencez par B1 nord ? » (§ 4.5, maquette) :
+ * un seul déplacement de ligne par bloc et par semaine. Rien n'est bloqué.
+ */
+function FeuilleCoteDeLaLigne({ l, autre, lancer, fermer }: { l: LigneEtEtat; autre: LigneEtEtat; lancer: (l: LigneEtEtat) => Promise<void>; fermer: () => void }) {
+  const demarrer = (quelle: LigneEtEtat) => {
+    fermer();
+    void lancer(quelle);
+  };
+  return (
+    <Feuille titre={`Votre ligne est au ${autre.ligne.zone.cote ?? ''} : commencez par ${autre.ligne.zone.nom} ?`} fermer={fermer}>
+      <p class="sous">Un seul déplacement de ligne par bloc et par semaine.</p>
+      <button type="button" class="bouton principal grand" onClick={() => demarrer(autre)}>
+        {`Commencer par ${autre.ligne.zone.nom}`}
+      </button>
+      <button type="button" class="bouton plein" onClick={() => demarrer(l)}>
+        {`Démarrer ${l.ligne.zone.nom} quand même`}
+      </button>
+      <button type="button" class="bouton contour plein" onClick={fermer}>
+        Fermer
+      </button>
+    </Feuille>
+  );
+}
+
+/**
  * Une ligne du planning, sur le téléphone et dans les cartes du jour : sa
  * case, sa zone, sa façon, son prévu et son arrosé. `demarrable` : une
  * ligne d'aujourd'hui ou en retard, qui porte son « Démarrer » (pas
@@ -210,8 +236,15 @@ function useDemarrerLaLigne(l: LigneEtEtat): { lancer: () => Promise<void>; refu
 export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEtat; instant: Instant; demarrable?: boolean }) {
   const magasin = useMagasin();
   const { basculer, feuille, message } = useCaseFait(l);
-  const { lancer, refus } = useDemarrerLaLigne(l);
+  const { lancer, refus } = useDemarrerUneLigne();
+  const [autre, setAutre] = useState<LigneEtEtat | null>(null);
   const { ligne, etat } = l;
+  // La moitié d'un bloc démarrée avant celle où est la ligne : l'appli le signale d'abord (§ 4.5).
+  const essayer = () => {
+    const dAbord = autreMoitieDAbord(magasin, ligne, Date.now());
+    if (dAbord) setAutre(dAbord);
+    else void lancer(l);
+  };
   const libre = demarrable && !deNuit(l) && !instant.tournent.has(ligne.zone.id) && mmADemarrer(l) !== null;
   const demarrer = libre && etat.quoi === 'a-faire';
   const reste = libre && etat.quoi === 'en-partie';
@@ -228,7 +261,7 @@ export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEta
         <PrevuEtArrose l={l} instant={instant} fin={demarrer} />
       </div>
       {demarrer ? (
-        <button type="button" class="bouton principal" aria-label={`Démarrer ${ligne.zone.nom}`} onClick={() => void lancer()}>
+        <button type="button" class="bouton principal" aria-label={`Démarrer ${ligne.zone.nom}`} onClick={essayer}>
           Démarrer
         </button>
       ) : etat.quoi === 'en-cours' ? (
@@ -236,7 +269,7 @@ export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEta
       ) : null}
       {reste && (
         <div class="actions-de-ligne">
-          <button type="button" class="bouton principal" aria-label={`Démarrer le reste : ${ligne.zone.nom}`} onClick={() => void lancer()}>
+          <button type="button" class="bouton principal" aria-label={`Démarrer le reste : ${ligne.zone.nom}`} onClick={essayer}>
             Démarrer le reste
           </button>
         </div>
@@ -259,6 +292,7 @@ export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEta
         </p>
       )}
       {feuille}
+      {autre && <FeuilleCoteDeLaLigne l={l} autre={autre} lancer={lancer} fermer={() => setAutre(null)} />}
     </li>
   );
 }

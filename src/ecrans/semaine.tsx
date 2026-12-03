@@ -1,6 +1,6 @@
 /**
- * L'onglet Semaine (cahier des charges, § 4.3 et § 4.4 ; maquette version
- * 17 ; D-024, D-025) : la semaine du lundi au dimanche, ouverte sur
+ * L'onglet Semaine (cahier des charges, § 4.3 à § 4.5 bis ; maquette version
+ * 17 ; D-024, D-025, D-027) : la semaine du lundi au dimanche, ouverte sur
  * aujourd'hui, avec des flèches pour aller d'une semaine à l'autre, le
  * compteur « 14 faites sur 22 cette semaine », et trois onglets :
  * « Aspersion » et « Goutte-à-goutte », les deux listes du planning
@@ -9,13 +9,15 @@
  * (src/ecrans/cases.tsx) : aujourd'hui d'abord (src/ecrans/aujourdhui.tsx),
  * puis les jours suivants et les jours passés ; sur l'ordinateur, les sept
  * jours en colonnes. Les arrosages au minuteur sans ligne ce jour-là sont
- * notés sous leur jour, « hors planning ».
+ * notés sous leur jour, « hors planning ». En bas, « Semaine suivante » ;
+ * une semaine à venir encore vierge montre l'aperçu de sa reprise
+ * (src/ecrans/semaine-suivante.tsx).
  */
 import { useEffect, useState } from 'preact/hooks';
 import { arrosagesGardes } from '../donnees/arrosages.ts';
-import { journeeGardee, lignesDeLaSemaine } from '../donnees/cases.ts';
+import { journeeGardee } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
-import { planningGarde } from '../donnees/planning.ts';
+import { semaineAffichee, type SemaineAffichee } from '../donnees/semaines.ts';
 import { Icone } from '../icones.tsx';
 import { nomDeLaFacon, type ArrosageRange } from '../metier/arrosages.ts';
 import { ajouterJours, ecrireJourEtDate, JOURS_PAR_SEMAINE, lundiDe } from '../metier/calendrier.ts';
@@ -28,6 +30,7 @@ import type { Facon } from '../metier/reglages.ts';
 import { aQuelqueChoseAujourdHui, CartesDuJour } from './aujourdhui.tsx';
 import { instantDe, LigneACocher, LigneHorsPlanning, TuileACocher, type Instant } from './cases.tsx';
 import { ListeDuPlanning, type Moment } from './planning.tsx';
+import { BandeauAnnonce, BandeauApercu, CarteSemaineSuivante, CarteSemaineVide, EtiquetteDeReprise, type Annonce } from './semaine-suivante.tsx';
 import { useTicTac } from './temps-qui-passe.ts';
 
 type Vue = Facon | 'toute-la-semaine';
@@ -135,6 +138,7 @@ function TouteLaSemaine({
   instant,
   aujourdHui,
   choisirListe,
+  apres,
 }: {
   lundi: string;
   planning: PlanningDeLaSemaine;
@@ -144,6 +148,7 @@ function TouteLaSemaine({
   instant: Instant;
   aujourdHui: string;
   choisirListe: (facon: Facon) => void;
+  apres: (annonce: Annonce) => void;
 }) {
   const sansJour = zonesSansJour(planning);
   const jours: Jour[] = joursDeLaSemaine(lundi).map((jour) => {
@@ -183,10 +188,7 @@ function TouteLaSemaine({
       )}
       {!aDesJours(planning) ? (
         <>
-          <section class="bloc">
-            <h2>Semaine vide</h2>
-            <p class="sous">Aucune zone n’est prévue. Cochez des zones dans Aspersion ou Goutte-à-goutte, puis touchez leurs jours.</p>
-          </section>
+          <CarteSemaineVide lundi={lundi} apres={apres} />
           {duJour && journee && aQuelqueChoseAujourdHui(journee, duJour.hors) && (
             <CartesDuJour journee={journee} horsPlanning={duJour.hors} instant={instant} aujourdHui={aujourdHui} semaineVide />
           )}
@@ -201,15 +203,17 @@ function TouteLaSemaine({
   );
 }
 
-/** « 14 faites sur 22 cette semaine » et « 2 zones d'hier restent à faire » (§ 4.4). */
-function CompteDeLaSemaine({ semaine, aujourdHui, courante }: { semaine: readonly LigneEtEtat[]; aujourdHui: string; courante: boolean }) {
-  const { faites, total } = compteDeLaSemaine(semaine);
-  const enRetard = courante ? lignesEnRetard(semaine, aujourdHui).length : 0;
-  if (total === 0) return null;
+/** « 14 faites sur 22 cette semaine », « 2 zones d'hier restent à faire » (§ 4.4) et « Reprise de la semaine passée, enregistrée » (§ 4.5 bis). */
+function CompteDeLaSemaine({ affichee, aujourdHui, courante }: { affichee: SemaineAffichee; aujourdHui: string; courante: boolean }) {
+  const { faites, total } = compteDeLaSemaine(affichee.lignes);
+  const enRetard = courante ? lignesEnRetard(affichee.lignes, aujourdHui).length : 0;
+  const reprise = affichee.marque?.reprise ?? null;
+  if (total === 0 && reprise === null) return null;
   return (
     <p class="compte-de-la-semaine">
-      <span class="etiquette cette-semaine">{`${pluriel(faites, 'faite', 'faites')} sur ${total}${courante ? ' cette semaine' : ''}`}</span>
+      {total > 0 && <span class="etiquette cette-semaine">{`${pluriel(faites, 'faite', 'faites')} sur ${total}${courante ? ' cette semaine' : ''}`}</span>}
       {enRetard > 0 && <span class="etiquette attention">{`${enRetard > 1 ? `${enRetard} zones d’hier restent` : '1 zone d’hier reste'} à faire`}</span>}
+      {reprise !== null && <EtiquetteDeReprise lundi={affichee.lundi} depuis={reprise} />}
     </p>
   );
 }
@@ -218,31 +222,37 @@ export function EcranSemaine() {
   const magasin = useMagasin();
   const [decalage, setDecalage] = useState(0);
   const [vue, setVue] = useState<Vue>('toute-la-semaine');
+  const [annonce, setAnnonce] = useState<Annonce | null>(null);
   const maintenant = Date.now();
   const aujourdHui = jourEnChiffres(new Date(maintenant));
   const lundi = ajouterJours(lundiDe(aujourdHui), decalage * JOURS_PAR_SEMAINE);
   const dimanche = ajouterJours(lundi, JOURS_PAR_SEMAINE - 1);
   const moment: Moment = decalage < 0 ? 'passee' : decalage === 0 ? 'courante' : 'a-venir';
-  const planning = planningGarde(magasin, lundi);
+  // La semaine telle qu'elle s'affiche : enregistrée, ou l'aperçu de sa reprise (§ 4.5 bis).
+  const affichee = semaineAffichee(magasin, lundi, maintenant);
+  const { planning, lignes: semaine } = affichee;
   const tous = arrosagesGardes(magasin);
   const instant = instantDe(tous, maintenant);
-  const semaine = lignesDeLaSemaine(magasin, lundi, maintenant);
   const journee = moment === 'courante' ? journeeGardee(magasin, aujourdHui, maintenant) : null;
   // Une ligne en cours se coche seule à la fin de son minuteur : l'écran suit.
   useTicTac(instant.tournent.size > 0);
+  const aller = (vers: number) => {
+    setAnnonce(null);
+    setDecalage(vers);
+  };
 
   return (
     <>
       <h1 class="titre-page">Semaine</h1>
       <div class="navigation-semaine">
-        <button type="button" class="bouton contour fleche" aria-label="Semaine précédente" onClick={() => setDecalage(decalage - 1)}>
+        <button type="button" class="bouton contour fleche" aria-label="Semaine précédente" onClick={() => aller(decalage - 1)}>
           <Icone nom="retour" />
         </button>
         <div class="nom-de-semaine">
           <h2>{`Semaine ${ecrireDuAu(lundi, dimanche)}`}</h2>
           <span class={decalage === 0 ? 'etiquette cette-semaine' : 'etiquette'}>{nomDuDecalage(decalage)}</span>
         </div>
-        <button type="button" class="bouton contour fleche" aria-label="Semaine suivante" onClick={() => setDecalage(decalage + 1)}>
+        <button type="button" class="bouton contour fleche" aria-label="Semaine suivante" onClick={() => aller(decalage + 1)}>
           <Icone nom="ouvrir" />
         </button>
       </div>
@@ -253,7 +263,17 @@ export function EcranSemaine() {
           </button>
         ))}
       </div>
-      <CompteDeLaSemaine semaine={semaine} aujourdHui={aujourdHui} courante={moment === 'courante'} />
+      <CompteDeLaSemaine affichee={affichee} aujourdHui={aujourdHui} courante={moment === 'courante'} />
+      {annonce && (
+        <BandeauAnnonce
+          annonce={annonce}
+          apresAnnuler={(retour) => {
+            setAnnonce(null);
+            setDecalage(decalage + retour);
+          }}
+        />
+      )}
+      {affichee.apercuDe !== null && <BandeauApercu lundi={lundi} depuis={affichee.apercuDe} courante={moment === 'courante'} apres={setAnnonce} />}
       {vue === 'toute-la-semaine' ? (
         <TouteLaSemaine
           lundi={lundi}
@@ -264,9 +284,19 @@ export function EcranSemaine() {
           instant={instant}
           aujourdHui={aujourdHui}
           choisirListe={setVue}
+          apres={setAnnonce}
         />
       ) : (
         <ListeDuPlanning key={`${lundi}.${vue}`} facon={vue} lundi={lundi} planning={planning} moment={moment} aujourdHui={aujourdHui} />
+      )}
+      {aDesJours(planning) && (
+        <CarteSemaineSuivante
+          lundi={lundi}
+          apres={(recopie) => {
+            setAnnonce(recopie);
+            setDecalage(decalage + 1);
+          }}
+        />
       )}
     </>
   );

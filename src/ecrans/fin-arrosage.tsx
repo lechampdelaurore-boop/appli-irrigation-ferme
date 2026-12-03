@@ -13,7 +13,8 @@
  */
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { arrosagesGardes, finsVues, lecteurDesReglages, marquerVues } from '../donnees/arrosages.ts';
-import { cocherUnAutreJour, lignesDeLaSemaine } from '../donnees/cases.ts';
+import { cocherUnAutreJour } from '../donnees/cases.ts';
+import { lignesDeLaSemaine } from '../donnees/semaines.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import type { Magasin } from '../donnees/magasin.ts';
 import { Icone } from '../icones.tsx';

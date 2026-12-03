@@ -17,6 +17,7 @@ import { EcranMeteo } from './ecrans/meteo.tsx';
 import { BandeauDesMinuteurs } from './ecrans/minuteurs.tsx';
 import { EcranReglages } from './ecrans/reglages.tsx';
 import { EcranSemaine } from './ecrans/semaine.tsx';
+import { useRepriseDeLaSemaine } from './ecrans/semaine-suivante.tsx';
 import { BandeauConnexion, BandeauRemplacements, PastilleHorsReseau } from './ecrans/synchro.tsx';
 import { Icone, type NomIcone } from './icones.tsx';
 import { capitale, ecrireHeure, ecrireJour } from './metier/dates.ts';
@@ -81,6 +82,8 @@ export function Appli() {
   const maintenant = useMaintenant();
   const [feuille, setFeuille] = useState<FeuilleDArrosage | null>(null);
   useRetourDeLaPasserelle(setFeuille);
+  // Le lundi à 0 h, la semaine qui commence, si elle n'est qu'un aperçu de reprise, est enregistrée (§ 4.5 bis).
+  useRepriseDeLaSemaine(maintenant);
   const titrePleinePage = PLEINES_PAGES[ecran];
 
   return (
