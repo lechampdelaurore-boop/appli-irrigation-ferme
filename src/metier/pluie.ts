@@ -9,6 +9,7 @@
  */
 import { ajouterJours, ecrireJourDuMois, ecrireJourEtDate, estJour, lundiDe } from './calendrier.ts';
 import { NOTE_LONGUEUR_MAX } from './compteurs.ts';
+import type { Etendue } from './consommation.ts';
 import { capitale, jourEnChiffres } from './dates.ts';
 import { arrondir, chiffresDuJour, ecrireMm, JOURS_D_HISTORIQUE, PLUIE_MM_MAX, type LectureMeteo } from './meteo.ts';
 import { INCONNU, lireNombre } from './nombres.ts';
@@ -133,21 +134,28 @@ export type SourcesDePluie = {
 };
 
 /**
- * Les `nombre` derniers jours, aujourd'hui compris (comme la maquette), du
- * plus ancien au plus récent. Aujourd'hui n'est pas fini : sa pluie n'est pas
- * encore estimée (celle de la lecture n'est qu'une prévision), elle reste
- * inconnue jusqu'au lendemain.
+ * Les jours d'une période, bornes comprises, du plus ancien au plus récent
+ * (l'historique, et le tableur des précipitations, D-028). Aujourd'hui n'est
+ * pas fini : sa pluie n'est pas encore estimée (celle de la lecture n'est
+ * qu'une prévision), elle reste inconnue jusqu'au lendemain ; un jour sorti
+ * de la dernière lecture n'a plus d'estimée.
  */
-export function joursDeLHistorique(nombre: number, aujourdHui: string, sources: SourcesDePluie): JourDePluie[] {
-  return Array.from({ length: nombre }, (_, i) => {
-    const jour = ajouterJours(aujourdHui, i + 1 - nombre);
-    return {
+export function joursDeLaPeriode({ du, au }: Etendue, aujourdHui: string, sources: SourcesDePluie): JourDePluie[] {
+  const jours: JourDePluie[] = [];
+  for (let jour = du; jour <= au; jour = ajouterJours(jour, 1)) {
+    jours.push({
       jour,
       prevue: sources.prevues.get(jour) ?? null,
       estimee: jour < aujourdHui ? (chiffresDuJour(sources.lecture, jour, aujourdHui)?.pluieMm ?? null) : null,
       mesuree: sources.mesurees.get(jour) ?? null,
-    };
-  });
+    });
+  }
+  return jours;
+}
+
+/** Les `nombre` derniers jours, aujourd'hui compris (comme la maquette), du plus ancien au plus récent. */
+export function joursDeLHistorique(nombre: number, aujourdHui: string, sources: SourcesDePluie): JourDePluie[] {
+  return joursDeLaPeriode({ du: ajouterJours(aujourdHui, 1 - nombre), au: aujourdHui }, aujourdHui, sources);
 }
 
 /**
