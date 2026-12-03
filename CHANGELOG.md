@@ -10,6 +10,11 @@ source détaillée commit par commit.
 - **Création du dépôt** le 1er décembre 2026 : dépôt public, README en
   français, licence PolyForm Shield 1.0.0 (D-002). `main` protégée par un jeu
   de règles GitHub (PR obligatoire, ni suppression ni poussée forcée).
+- **Contrat de l'appli rangé dans le dépôt** (D-034) :
+  `docs/contrat-appli-simplifiee.md`, version 3 du 1er décembre 2026, texte
+  inchangé ; les écarts constatés avec les décisions D-012 à D-033 sont
+  listés dans `docs/DECISIONS.md`. Connexion par code et secret de
+  l'identifiant du compte posés par le porteur, consignés.
 - **Registres initiaux** : `AGENTS.md`, `docs/ETAT_DU_PROJET.md`,
   `docs/ROADMAP.md`, `docs/DECISIONS.md` (D-001 à D-010) et ce journal, d'après
   le cahier des charges version 3 et la maquette version 17 validée le 1er

@@ -18,7 +18,7 @@ porteur ; tout écart se demande avant de commencer.
 
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
-| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code, secret de l'identifiant du compte et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code et secret de l'identifiant du compte posés par François (non vérifiés par l'assistant) ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
 | 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
@@ -35,9 +35,10 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 
 1. **Étape 1** (socle) : fusionnée (#2), journal du déploiement filtré (#3) ;
    premier déploiement réussi le 3 décembre 2026 à 20 h 42, l'identifiant
-   du compte lu dans un secret (#26, D-033) ; reste la protection par code,
-   le secret de l'identifiant du compte et les contrôles obligatoires dans
-   la protection de `main` (actions de François).
+   du compte lu dans un secret (#26, D-033) ; la protection par code et le
+   secret de l'identifiant du compte sont posés par François (non vérifiés
+   par l'assistant) ; reste les contrôles obligatoires dans la protection de
+   `main` (action de François).
 2. **Étape 2** (passerelle Android), **en parallèle** de l'étape 1 : elle est
    indépendante du site et porte le principal risque (l'alarme). Prototype
    fusionné (#4), APK publié en pré-version GitHub ; reste l'essai sur le
@@ -115,11 +116,12 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25, avec
   le jeton du porteur ; l'identifiant du compte, montré en clair par GitHub
   en tête du journal public, est désormais lu dans un secret (#26, D-033).
-  Reste (François) : protection par code (Cloudflare Access sur l'adresse
-  workers.dev), dès maintenant ; secret `CLOUDFLARE_ACCOUNT_ID` à créer,
-  puis la variable du même nom à supprimer ; jobs obligatoires dans la
-  protection de `main`, décision correspondante à consigner ; essai
-  d'installation sur son téléphone.
+  Fait par François le 3 décembre 2026 vers 21 h (non vérifié par
+  l'assistant) : protection par code (Cloudflare Access sur l'adresse
+  workers.dev) ; secret `CLOUDFLARE_ACCOUNT_ID` créé, variable du même nom
+  supprimée. Reste (François) : essayer la connexion par code ; jobs
+  obligatoires dans la protection de `main`, décision correspondante à
+  consigner ; essai d'installation sur son téléphone.
 - **Hors périmètre** : toute fonction métier. Le fil du socle touche
   `package.json` et les fichiers de configuration ; les PR de registres les
   évitent.
@@ -490,10 +492,13 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 
 ## 4. Points ouverts
 
-- Contrat à ranger dans `docs/` (PR à part, après le socle).
+- Contrat rangé dans `docs/contrat-appli-simplifiee.md` (D-034) ; reste à
+  trancher, par François, s'il veut corriger le texte (version 4) pour les
+  écarts listés dans D-034, ou le garder tel quel jusqu'à la recette.
 - Jobs verts obligatoires dans la protection de `main` : action de François
   (la CI existe depuis #2, elle ne bloque pas encore la fusion).
-- Jeton d'API Cloudflare : à poser par François pour le premier déploiement.
+- Jeton d'API Cloudflare : posé par François, premier déploiement fait le 3
+  décembre 2026 (D-033).
 - Passerelle Android : outillage et signature tranchés (D-012), appel depuis
   l'appli fait (#15, D-023). Restent l'essai sur le téléphone de François,
   puis son choix entre l'Horloge (D-004) et la sonnerie de la passerelle

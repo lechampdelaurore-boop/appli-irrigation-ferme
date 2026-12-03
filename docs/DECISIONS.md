@@ -1569,3 +1569,63 @@ d'`AGENTS.md` : « aucun identifiant de compte Cloudflare ».
   supprime ensuite.
 - **Le journal déjà écrit** : l'effacer est définitif ; l'assistant le
   propose au porteur et ne le fait qu'avec son accord.
+
+## D-034 — Le contrat de l'appli est rangé dans `docs/` ; écarts constatés avec les décisions D-012 à D-033
+
+Prise le 3 décembre 2026 par l'assistant (fil « Ranger le contrat de l'appli
+dans le dépôt », PR de registres), sur la consigne du coordinateur : le
+dépôt doit être sa propre source de vérité (D-003, contrat § 7). Travail
+sans code.
+
+- **Ce qui est fait** : `docs/contrat-appli-simplifiee.md` est la version 3
+  du 1er décembre 2026, copiée **sans réécrire le fond** depuis le fichier
+  du projet de travail (`appli-simplifiee/contrat-appli-simplifiee.md`). Seul
+  ajout : une note de rangement sous la ligne de version, qui renvoie ici.
+  `AGENTS.md` ne dit plus qu'il n'est pas rangé. Le fichier du projet de
+  travail n'est plus une source : le dépôt fait foi.
+- **Écarts constatés** (le texte du contrat n'est pas modifié ; l'état réel
+  l'emporte, le porteur est prévenu) :
+  1. **Sonnerie (§ 4.2, étages A, B, D)** : le contrat retient l'étage D,
+     la passerelle qui règle l'Horloge. Le code garde trois choix, réglage
+     « Alarme de fin d'arrosage » : l'Horloge réglée par la passerelle (par
+     défaut), la passerelle elle-même (secours à l'essai, D-012) ou sans
+     passerelle (D-023). Le choix final revient au porteur après son essai.
+     Le contrat dit aussi qu'une alarme dans l'appli « ne suffit pas » ;
+     elle reste pourtant la sonnerie du mode « sans passerelle ».
+  2. **Rappel du soir (§ 4.2 bis)** : le contrat le range avec le soir au
+     programmateur ; le découpage l'a mis à l'étape 8, car il demande une
+     notification, donc le Worker (D-022, D-031). Le bandeau « Ce soir, au
+     programmateur » est fait (D-026), pas le rappel.
+  3. **Notifications des alertes (§ 4.7)** : bandeaux faits (#24, D-031) ;
+     notifications, une fois par jour visé, heures de silence : le Worker,
+     en cours (vas-y du 3 décembre 2026, 20 h 16, D-032).
+  4. **Liste de cultures (§ 4.7)** : le contrat parle de la fiche des
+     seuils (48 lignes) ; l'appli en compte 51, avec patate douce,
+     artichaut et arroche, reprises du module (D-031) ; le porteur peut
+     demander de les retirer.
+  5. **Ce qui attend le « vas-y » exprès (§ 3, § 4.9)** : la reprise du
+     matériel et des mm/h (les mm/h sont « — » en attendant) et la
+     sauvegarde automatique hebdomadaire (8 copies) ne sont pas faites.
+  6. **Ordre des étapes (§ 9)** : le contrat compte 8 étapes ; la roadmap en
+     compte 10 (le socle, la passerelle, le squelette, les compteurs, la
+     météo, le minuteur, le planning, les alertes, les exports, la recette).
+     Les exports (étape 9) ont été codés avant le Worker de l'étape 8, qui
+     attendait un « vas-y ».
+  7. **Connexion par code (§ 7, § 7 quater)** : D-014 posait la base
+     après la connexion ; D-032 l'a inversé (Access se pose sur un Worker
+     déjà déployé). Sans Access, le serveur refuse toute demande.
+  8. **Mentions datées du 1er décembre** : « Rien n'est codé : ni dépôt, ni
+     PR », « Brouillon à relire », « le dépôt sera créé » (§ 7), « Ni le
+     dépôt ni sa roadmap n'existent encore » (§ 9) : vraies le 1er
+     décembre, fausses aujourd'hui.
+- **Pas d'écart sur le fond** relevé pour : le partage du total de la
+  semaine entre les jours, le déficit (D-007), nord et sud en aspersion
+  (D-008), la reprise automatique (D-027), les exports et le bilan (D-028,
+  D-029), le rappel d'export une fois par mois (D-028, D-030 ; la maquette
+  disait chaque semaine, le contrat l'emporte). Ce relevé vient d'une
+  lecture du contrat face aux décisions, pas d'un test : une relecture
+  point par point reste à faire à l'étape 10 (recette, § 8).
+- **Ce que le porteur peut vouloir trancher** : corriger le texte du contrat
+  sur les points 1 à 4 (version 4), ou le laisser tel quel avec cette liste.
+  Recommandation : le laisser tel quel jusqu'à la recette, où les écarts
+  seront rejugés sur l'appli en ligne.
