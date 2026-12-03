@@ -9,8 +9,8 @@
  * inconnue toute période qu'il touche : « — », jamais un total trop petit
  * présenté comme juste.
  *
- * Ce fichier est la seule source de ces chiffres : l'écran et le futur export
- * tableur (étape 9) les prennent ici.
+ * Ce fichier est la seule source de ces chiffres : l'écran, le bilan de
+ * saison et son export tableur (D-029) les prennent ici.
  */
 import {
   ajouterJours,
@@ -69,6 +69,11 @@ const LITRE_EN_M3 = BASE_DIX ** -DECIMALES_AXE;
 
 /** Une période : du premier au dernier jour, compris, « AAAA-MM-JJ ». */
 export type Etendue = { du: string; au: string };
+
+/** Toute une année : du 1er janvier au 31 décembre. */
+export function etendueDeLAnnee(annee: number): Etendue {
+  return { du: premierJourDeLAnnee(annee), au: ajouterJours(premierJourDeLAnnee(annee + 1), -1) };
+}
 
 /** Un jour gardé entre le 1er janvier 2000 et aujourd'hui. */
 function borner(jour: string, aujourdhui: string): string {
@@ -182,36 +187,63 @@ export function calculerGraphique(calcules: readonly ReleveCalcule[], etendue: E
   return { etendue, pas, barres, totalM3: periode.m3, moyenneM3ParJour };
 }
 
-/** Le total d'une année, et les relevés qui la bornent quand ils tombent dedans. */
-export type TotalAnnuel = {
-  annee: number;
+/**
+ * Les m³ lus à un compteur sur une période (le bilan de saison, D-029),
+ * comptés comme le graphique, et les relevés qui la bornent quand ils
+ * tombent dedans : le temps avant le premier et après le dernier n'est pas
+ * compté.
+ */
+export type ConsommationDeLaPeriode = {
   etat: EtatDeLaPeriode;
   m3: number | null;
-  /** Date-heure du premier relevé, s'il tombe dans l'année après le 1er janvier à 0 h. */
+  /** Date-heure du premier relevé, s'il tombe dans la période après son premier jour à 0 h. */
   depuis: string | null;
-  /** Date-heure du dernier relevé, s'il tombe dans l'année. */
+  /** Date-heure du dernier relevé, s'il tombe dans la période avant la fin de son dernier jour. */
   jusquA: string | null;
 };
+
+export function consommationDeLaPeriode(calcules: readonly ReleveCalcule[], { du, au }: Etendue): ConsommationDeLaPeriode {
+  const debut = minutesAMinuit(du);
+  const fin = minutesAMinuit(ajouterJours(au, 1));
+  const { etat, m3 } = mesurer(intervallesDe(calcules), debut, fin);
+  if (etat === 'sans-releve') return { etat, m3, depuis: null, jusquA: null };
+  const minutesDu = (r: ReleveCalcule | undefined) => (r ? minutesDeLaFerme(r.releve.dateHeure) : null);
+  const premier = calcules[0];
+  const dernier = calcules.at(-1);
+  const minutesDuPremier = minutesDu(premier);
+  const minutesDuDernier = minutesDu(dernier);
+  return {
+    etat,
+    m3,
+    depuis: premier && minutesDuPremier !== null && minutesDuPremier > debut && minutesDuPremier < fin ? premier.releve.dateHeure : null,
+    jusquA: dernier && minutesDuDernier !== null && minutesDuDernier >= debut && minutesDuDernier < fin ? dernier.releve.dateHeure : null,
+  };
+}
+
+/**
+ * « du 2 avril au 28 novembre », « depuis le 2 avril », « jusqu'au
+ * 28 novembre » : les relevés qui bornent un total, quand ils tombent dans
+ * sa période ; `null` s'il la couvre toute.
+ */
+export function ecrireLesRelevesDuTotal(depuis: string | null, jusquA: string | null): string | null {
+  if (depuis && jusquA) return `du ${ecrireJourDuMois(depuis)} au ${ecrireJourDuMois(jusquA)}`;
+  if (depuis) return `depuis le ${ecrireJourDuMois(depuis)}`;
+  if (jusquA) return `jusqu’au ${ecrireJourDuMois(jusquA)}`;
+  return null;
+}
+
+/** Le total d'une année, compté comme toute période, avec les relevés qui la bornent quand ils tombent dedans. */
+export type TotalAnnuel = ConsommationDeLaPeriode & { annee: number };
 
 /** Les totaux par année, d'après tous les relevés (montrés sous le graphique, § 4.6). */
 export function totauxParAnnee(calcules: readonly ReleveCalcule[]): TotalAnnuel[] {
   const premier = calcules[0]?.releve.dateHeure;
   const dernier = calcules.at(-1)?.releve.dateHeure;
   if (calcules.length < 2 || premier === undefined || dernier === undefined) return [];
-  const intervalles = intervallesDe(calcules);
   const totaux: TotalAnnuel[] = [];
   for (let annee = Number(premier.slice(0, 4)); annee <= Number(dernier.slice(0, 4)); annee += 1) {
-    const debut = premierJourDeLAnnee(annee);
-    const { etat, m3 } = mesurer(intervalles, minutesAMinuit(debut), minutesAMinuit(premierJourDeLAnnee(annee + 1)));
-    if (etat === 'sans-releve') continue;
-    const dansLAnnee = (dateHeure: string) => dateHeure.startsWith(`${debut.slice(0, 4)}-`);
-    totaux.push({
-      annee,
-      etat,
-      m3,
-      depuis: dansLAnnee(premier) && minutesDeLaFerme(premier) !== minutesAMinuit(debut) ? premier : null,
-      jusquA: dansLAnnee(dernier) ? dernier : null,
-    });
+    const total = consommationDeLaPeriode(calcules, etendueDeLAnnee(annee));
+    if (total.etat !== 'sans-releve') totaux.push({ annee, ...total });
   }
   return totaux;
 }
@@ -256,12 +288,8 @@ export function ecrireSansReleve(etendue: Etendue): string {
 /** « 2026 : 123,4 m³ (depuis le 17 novembre) » : un total par année, et ce qu'il compte. */
 export function ecrireTotalAnnuel(total: TotalAnnuel): string {
   const chiffre = total.etat === 'connue' ? `${ecrireConsommation(total.m3)} m³` : `${INCONNU} (un relevé sans volume connu : voir l’historique)`;
-  const { depuis, jusquA } = total;
-  let bornes = '';
-  if (depuis && jusquA) bornes = ` (du ${ecrireJourDuMois(depuis)} au ${ecrireJourDuMois(jusquA)})`;
-  else if (depuis) bornes = ` (depuis le ${ecrireJourDuMois(depuis)})`;
-  else if (jusquA) bornes = ` (jusqu’au ${ecrireJourDuMois(jusquA)})`;
-  return `${total.annee} : ${chiffre}${bornes}`;
+  const bornes = ecrireLesRelevesDuTotal(total.depuis, total.jusquA);
+  return `${total.annee} : ${chiffre}${bornes ? ` (${bornes})` : ''}`;
 }
 
 /**

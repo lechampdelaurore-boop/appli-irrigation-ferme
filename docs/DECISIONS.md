@@ -1271,3 +1271,78 @@ tableurs »).
   tableurs »), et les jours de l'historique des précipitations se
   calculent sur une période (`joursDeLaPeriode`) : les écrans et les
   tableurs partagent les mêmes règles, et les écrans ne changent pas.
+
+## D-029 — Bilan de saison : les mm et les m³ estimés par zone et par façon, les m³ lus aux compteurs à côté, jamais rapprochés ; trois périodes ; son tableur, comme la page
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 9, deuxième PR,
+#22), sur l'option recommandée, dans le cadre du contrat § 4.9
+(« Récapitulatif de fin de saison »), de D-019 et D-028, et de la maquette
+version 17 (« Bilan de saison »).
+
+- **Où** : la page « Bilan de saison », en pleine page avec « Retour »,
+  comme les réglages, ouverte depuis la Semaine par le bouton « Bilan de
+  la saison : mm et m³ par zone », sous les listes de la semaine
+  (maquette). Son adresse est `/bilan`.
+- **La période** : trois boutons (maquette). « Saison 2026 (depuis le
+  1er avril) », la saison en cours (D-028 : de janvier à mars, celle de
+  l'année d'avant), au départ ; « Année 2025 », l'année d'avant, du
+  1er janvier au 31 décembre ; « 12 derniers mois », du lendemain du même
+  jour l'an passé à aujourd'hui (un 29 février compte comme le 28). Sous
+  les boutons : « Du 1er avril 2026 au 1er décembre 2026. ».
+- **Arrosages** : une tuile, les m³ estimés au m³ près (maquette) : la
+  somme des m³ des lignes dont la surface est connue, et combien elles
+  sont (« estimés (mm × surface), 3 lignes sur 4 ») ; « — » quand aucune
+  ne l'est (zéro serait faux), « 0 m³ » quand rien n'a été arrosé.
+- **Compteurs** : une tuile par compteur, l'eau potable puis le forage :
+  les m³ lus sur la période, au m³ près, comptés comme le graphique de
+  l'onglet Compteurs (D-019) : le volume entre deux relevés est réparti
+  sur le temps écoulé entre eux, rien n'est compté avant le premier
+  relevé ni après le dernier, un relevé au volume inconnu rend la période
+  inconnue. Sous le chiffre, les relevés qui bornent le total quand ils
+  tombent dans la période (« Eau potable, lus (jusqu'au 28 novembre) »),
+  ou pourquoi « — », avec les mots du graphique : « il faut au moins deux
+  relevés », « pas de relevé sur cette période », « volume inconnu : un
+  relevé sans volume connu, voir l'historique ». Les deux suivis restent
+  séparés : rien ne rapproche les m³ estimés des m³ lus (§ 4.9).
+- **Par zone** : une ligne par zone et par façon d'arroser arrosées
+  pendant la période, l'aspersion d'abord, puis le goutte-à-goutte,
+  chacune dans l'ordre des zones (maquette) : le nom, la façon, la
+  surface (« surface non renseignée » sinon) ; les mm, au dixième ; les
+  m³ estimés, au dixième, « — » sans surface. Les mm sont ceux des
+  arrosages faits, comptés comme le tableur des arrosages (D-028) :
+  minuteurs allés au bout ou arrêtés plus tôt, lignes cochées à la main,
+  au programmateur ou en complément ; un minuteur qui tourne n'est pas
+  encore compté. Un arrosage fait dont les mm ne sont pas connus (une
+  ligne cochée avant que le total de sa semaine soit noté) ne compte pas
+  dans les mm, et la ligne le dit : « Sans compter 1 arrosage aux mm
+  inconnus ».
+- **Le volume estimé** : mm × surface de la zone (un mm sur un m², c'est
+  un litre), avec la surface des réglages : au départ celle du plan 2026,
+  modifiable.
+- **Le tableur du bilan** : « Exporter le bilan en tableur » ouvre la
+  feuille d'export (D-028) sur la période de la page, modifiable. Le
+  fichier, `bilan-saison-2026-04-01-au-2026-12-01.csv`, a d'abord le
+  tableau des zones (« Zone ; Façon ; mm ; Surface (m²) ; m³ estimés ;
+  Note »), puis, après une ligne vide, celui des compteurs (« Compteur ;
+  m³ lus ; Note ») : deux tableaux séparés, jamais rapprochés. Les m³ y
+  sont au dixième, comme sur les lignes de la page ; la note dit les mm
+  inconnus d'une zone, les relevés qui bornent le total d'un compteur ou
+  pourquoi il est inconnu.
+- **Écarts à la maquette** : le tableur a une colonne « Note » et le
+  tableau des compteurs (la maquette ne montrait que les zones) : sans
+  eux, le fichier ne serait pas tout le bilan. Les tuiles des compteurs
+  disent les relevés qui bornent leur total, ou pourquoi « — » (la
+  maquette n'avait qu'une phrase sous les tuiles, « Pas de relevé avant
+  juin 2025. »). Les mm sont au dixième (des mm entiers sur la maquette,
+  d'après son exemple inventé). « Sans compter … aux mm inconnus » n'y
+  figurait pas.
+- **Rien de dupliqué** : les arrosages faits d'une période se lisent dans
+  `src/donnees/arrosages-faits.ts` (avant, dans `src/donnees/exports.ts`),
+  pour le tableur des arrosages et pour le bilan ; les m³ lus sur une
+  période et les relevés qui la bornent se comptent dans
+  `consommationDeLaPeriode` (`src/metier/consommation.ts`), que les totaux
+  par année de l'onglet Compteurs prennent désormais aussi (même règle,
+  mêmes mots, totaux inchangés) ; la surface d'une zone se lit par
+  `surfaceDe` (`src/metier/reglages.ts`), comme le mm/h ; le litre par m³
+  vient de `src/metier/compteurs.ts`. Les règles du bilan sont dans
+  `src/metier/bilan.ts`.

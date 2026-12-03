@@ -43,7 +43,7 @@ export type Releve = {
 export type ReleveRange = { id: string; releve: Releve };
 
 /** Un index se lit au litre près : trois décimales de m³. */
-const LITRES_PAR_M3 = 1000;
+export const LITRES_PAR_M3 = 1000;
 /** Écart toléré sur un index lu en m³ et ramené en litres (calcul en virgule flottante), bien sous le litre. */
 const TOLERANCE_LITRES = 1e-3;
 /** Huit chiffres avant la virgule au plus, au litre près (bon sens, pas agronomie, comme D-013). */

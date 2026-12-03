@@ -163,6 +163,13 @@ source détaillée commit par commit.
   début du fichier avant de le télécharger. Depuis les réglages
   (« Fichiers et tableurs »), l'onglet Compteurs et l'historique des
   précipitations.
+- **Bilan de saison** (#22, D-029) : une page ouverte depuis la Semaine,
+  sur la saison en cours, l'année précédente ou les 12 derniers mois :
+  les m³ estimés des arrosages (mm × surface de la zone) et, à côté, sans
+  rapprochement, les m³ lus aux deux compteurs ; puis les mm et les m³
+  estimés de chaque zone, par façon d'arroser, « — » quand la surface
+  manque. « Exporter le bilan en tableur » en fait un fichier `.csv`,
+  avec les zones puis les compteurs.
 
 ### Corrigé
 

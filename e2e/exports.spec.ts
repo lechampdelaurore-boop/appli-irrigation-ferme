@@ -1,7 +1,7 @@
-import { readFile } from 'node:fs/promises';
-import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
+import type { APIRequestContext, TestInfo } from '@playwright/test';
 import { EXEMPLEVILLE, MAINTENANT, simulerOpenMeteo } from './open-meteo.ts';
-import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, surTelephone, test, textesTropPetits } from './outils.ts';
+import { debordement, expect, ouvrir, surTelephone, test } from './outils.ts';
+import { feuille, feuilleLisible, lignesDuFichier, surLeServeur as poser, telecharger, type Donnee } from './tableur.ts';
 
 /**
  * Les exports en tableur (cahier des charges, § 4.9 ; maquette version 17,
@@ -14,17 +14,12 @@ import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, surTelepho
  * le mardi 1er décembre 2026 à 14 h 05, Open-Meteo est simulé.
  */
 
-/** L'ordinateur, sur le serveur : un identifiant d'appareil inventé. */
-const ORDINATEUR = 'a9e3d0c4-5b6f-4e1a-8c2d-3f4e5a6b7c8d';
-const UNE_HEURE_MS = 3_600_000;
-const MARQUE_UTF8 = '﻿';
-
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(MAINTENANT);
 });
 
 /** Les données de la semaine du 30 novembre, et des relevés et des pluies d'avant. */
-const DONNEES: { collection: string; id: string; valeur: unknown }[] = [
+const DONNEES: Donnee[] = [
   { collection: 'reglages', id: 'mm-par-heure.aspersion.blocs', valeur: 6 },
   { collection: 'reglages', id: 'mm-par-heure.goutte-a-goutte', valeur: 4 },
   { collection: 'reglages', id: 'meteo.commune', valeur: EXEMPLEVILLE },
@@ -47,41 +42,7 @@ const DONNEES: { collection: string; id: string; valeur: unknown }[] = [
 ];
 
 /** Les données, déjà sur le serveur à l'ouverture de l'appli. */
-async function surLeServeur(request: APIRequestContext, info: TestInfo) {
-  const envoi = await request.post('/api/synchro/envoyer', {
-    headers: { 'X-Essai-Ferme': fermeDEssai(info) },
-    data: { lignes: DONNEES.map((ligne) => ({ ...ligne, efface: false, modifieLe: MAINTENANT.getTime() - UNE_HEURE_MS, appareil: ORDINATEUR, appareilNom: 'ordinateur' })) },
-  });
-  expect(await envoi.json()).toEqual({ refus: [], invalides: [] });
-}
-
-const feuille = (page: Page) => page.getByRole('dialog');
-
-/** Télécharge le fichier de la feuille ouverte ; rend son nom et son contenu, octet par octet. */
-async function telecharger(page: Page): Promise<{ nom: string; octets: Buffer }> {
-  const telechargement = page.waitForEvent('download');
-  await feuille(page).getByRole('button', { name: 'Télécharger le fichier' }).click();
-  const fichier = await telechargement;
-  return { nom: fichier.suggestedFilename(), octets: await readFile(await fichier.path()) };
-}
-
-/** Le texte d'un fichier tableur : la marque UTF-8 au début, des fins de ligne CR LF. */
-function lignesDuFichier(octets: Buffer): string[] {
-  expect([...octets.subarray(0, 3)], 'la marque UTF-8').toEqual([0xef, 0xbb, 0xbf]);
-  const texte = octets.toString('utf8');
-  expect(texte.startsWith(MARQUE_UTF8)).toBe(true);
-  expect(texte.endsWith('\r\n')).toBe(true);
-  expect(texte.slice(1, -2).split('\r\n').every((l) => !l.includes('\n')), 'chaque ligne finit par CR LF').toBe(true);
-  return texte.slice(1, -2).split('\r\n');
-}
-
-/** Sur le téléphone, la feuille ouverte tient dans l'écran, lisible et touchable (§ 7 bis). */
-async function feuilleLisible(page: Page) {
-  if (!surTelephone()) return;
-  expect(await debordement(page)).toBe(0);
-  expect(await textesTropPetits(page)).toEqual([]);
-  expect(await ciblesTropPetites(page)).toEqual([]);
-}
+const surLeServeur = (request: APIRequestContext, info: TestInfo) => poser(request, info, DONNEES);
 
 test('les arrosages faits, depuis les réglages : la saison en cours, le début du fichier, puis le fichier', async ({ page, request }, info) => {
   await surLeServeur(request, info);

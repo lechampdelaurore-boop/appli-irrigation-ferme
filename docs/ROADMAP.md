@@ -26,7 +26,7 @@ porteur ; tout écart se demande avant de commencer.
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
-| 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; à venir : le bilan de saison et son export, puis le rappel d'export | Opus 5.5 · Max |
+| 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; à venir : le rappel d'export | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
 Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
@@ -78,7 +78,7 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
-   tableur ; puis le bilan de saison et son export ; puis le rappel
+   tableur ; #22, le bilan de saison et son export ; puis le rappel
    d'export, une fois par mois.
 9. **Étape 10** (recette finale).
 
@@ -419,9 +419,20 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   note qui commence comme une formule est précédée d'une apostrophe. Les
   règles sont dans `src/metier/tableur.ts`, `src/metier/exports.ts` et
   `src/metier/arrosages-faits.ts`.
-- **Reste** : le bilan de saison et son export (PR 2) ; le rappel
-  d'export (PR 3) ; l'essai sur le téléphone de François, une fois
-  l'appli en ligne.
+- **Fait (#22, D-029)** : le bilan de saison et son export. Une page
+  ouverte depuis la Semaine, en pleine page, sur trois périodes (la
+  saison en cours au départ, l'année précédente, les 12 derniers mois) :
+  les m³ estimés des arrosages (mm × surface de la zone, au m³ près,
+  « — » quand aucune surface n'est connue) et, à côté, jamais rapprochés,
+  les m³ lus aux deux compteurs, comptés comme le graphique de l'onglet
+  Compteurs (D-019), avec les relevés qui bornent le total ou pourquoi
+  « — » ; puis une ligne par zone et par façon (aspersion d'abord) :
+  surface, mm des arrosages faits comptés comme le tableur des arrosages,
+  m³ estimés, arrosages aux mm inconnus signalés. Son tableur, sur la
+  période de la page : les zones, puis les compteurs. Les règles sont
+  dans `src/metier/bilan.ts`.
+- **Reste** : le rappel d'export (PR 3) ; l'essai sur le téléphone de
+  François, une fois l'appli en ligne.
 
 ### Étape 10 — Recette finale ⬜
 

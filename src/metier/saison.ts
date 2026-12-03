@@ -3,8 +3,9 @@
  * « Saison 2026 (depuis le 1er avril) » ; D-028) : elle commence le
  * 1er avril. La saison en cours est celle du dernier 1er avril passé : de
  * janvier à mars, c'est encore celle de l'année d'avant. Elle sert de
- * période de départ aux exports tableur et au bilan de saison.
+ * période de départ aux exports tableur et au bilan de saison (D-029).
  */
+import { ecrireJourDuMois } from './calendrier.ts';
 
 /** Le jour où commence une saison, mois et jour : le 1er avril. */
 const DEBUT_DE_SAISON_MOIS_JOUR = '04-01';
@@ -23,4 +24,10 @@ function debutDeLaSaison(annee: number): string {
 /** La saison en cours, de son 1er avril à aujourd'hui compris. */
 export function saisonEnCours(aujourdHui: string): { du: string; au: string } {
   return { du: debutDeLaSaison(anneeDeLaSaison(aujourdHui)), au: aujourdHui };
+}
+
+/** « Saison 2026 (depuis le 1er avril) » : la saison en cours, nommée comme dans la maquette. */
+export function nomDeLaSaisonEnCours(aujourdHui: string): string {
+  const annee = anneeDeLaSaison(aujourdHui);
+  return `Saison ${annee} (depuis le ${ecrireJourDuMois(`${debutDeLaSaison(annee)}T00:00`)})`;
 }
