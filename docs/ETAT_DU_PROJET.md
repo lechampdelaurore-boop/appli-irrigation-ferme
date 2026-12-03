@@ -21,8 +21,9 @@ projet la met à jour.
   base du serveur déclarée pour le premier déploiement (#25) et
   l'identifiant du compte Cloudflare lu dans un secret (#26), puis le
   contrat de l'appli rangé dans `docs/` (D-034), puis les notifications
-  des alertes météo, même appli fermée, avec les heures de silence (#28).
-  **Aucun secret.**
+  des alertes météo, même appli fermée, avec les heures de silence (#28),
+  puis la vérification par le serveur lui-même du jeton de la connexion
+  par code (#29, D-036). **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
@@ -40,16 +41,19 @@ projet la met à jour.
   appli fermée, et les heures de silence (#28, D-035), sans second Worker
   ni tâche planifiée : la base de la ferme lance elle-même la veille, à
   son réveil, toutes les 5 minutes. **Le rappel du soir et la pastille
-  « notification envoyée » sont en cours** (dernière PR de l'étape 8).
+  « notification envoyée »** (dernière PR de l'étape 8) viennent après le
+  correctif du serveur (#29, D-036) et le nouveau dessin du bouton des
+  réglages, demandé par le porteur après son essai.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
-  base de la ferme. **La connexion par code (Cloudflare Access) et le
-  secret `CLOUDFLARE_ACCOUNT_ID` sont posés par le porteur** (le 3
-  décembre vers 21 h, heure de Paris ; la variable du même nom est
-  supprimée) : **non vérifié par l'assistant**, qui n'a accès ni à
-  Cloudflare ni à l'API des secrets, et ne peut pas joindre le site ; c'est
-  ce que le fil de l'étape 8 a constaté. Le journal du premier déploiement
+  base de la ferme. **La connexion par code (Cloudflare Access) est posée
+  par le porteur** (le 3 décembre vers 21 h, heure de Paris) **et
+  constatée à son essai du soir** : en navigation privée, l'adresse
+  demande le code ; connecté, l'appli s'ouvre. Le secret
+  `CLOUDFLARE_ACCOUNT_ID` est posé aussi, la variable du même nom
+  supprimée : **non vérifié par l'assistant**, qui n'a pas accès à l'API
+  des secrets et ne peut pas joindre le site. Le journal du premier déploiement
   montrait l'identifiant du compte (variable de dépôt, que GitHub ne
   masque pas) ; il a été effacé avec l'accord du porteur (ses journaux
   répondent « introuvable » à l'API), et le déploiement qui suit #26 est
@@ -57,7 +61,20 @@ projet la met à jour.
   Son journal a été relu par l'assistant (API des journaux de GitHub, le
   3 décembre, sans l'afficher) : l'identifiant du compte y est masqué
   (« *** »). Le déploiement qui suit le rangement du contrat (#27) est vert
-  aussi (3 décembre, 21 h 24 heure de Paris).
+  aussi (3 décembre, 21 h 24 heure de Paris), comme celui qui suit les
+  notifications (#28 ; 3 décembre, 21 h 48 heure de Paris).
+- **En ligne, le serveur refusait toute demande de l'appli** (constaté à
+  l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
+  ordinateur : « acces-absent ») : la commune choisie sur le téléphone
+  n'arrivait pas sur l'ordinateur, les notifications ne pouvaient pas
+  s'allumer, et les réglages disaient « Le serveur n'est pas encore en
+  service ». Cloudflare ne transmet pas la parole d'Access (`ctx.access`)
+  à un Worker qui sert aussi les pages de l'appli. **Corrigé par #29
+  (D-036)** : le serveur vérifie lui-même le jeton d'Access, avec deux
+  secrets que **le porteur saisit lui-même** dans les réglages du Worker,
+  `TEAM_DOMAIN` et `POLICY_AUD` (type « Secret ») ; tant qu'ils manquent,
+  il répond « accès à régler » et l'appli dit toujours « pas encore en
+  service ». **Non vérifié en ligne.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). **Le contrat est rangé dans le dépôt** :
@@ -94,8 +111,14 @@ projet la met à jour.
   Android 16 par la CI, publiée depuis `main` en pré-version GitHub
   (`passerelle-v0.1.0`, APK téléchargeable depuis le téléphone). Deux façons
   de sonner : l'Horloge (D-004, par défaut) et la passerelle elle-même
-  (secours mis à l'essai). L'appli l'appelle depuis #15 (D-023). **Son
-  essai sur le téléphone du porteur reste à faire : non vérifié.**
+  (secours mis à l'essai). L'appli l'appelle depuis #15 (D-023).
+  **Essayée sur le téléphone du porteur le 3 décembre 2026 au soir** :
+  installée, ses trois autorisations données ; les deux façons de sonner
+  ont marché à chaque fois, téléphone verrouillé, muet et en « Ne pas
+  déranger », sans arrêt seul pendant environ une minute d'écoute ;
+  « Essayer l'alarme dans 1 minute », depuis l'appli en ligne, a marché
+  aussi. **Le porteur garde l'Horloge** (D-037), le réglage par défaut.
+  **L'essai de 10 minutes reste à faire, au champ : non vérifié.**
 - **Squelette applicatif, première partie (#5, étape 3, D-013)** : le cadre
   de la maquette (trois onglets, Météo, Semaine et Compteurs, vides au
   départ avec un « Bientôt ici », Compteurs rempli depuis #10, Météo depuis
@@ -377,7 +400,15 @@ projet la met à jour.
   au départ (de 21 h à 6 h proposé), communes aux deux appareils : rien
   ne part pendant, tout part à la fin. Un toucher ouvre la page Météo.
   Version des règles 9. Le rappel du soir et la pastille « notification
-  envoyée » viennent avec la PR suivante.
+  envoyée » viennent après le correctif du serveur (#29).
+- **Connexion par code vérifiée par le serveur (#29, D-036)** : le serveur
+  vérifie lui-même le jeton que Cloudflare Access joint à chaque demande
+  admise (signé par une clé de l'équipe Access, pour l'application de
+  l'appli, pas périmé), Cloudflare ne lui transmettant pas sa parole en
+  ligne. Deux secrets du Worker, saisis par le porteur : `TEAM_DOMAIN` et
+  `POLICY_AUD`. Sans eux : « accès à régler » ; sans jeton : « accès
+  absent » ; jeton refusé : « accès refusé » ; l'appli dit dans les trois
+  cas « Le serveur n'est pas encore en service ».
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -505,19 +536,25 @@ projet la met à jour.
   des notifications par le vrai service worker dans Chromium ; poids :
   82,8 Ko hors polices) et Lighthouse mobile (performance 100,
   accessibilité 100, sur la page d’accueil).
+  La PR #29 rejoue en local les mêmes contrôles (tests : 581, dont 11
+  nouveaux pour la vérification du jeton de la connexion par code, avec
+  de vraies clés RSA et un faux Access ; parcours navigateur : 208
+  réussis, 12 sautés ; poids : 82,8 Ko hors polices ; l'essai à blanc du
+  déploiement montre toujours la seule liaison de la base) et Lighthouse
+  mobile (performance 100, accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
   injoignable depuis la machine de l'assistant) ; le squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
   (téléchargement et choix du fichier sous Android) ; « Fermer la session »
   avec la vraie connexion par code (page de Cloudflare, retour à la page de
-  connexion, effet sur le module et sur l'autre appareil) ; le serveur chez Cloudflare (la base
-  est créée ; la connexion par code est posée d'après le porteur, mais
-  aucune demande ne l'a encore atteinte d'ici ; `ctx.access` derrière la
-  protection du Worker) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
-  la page et notification échouées écran verrouillé, Horloge depuis Chrome
-  échouée ; la passerelle n'est essayée que sur un téléphone virtuel) ; sur le
-  Samsung, l'Horloge réglée par la passerelle et les économies d'énergie ; la
+  connexion, effet sur le module et sur l'autre appareil) ; le serveur
+  chez Cloudflare avec les deux secrets du porteur (D-036 : la
+  vérification du jeton est essayée avec de vraies clés RSA et un faux
+  Access, jamais avec Access lui-même) ; la vraie alarme sur le téléphone
+  du porteur pendant 10 minutes (essayée le 3 décembre environ une
+  minute, verrouillé, muet, « Ne pas déranger », D-037) et les économies
+  d'énergie du Samsung au long cours ; la
   reprise des alarmes après un redémarrage (règle testée, non essayée sur un
   téléphone) ; l'usage sur le Samsung Galaxy A16 du porteur, dont la saisie
   d'un relevé (clavier numérique, choix de la date et de l'heure, feuille
@@ -532,11 +569,10 @@ projet la met à jour.
   du porteur : l'appui long au doigt, le son, la vibration et l'écran
   maintenu allumé sur le Samsung (les parcours navigateur les simulent),
   l'Horloge réglée à la main, et deux appareils avec le vrai serveur ;
-  l'alarme par la passerelle depuis l'appli (D-023) : Chrome pour Android
-  qui ouvre la passerelle par le lien « intent: » juste après le toucher
-  (sans bloquer ni demander), sa page de secours quand elle manque, l'appli
-  installée sur l'écran d'accueil, l'Horloge du Samsung réglée par la
-  passerelle pour plusieurs minuteurs ensemble, et l'essai des réglages ;
+  l'alarme par la passerelle depuis l'appli (D-023) : sa page de secours
+  quand elle manque, et l'Horloge du Samsung réglée par la passerelle pour
+  plusieurs minuteurs ensemble, au premier vrai départ (l'essai des
+  réglages a marché le 3 décembre, Chrome ouvrant la passerelle, D-037) ;
   le planning de la semaine sur le téléphone du porteur (les pastilles des
   jours et les « − » « + » au doigt, le clavier des mm, la feuille des
   parts), et le déficit de la semaine calculé sur une vraie lecture
@@ -575,22 +611,26 @@ projet la met à jour.
   `CLOUDFLARE_ACCOUNT_ID` est **posé** et la variable supprimée (d'après le
   fil de l'étape 8, non vérifié par l'assistant), et le journal du premier
   déploiement est effacé ;
-  (2) **protection par code courriel : posée** (Cloudflare Access sur le
-  Worker, d'après le même fil, non vérifié par l'assistant) ; reste à
-  l'essayer lui-même (code reçu, autre adresse refusée, contrat § 7
-  quater) ; (3) **rendre obligatoires les trois jobs
+  (2) **protection par code courriel : posée**, et constatée à son essai
+  du 3 décembre (en navigation privée, l'adresse demande le code) ; reste
+  à essayer qu'une autre adresse est refusée (contrat § 7 quater) ;
+  **saisir les deux secrets du Worker, `TEAM_DOMAIN` et `POLICY_AUD`**,
+  en type « Secret » (D-036), puis vérifier que la commune choisie sur le
+  téléphone arrive sur l'ordinateur ; (3) **rendre obligatoires les trois jobs
   verts dans la protection de `main`** (Settings, Rules, jeu de règles
   `protection-main` : « Require status checks to pass », avec
   « Application », « Parcours navigateur » et « Vitesse (Lighthouse
   mobile) ») : mon accès GitHub ne peut pas modifier la protection. Tant que
-  ce n'est pas fait, la CI tourne mais ne bloque pas la fusion ; (4) essayer
-  l'appli sur son téléphone : connexion par code, installation, icône
-  « Arrosage », puis choisir sa commune dans les réglages (carte « Météo ») ; (5) **installer la passerelle et faire l'essai de l'alarme**
-  (30 minutes, téléphone seul, guide `appli-simplifiee/passerelle/essai-du-matin.md`),
-  puis dire laquelle des deux façons de sonner il garde ; une fois l'appli
-  en ligne, l'essai se refait depuis l'appli (réglages, « Alarme de fin
-  d'arrosage », « Essayer l'alarme dans 1 minute »), puis avec un vrai
-  départ ; (6) **allumer les notifications sur son téléphone** (#28) :
+  ce n'est pas fait, la CI tourne mais ne bloque pas la fusion ; (4)
+  essayer l'appli sur son téléphone : **fait le 3 décembre au soir**
+  (connexion par code, installation sur l'écran d'accueil, commune
+  choisie sur le téléphone, en attente du serveur) ; (5) **installer la
+  passerelle et faire l'essai de l'alarme** : **fait le 3 décembre au
+  soir**, l'Horloge gardée (D-037), et l'essai depuis l'appli
+  (« Essayer l'alarme dans 1 minute ») a marché ; restent l'essai de
+  10 minutes, au champ, puis un vrai départ ; (6) **allumer les
+  notifications sur son téléphone** (#28), une fois les deux secrets
+  saisis :
   réglages (engrenage), rubrique « Alertes météo », « Recevoir les
   notifications sur ce téléphone », « Autoriser » quand Chrome le
   demande, puis « Envoyer une notification d'essai » ; de même sur
@@ -612,15 +652,15 @@ projet la met à jour.
 | Socle technique (PR #2) | ✅ fusionné ; déployé le 3 décembre 2026 à 20 h 42 (D-033) |
 | Registres (cinq fichiers) | ✅ posés (#1) |
 | Contrat de l'appli (version 3) | ✅ rangé dans `docs/contrat-appli-simplifiee.md` (D-034), avec la liste des écarts constatés ; texte non réécrit |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » ; en ligne, le serveur refusait toute demande : jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
-| Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
+| Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28) ; rappel du soir et pastille « notification envoyée » : en cours ; essai sur le téléphone à faire |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir et pastille « notification envoyée » : à suivre ; essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
-| Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de deux autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié) et de #27 ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) et secret posés par François, non vérifiés par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de trois autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27 et de #28 (21 h 48) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), 🔶 deux secrets à saisir (François) ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -664,4 +704,7 @@ projet la met à jour.
   rangé dans `docs/` avec ses écarts (D-034) ; notifications des alertes
   même appli fermée et heures de silence (#28, D-035), la veille lancée
   par le réveil de la base, faute de place pour une tâche planifiée
-  (5 sur 5 sur le compte, avec le module).
+  (5 sur 5 sur le compte, avec le module), en ligne à 21 h 48 ; essai du
+  porteur sur son téléphone : appli installée, passerelle essayée,
+  l'Horloge gardée (D-037) ; en ligne, le serveur refusait toute demande :
+  il vérifie désormais lui-même le jeton d'Access (#29, D-036).

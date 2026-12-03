@@ -31,8 +31,12 @@ export interface Transport {
 /** Au-delà, un échange est abandonné, comme sans réseau : il sera refait plus tard. */
 const DELAI_MAX_MS = 30 * MILLISECONDES_PAR_SECONDE;
 
-/** Les réponses d'erreur du serveur qui veulent dire « pas encore en service ». */
-const SERVEUR_PAS_PRET = new Set(['base-absente', 'acces-absent']);
+/**
+ * Les réponses d'erreur du serveur qui veulent dire « pas encore en service » :
+ * sa base, ou sa connexion par code (D-036), n'est pas encore réglée, ou mal.
+ * Se reconnecter n'y changerait rien ; les saisies attendent dans l'appareil.
+ */
+const SERVEUR_PAS_PRET = new Set(['base-absente', 'acces-absent', 'acces-a-regler', 'acces-refuse']);
 
 function codeDErreur(corps: unknown): string | null {
   if (typeof corps !== 'object' || corps === null) return null;

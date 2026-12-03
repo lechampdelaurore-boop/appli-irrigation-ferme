@@ -218,10 +218,10 @@ describe('le serveur, adresse par adresse', () => {
     assert.equal((await serveur.repondre(demande('/api/synchro/recevoir', { headers: { 'Sec-Fetch-Site': 'cross-site' } }), env, ACCES)).status, 403);
   });
 
-  it('refuse toute demande qui n’est pas passée par la connexion par code', async () => {
+  it('sans la parole de Cloudflare ni les secrets du porteur pour vérifier le jeton, refuse tout : connexion par code « à régler » (D-036, acces.test.ts)', async () => {
     const { serveur, env, fermes } = serveurDeTest({ horloge: () => MAINTENANT });
-    assert.deepEqual(await lire(await serveur.repondre(envoi({ lignes: [ligne()] }), env, {})), [403, { erreur: 'acces-absent' }]);
-    assert.deepEqual(await lire(await serveur.repondre(demande('/api/synchro/recevoir'), env, {})), [403, { erreur: 'acces-absent' }]);
+    assert.deepEqual(await lire(await serveur.repondre(envoi({ lignes: [ligne()] }), env, {})), [503, { erreur: 'acces-a-regler' }]);
+    assert.deepEqual(await lire(await serveur.repondre(demande('/api/synchro/recevoir'), env, {})), [503, { erreur: 'acces-a-regler' }]);
     assert.deepEqual(fermes.noms(), [], 'la base n’a pas été touchée');
   });
 

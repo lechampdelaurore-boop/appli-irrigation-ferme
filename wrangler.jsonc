@@ -18,6 +18,11 @@
     "run_worker_first": ["/api/*"]
   },
   // Une seule adresse publique : https://appli-irrigation-ferme.<sous-domaine>.workers.dev
+  // La connexion par code (Cloudflare Access) la protège tout entière ; le
+  // serveur vérifie lui-même son jeton (serveur/acces.ts, D-036) avec deux
+  // secrets que le porteur saisit lui-même dans les réglages du Worker,
+  // TEAM_DOMAIN et POLICY_AUD : jamais écrits ici, et un déploiement ne les
+  // efface pas.
   "workers_dev": true,
   "preview_urls": false,
   // Aucun journal des visites : rien à garder, rien à facturer.

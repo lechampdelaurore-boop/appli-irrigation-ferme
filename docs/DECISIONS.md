@@ -1759,3 +1759,101 @@ cadre du contrat § 4.7 et de la maquette version 17.
   moteur local de Cloudflare, `wrangler dev`) ; le service de notification
   de Google (simulé : les essais déchiffrent chaque message comme
   l'appareil) ; la lecture d'Open-Meteo par le serveur en ligne.
+
+## D-036 — La connexion par code vérifiée par le serveur lui-même : le jeton de Cloudflare Access, avec deux secrets que le porteur saisit ; en ligne, le serveur refusait tout
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #29), à la
+demande du porteur du même soir (« ok, donc règle les problèmes »), après
+son essai de l'appli sur son téléphone et son ordinateur, dans le cadre de
+D-005, D-014 et D-032.
+
+- **Ce qui ne marchait pas** : en ligne, le serveur refusait toute demande
+  de l'appli (« acces-absent », constaté le 3 décembre vers 21 h 55, heure
+  de Paris, dans le Chrome de l'ordinateur du porteur, après la connexion
+  par code). La commune choisie sur le téléphone n'arrivait pas sur
+  l'ordinateur, les notifications (#28, D-035) ne pouvaient pas
+  s'allumer, et les réglages disaient « Le serveur n'est pas encore en
+  service ».
+- **Pourquoi** : le serveur attendait la parole de Cloudflare Access,
+  `ctx.access`. Cloudflare ne la donne pas à un Worker qui sert aussi les
+  pages de l'appli, comme celui-ci : « Workers with Static Assets execute
+  behind an internal router Worker. Access still protects the application
+  and its assets. However, the router does not pass `ctx.access` to the
+  user Worker. » (documentation de Cloudflare, « Cloudflare Access »,
+  relue le 3 décembre 2026). D-032 supposait le contraire ; les essais
+  locaux (`wrangler dev`), où Cloudflare remplit `ctx.access`, ne
+  pouvaient pas le montrer. D'après cette documentation, la façon dont la
+  protection a été posée n'y change rien.
+- **Ce qui change** (`serveur/acces.ts`) : le serveur vérifie lui-même le
+  jeton qu'Access joint à chaque demande admise (l'en-tête
+  `Cf-Access-Jwt-Assertion`, sinon le cookie `CF_Authorization`), comme
+  Cloudflare le conseille : signé (RS256) par une clé publique de l'équipe
+  Access, émis par cette équipe, pour l'application de l'appli (son
+  étiquette « AUD »), et pas périmé (une minute de tolérance sur l'horloge
+  d'Access pour son début). Les clés publiques sont lues chez Access
+  (`https://<équipe>.cloudflareaccess.com/cdn-cgi/access/certs`), gardées
+  une heure, relues plus tôt pour une clé inconnue (Access en change de
+  temps en temps), au plus une fois par minute ; si Access ne répond pas,
+  les clés déjà lues servent encore. Un jeton mal formé, trop long ou
+  signé autrement est refusé sans rien lire. Aucun paquet ajouté : la
+  cryptographie standard, la même chez Cloudflare et dans Node. Là où
+  Cloudflare donne `ctx.access` (les essais locaux), sa parole suffit
+  toujours. Un second Worker sans les pages aurait reçu `ctx.access`, mais
+  c'est une création de plus sur Cloudflare, et la vérification du jeton
+  est ce que Cloudflare conseille.
+- **Deux secrets, saisis par le porteur lui-même** : `TEAM_DOMAIN`
+  (l'équipe Access, « https://<équipe>.cloudflareaccess.com ») et
+  `POLICY_AUD` (l'étiquette de l'application), sous les noms que leur
+  donne Cloudflare, dans les réglages du Worker, en type « Secret » (un
+  déploiement efface les variables de type texte saisies dans le tableau
+  de bord, jamais les secrets). Leurs valeurs ne sont écrites ni dans le
+  dépôt ni dans un journal, et l'assistant ne les voit pas. L'équipe
+  s'accepte sous toutes les formes qu'on peut copier (son nom, son
+  domaine, une adresse de ce domaine).
+- **Ce que répond le serveur** : sans les deux secrets, ou mal écrits,
+  « acces-a-regler » (503) ; sans jeton, « acces-absent » (403) ; jeton
+  refusé, « acces-refuse » (403). L'appli dit pour les trois « Le serveur
+  n'est pas encore en service » : se reconnecter n'y changerait rien, et
+  les saisies attendent dans l'appareil le premier échange abouti. Ces
+  mots, sans détail technique (§ 7 quater), suffisent à guider le porteur
+  sans voir ses secrets.
+- **Coût** : une lecture des clés d'Access par heure au plus et par
+  instance du Worker, une vérification de signature par demande (bien
+  moins d'une milliseconde de calcul) : dans le forfait gratuit.
+- **Non vérifié** : le serveur en ligne avec les secrets du porteur, et la
+  synchronisation entre ses deux appareils (l'assistant ne peut pas
+  joindre le site ; les essais signent de vrais jetons avec des clés RSA
+  créées pour l'occasion, et un faux Access sert leurs parties publiques).
+  Le porteur le vérifie dans les réglages de l'appli, carte « Vos
+  données » (attendu : « À jour avec le serveur. » au lieu de « Le
+  serveur n'est pas encore en service »), puis en regardant si la
+  commune choisie sur le téléphone arrive sur l'ordinateur. Taper une
+  adresse `/api/…` dans le navigateur ne montre rien d'utile : le
+  serveur ne répond qu'aux demandes de l'appli elle-même (« origine »).
+
+## D-037 — Sonnerie de fin d'arrosage : le porteur garde l'Horloge du téléphone après son essai
+
+Décision du porteur, le 3 décembre 2026 à 21 h 43 (heure de Paris), après
+son essai sur son téléphone (Samsung Galaxy A16), consignée par
+l'assistant (fil de l'étape 8, PR #29). Elle tranche le choix que D-023
+lui laissait.
+
+- **Le choix** : « A, l'Horloge du téléphone », réglée par la passerelle.
+  C'est déjà le réglage par défaut (D-004, D-023) : rien ne change dans
+  l'appli. La sonnerie de la passerelle reste proposée en secours.
+- **L'essai** (d'après le porteur, compte rendu de l'essai du 3 décembre
+  au soir) : la passerelle installée (le « Bloqueur automatique » de
+  Samsung coupé le temps de l'installation, puis remis, comme le guide le
+  prévoyait), ses trois autorisations données (notifications, écran
+  d'alarme verrouillé, batterie) ; les essais A (l'Horloge) et B (la
+  passerelle) ont sonné à chaque fois, téléphone verrouillé, muet et en
+  « Ne pas déranger », sans s'arrêter seuls pendant environ une minute
+  d'écoute. Depuis les réglages de l'appli en ligne, « Essayer l'alarme
+  dans 1 minute », réglage Horloge : « ça marche » (21 h 45) ; Chrome n'a
+  pas bloqué le lien vers la passerelle, la limite que D-023 laissait non
+  vérifiée.
+- **Reste** : l'essai long, 10 minutes de sonnerie sans arrêt seul
+  (contrat § 8, point 1 ; le téléphone virtuel de la CI l'a tenu, pas
+  encore le vrai), à faire au champ ; un vrai départ d'arrosage depuis
+  l'appli, au premier arrosage ; la version signée par une clé stable
+  (D-012).

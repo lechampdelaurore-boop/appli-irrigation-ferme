@@ -215,6 +215,15 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **Le serveur en ligne accepte les demandes de l'appli** (#29, D-036) :
+  il les refusait toutes, même passées par la connexion par code (« Le
+  serveur n'est pas encore en service » dans les réglages, rien ne
+  passait d'un appareil à l'autre, les notifications ne s'allumaient
+  pas), car Cloudflare ne lui transmet pas la parole de la connexion par
+  code. Il vérifie désormais lui-même le jeton de Cloudflare Access, avec
+  deux secrets que le porteur saisit dans les réglages du Worker ; d'ici
+  là, l'appli dit toujours « pas encore en service ». Trouvé à l'essai du
+  porteur, le 3 décembre 2026 au soir.
 - **L'aspersion d'un tunnel ou d'un bloc fleurs démarre** (#17) : choisir
   T1 à T4 ou un bloc fleurs à l'aspersion dans « Irriguer maintenant »
   cassait l'écran, et rien ne démarrait : l'appli lisait le réglage « Deux
@@ -228,6 +237,12 @@ source détaillée commit par commit.
 
 ### Sécurité
 
+- **Connexion par code vérifiée par le serveur lui-même** (#29, D-036) :
+  chaque demande doit porter un jeton de Cloudflare Access signé par une
+  clé de l'équipe Access, pour l'application de l'appli, et pas périmé ;
+  un jeton mal formé, d'une autre application ou autrement signé est
+  refusé. Les deux secrets (l'équipe et l'étiquette de l'application) sont
+  saisis par le porteur, jamais écrits dans le dépôt.
 - **Notifications chiffrées pour l'appareil seul** (#28, D-035) : chaque
   message est chiffré pour l'appareil qui le reçoit ; le service de
   notification du navigateur le remet sans pouvoir le lire. Le serveur
