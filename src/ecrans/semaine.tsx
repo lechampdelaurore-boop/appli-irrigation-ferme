@@ -9,8 +9,9 @@
  * (src/ecrans/cases.tsx) : aujourd'hui d'abord (src/ecrans/aujourdhui.tsx),
  * puis les jours suivants et les jours passés ; sur l'ordinateur, les sept
  * jours en colonnes. Les arrosages au minuteur sans ligne ce jour-là sont
- * notés sous leur jour, « hors planning ». En bas, « Semaine suivante » ;
- * une semaine à venir encore vierge montre l'aperçu de sa reprise
+ * notés sous leur jour, « hors planning ». En bas, le bouton du bilan de
+ * saison (src/ecrans/bilan.tsx, D-029), puis « Semaine suivante » ; une
+ * semaine à venir encore vierge montre l'aperçu de sa reprise
  * (src/ecrans/semaine-suivante.tsx).
  */
 import { useEffect, useState } from 'preact/hooks';
@@ -218,7 +219,7 @@ function CompteDeLaSemaine({ affichee, aujourdHui, courante }: { affichee: Semai
   );
 }
 
-export function EcranSemaine() {
+export function EcranSemaine({ ouvrirBilan }: { ouvrirBilan: () => void }) {
   const magasin = useMagasin();
   const [decalage, setDecalage] = useState(0);
   const [vue, setVue] = useState<Vue>('toute-la-semaine');
@@ -289,6 +290,10 @@ export function EcranSemaine() {
       ) : (
         <ListeDuPlanning key={`${lundi}.${vue}`} facon={vue} lundi={lundi} planning={planning} moment={moment} aujourdHui={aujourdHui} />
       )}
+      <button type="button" class="bouton contour plein" onClick={ouvrirBilan}>
+        <Icone nom="compteurs" petite />
+        Bilan de la saison : mm et m³ par zone
+      </button>
       {aDesJours(planning) && (
         <CarteSemaineSuivante
           lundi={lundi}

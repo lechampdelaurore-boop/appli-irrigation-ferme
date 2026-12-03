@@ -165,6 +165,12 @@ export function valeurDuReglage(cle: string, lire: (cle: string) => unknown): Va
   return enregistree !== undefined && estReglageValide(cle, enregistree) ? (enregistree as ValeurReglage) : definition.defaut;
 }
 
+/** La surface d'une zone, en m² ; `null` si elle n'est pas renseignée (« — » dans les m³ du bilan, § 4.9). */
+export function surfaceDe(zone: Zone, lire: (cle: string) => unknown): number | null {
+  const valeur = valeurDuReglage(cleSurface(zone), lire);
+  return typeof valeur === 'number' ? valeur : null;
+}
+
 /** Le mm/h qui arrose une zone d'une façon donnée ; `null` s'il est inconnu. */
 export function mmParHeureDe(zone: Zone, facon: Facon, lire: (cle: string) => unknown): number | null {
   const valeur = valeurDuReglage(cleMmParHeure(materielDe(zone, facon)), lire);

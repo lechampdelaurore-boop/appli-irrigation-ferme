@@ -10,6 +10,7 @@ import './appli.css';
 import { useEffect, useState } from 'preact/hooks';
 import { useMagasin } from './donnees/contexte.ts';
 import { FeuilleApresArrosage, MontrerFeuilleContexte, useRetourDeLaPasserelle, type FeuilleDArrosage } from './ecrans/arrosage.tsx';
+import { EcranBilan } from './ecrans/bilan.tsx';
 import { EcranCompteurs } from './ecrans/compteurs.tsx';
 import { SuiviDesFins } from './ecrans/fin-arrosage.tsx';
 import { EcranIrriguer } from './ecrans/irriguer.tsx';
@@ -27,7 +28,7 @@ import { ADRESSES, ONGLETS, useNavigation, type Ecran, type Onglet } from './nav
 const ICONES: Readonly<Record<Onglet, NomIcone>> = { meteo: 'meteo', semaine: 'semaine', compteurs: 'compteurs' };
 
 /** Les écrans en pleine page : leur titre et « Retour » dans la barre du haut, sans les onglets du bas. */
-const PLEINES_PAGES: Partial<Readonly<Record<Ecran, string>>> = { reglages: 'Réglages', irriguer: 'Irriguer maintenant' };
+const PLEINES_PAGES: Partial<Readonly<Record<Ecran, string>>> = { reglages: 'Réglages', irriguer: 'Irriguer maintenant', bilan: 'Bilan de saison' };
 
 /** L'heure qu'il est, remise à jour chaque minute. */
 function useMaintenant(): Date {
@@ -152,10 +153,11 @@ export function Appli() {
             <BandeauConnexion />
             <BandeauRemplacements />
             {ecran === 'meteo' && <EcranMeteo maintenant={maintenant} ouvrirReglages={() => aller('reglages')} ouvrirSemaine={() => aller('semaine')} />}
-            {ecran === 'semaine' && <EcranSemaine />}
+            {ecran === 'semaine' && <EcranSemaine ouvrirBilan={() => aller('bilan')} />}
             {ecran === 'compteurs' && <EcranCompteurs />}
             {ecran === 'reglages' && <EcranReglages />}
             {ecran === 'irriguer' && <EcranIrriguer revenir={revenirSurPlace} />}
+            {ecran === 'bilan' && <EcranBilan maintenant={maintenant} />}
           </main>
         </div>
 

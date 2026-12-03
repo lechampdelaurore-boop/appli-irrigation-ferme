@@ -1,10 +1,10 @@
 /**
  * Les exports en tableur (cahier des charges, § 4.9 ; maquette version 17,
  * « Exporter : … » ; D-028) : un bouton ouvre la feuille d'export, avec la
- * période (au départ, la saison en cours : du 1er avril à aujourd'hui), le
- * début du fichier et « Télécharger le fichier ». Le fichier part avec les
- * téléchargements du navigateur ; la feuille se ferme et le dit sous le
- * bouton.
+ * période (au départ, la saison en cours : du 1er avril à aujourd'hui ; pour
+ * le bilan, celle de la page, D-029), le début du fichier et « Télécharger
+ * le fichier ». Le fichier part avec les téléchargements du navigateur ; la
+ * feuille se ferme et le dit sous le bouton.
  */
 import type { ComponentChildren } from 'preact';
 import { useId, useState } from 'preact/hooks';
@@ -28,18 +28,19 @@ const PRECISIONS: Readonly<Record<SorteDExport, string>> = {
   arrosages: `Une ligne cochée à la main n’a pas d’heure (« ${INCONNU} ») ; sa durée se calcule avec le mm/h des réglages.`,
   releves: 'Le volume de chaque relevé est compté depuis le relevé précédent du même compteur, même s’il est avant la période.',
   pluies: `Prévue, estimée et mesurée restent trois colonnes séparées. La pluie estimée n’est connue que pour les ${JOURS_D_HISTORIQUE} derniers jours (« ${INCONNU} » avant).`,
+  bilan: 'Les m³ estimés (mm × surface) et les m³ lus aux compteurs sont deux tableaux séparés, jamais rapprochés.',
 };
 
-type ProprietesFeuille = { sorte: SorteDExport; fermer: () => void; telecharge: (message: string) => void };
+type ProprietesFeuille = { sorte: SorteDExport; periode?: Etendue; fermer: () => void; telecharge: (message: string) => void };
 
-function FeuilleExport({ sorte, fermer, telecharge }: ProprietesFeuille) {
+function FeuilleExport({ sorte, periode, fermer, telecharge }: ProprietesFeuille) {
   const magasin = useMagasin();
   const meteo = useMeteo();
   const id = useId();
   // L'heure de l'ouverture : la période et le fichier ne bougent pas pendant qu'on les lit.
   const [maintenant] = useState(() => Date.now());
   const aujourdHui = jourEnChiffres(new Date(maintenant));
-  const [choisie, setChoisie] = useState<Etendue>(() => saisonEnCours(aujourdHui));
+  const [choisie, setChoisie] = useState<Etendue>(() => periode ?? saisonEnCours(aujourdHui));
   const etendue = etendueDeLaPeriode('choisie', aujourdHui, null, choisie);
   const tableur = etendue === null ? null : tableurAExporter(magasin, sorte, etendue, maintenant, meteo.lecture);
 
@@ -79,8 +80,10 @@ function FeuilleExport({ sorte, fermer, telecharge }: ProprietesFeuille) {
   );
 }
 
+type ProprietesBouton = { sorte: SorteDExport; classe: string; children: ComponentChildren; /** La période de départ, sinon la saison en cours. */ periode?: Etendue };
+
 /** Le bouton qui ouvre la feuille d'export, et, une fois le fichier téléchargé, ce qu'il est devenu. */
-export function BoutonExport({ sorte, classe, children }: { sorte: SorteDExport; classe: string; children: ComponentChildren }) {
+export function BoutonExport({ sorte, classe, children, periode }: ProprietesBouton) {
   const [ouverte, setOuverte] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const ouvrir = () => {
@@ -101,7 +104,7 @@ export function BoutonExport({ sorte, classe, children }: { sorte: SorteDExport;
           {message}
         </p>
       )}
-      {ouverte && <FeuilleExport sorte={sorte} fermer={() => setOuverte(false)} telecharge={telecharge} />}
+      {ouverte && <FeuilleExport sorte={sorte} periode={periode} fermer={() => setOuverte(false)} telecharge={telecharge} />}
     </>
   );
 }

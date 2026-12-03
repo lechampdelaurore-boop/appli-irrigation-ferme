@@ -2199,3 +2199,21 @@ body:has(.feuille[open]) {
 .rangee-boutons > .statut {
   flex-basis: 100%;
 }
+
+/* ===== Bilan de saison (§ 4.9 ; maquette version 17, « Bilan de saison » ; D-029) ===== */
+.bilan-grille {
+  display: grid;
+  gap: var(--e3);
+}
+
+.bilan-chiffres {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (min-width: 64rem) {
+  .bilan-grille {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

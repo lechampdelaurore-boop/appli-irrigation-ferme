@@ -17,6 +17,7 @@ it('chaque adresse ouvre son écran, avec ou sans barre finale', () => {
   assert.equal(ecranDeLAdresse('/semaine/'), 'semaine');
   assert.equal(ecranDeLAdresse('/compteurs'), 'compteurs');
   assert.equal(ecranDeLAdresse('/reglages'), 'reglages');
+  assert.equal(ecranDeLAdresse('/bilan'), 'bilan');
 });
 
 it('une adresse inconnue ouvre l’accueil', () => {
