@@ -1538,3 +1538,34 @@ D-005, D-011 et D-014.
 - **Le reste ne bouge pas** : l'environnement d'essai garde sa propre base
   locale ; la garde « base absente » reste au serveur, pour une
   configuration qui ne déclarerait pas la base.
+
+## D-033 — L'identifiant du compte Cloudflare passe en secret GitHub ; premier déploiement réussi
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #26), en
+vérifiant le premier déploiement, dans le cadre de D-011 et de la règle
+d'`AGENTS.md` : « aucun identifiant de compte Cloudflare ».
+
+- **Premier déploiement** : le 3 décembre 2026 à 20 h 42 (heure de Paris),
+  à la fusion de #25, le porteur ayant posé son jeton et les variables de
+  dépôt. Le job « Déploiement Cloudflare » est vert ; Wrangler annonce
+  l'adresse workers.dev de l'appli et la liaison de la base, « env.FERME
+  (Ferme) Durable Object » : Cloudflare a créé la base (D-032). Le jeton du
+  porteur a suffi à créer le Worker : le doute de D-032 sur ses droits est
+  levé. La connexion par code (Cloudflare Access) reste à poser par le
+  porteur ; d'ici là, le serveur refuse toute demande. Non vérifié par
+  l'assistant : le site lui-même, dont l'adresse est injoignable depuis sa
+  machine.
+- **Ce qui a fui** : GitHub écrit l'environnement de chaque pas en tête de
+  son journal, public sur ce dépôt, et n'y masque que les secrets. Comme
+  `CLOUDFLARE_ACCOUNT_ID` venait d'une variable de dépôt (D-011),
+  l'identifiant du compte figure en clair dans le journal de ce premier
+  déploiement. Le filtre de `scripts/deployer.sh` ne s'applique qu'à la
+  sortie de Wrangler, écrite après.
+- **Ce qui change** : le job lit l'identifiant dans un secret
+  `CLOUDFLARE_ACCOUNT_ID`, que le porteur crée avec la même valeur ; GitHub
+  le masque alors partout, même s'il arrivait par un autre chemin. La
+  variable du même nom ne sert plus que tant que le secret n'est pas posé,
+  pour que le déploiement ne casse pas en attendant ; le porteur la
+  supprime ensuite.
+- **Le journal déjà écrit** : l'effacer est définitif ; l'assistant le
+  propose au porteur et ne le fait qu'avec son accord.

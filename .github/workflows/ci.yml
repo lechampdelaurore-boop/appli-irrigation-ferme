@@ -128,8 +128,8 @@ jobs:
     # Uniquement sur main, contrôles verts, et si le porteur a activé le
     # déploiement : variable de dépôt CLOUDFLARE_DEPLOY = true, une fois posés
     # le secret CLOUDFLARE_API_TOKEN (jeton personnalisé : Workers Scripts en
-    # édition et Account Settings en lecture, rien d'autre, D-011) et la
-    # variable CLOUDFLARE_ACCOUNT_ID.
+    # édition et Account Settings en lecture, rien d'autre, D-011) et le
+    # secret CLOUDFLARE_ACCOUNT_ID (D-033).
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -139,7 +139,12 @@ jobs:
     env:
       CI: 1
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # GitHub écrit l'environnement de chaque pas en tête de son journal,
+      # public sur ce dépôt, et n'y masque que les secrets : l'identifiant du
+      # compte vient donc d'un secret (D-033). La variable de dépôt du même
+      # nom, celle du premier déploiement, ne sert que tant que le secret
+      # n'est pas posé.
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7

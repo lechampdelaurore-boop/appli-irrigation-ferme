@@ -18,9 +18,9 @@ porteur ; tout écart se demande avant de commencer.
 
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
-| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; déploiement en attente du jeton Cloudflare ; protection par code et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code, secret de l'identifiant du compte et contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée, créée par Cloudflare au premier déploiement (#25, D-032) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
@@ -34,8 +34,10 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 ## 2. Ordre d'exécution
 
 1. **Étape 1** (socle) : fusionnée (#2), journal du déploiement filtré (#3) ;
-   reste le jeton Cloudflare, la protection par code et les contrôles
-   obligatoires dans la protection de `main` (actions de François).
+   premier déploiement réussi le 3 décembre 2026 à 20 h 42, l'identifiant
+   du compte lu dans un secret (#26, D-033) ; reste la protection par code,
+   le secret de l'identifiant du compte et les contrôles obligatoires dans
+   la protection de `main` (actions de François).
 2. **Étape 2** (passerelle Android), **en parallèle** de l'étape 1 : elle est
    indépendante du site et porte le principal risque (l'alarme). Prototype
    fusionné (#4), APK publié en pré-version GitHub ; reste l'essai sur le
@@ -49,9 +51,9 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
    l'appareil ; #6 : serveur et synchronisation ; #7 : ouverture sans
    réseau ; #8 : export et import d'un fichier ; #9 : « Fermer la
-   session »). Son code est fini. La base du serveur est déclarée pour
-   être créée au premier déploiement, sur le « vas-y » du porteur du
-   3 décembre 2026 (#25, D-032). La reprise du matériel et le stockage des
+   session »). Son code est fini. La base du serveur est déclarée, sur le
+   « vas-y » du porteur du 3 décembre 2026 (#25, D-032), et créée au
+   premier déploiement, le même soir (D-033). La reprise du matériel et le stockage des
    sauvegardes attendent le « vas-y » exprès du porteur : le code qui s'en
    sert est préparé sans rien créer sur Cloudflare.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
@@ -95,7 +97,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 
 ## 3. Détail des étapes
 
-### Étape 1 — Socle technique 🟡 fusionné (#2), déploiement en attente
+### Étape 1 — Socle technique 🟡 fusionné (#2), déployé le 3 décembre 2026
 
 - **Contenu** : outillage (gestionnaire de paquets, TypeScript, lint, tests),
   CI GitHub Actions gratuite, hébergement sur le compte Cloudflare du porteur
@@ -109,11 +111,15 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   `ETAT_DU_PROJET.md`.
 - **État** : PR #2 fusionnée le 1er décembre 2026 (`9afb14c`) ; trois jobs :
   « Application », « Parcours navigateur », « Vitesse (Lighthouse mobile) ».
-  Journal du déploiement filtré, erreur en annotation (#3, D-011). Reste
-  (François) : jeton personnalisé, variables `CLOUDFLARE_ACCOUNT_ID` et
-  `CLOUDFLARE_DEPLOY` ; protection par code (Cloudflare Access sur l'adresse
-  workers.dev) ; jobs obligatoires dans la protection de `main`, décision
-  correspondante à consigner ; essai d'installation sur son téléphone.
+  Journal du déploiement filtré, erreur en annotation (#3, D-011). Premier
+  déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25, avec
+  le jeton du porteur ; l'identifiant du compte, montré en clair par GitHub
+  en tête du journal public, est désormais lu dans un secret (#26, D-033).
+  Reste (François) : protection par code (Cloudflare Access sur l'adresse
+  workers.dev), dès maintenant ; secret `CLOUDFLARE_ACCOUNT_ID` à créer,
+  puis la variable du même nom à supprimer ; jobs obligatoires dans la
+  protection de `main`, décision correspondante à consigner ; essai
+  d'installation sur son téléphone.
 - **Hors périmètre** : toute fonction métier. Le fil du socle touche
   `package.json` et les fichiers de configuration ; les PR de registres les
   évitent.
@@ -191,9 +197,9 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   l'appareil. À vérifier une fois la connexion par code posée.
 - **Fait (#25, D-032)**, sur le « vas-y » du porteur du 3 décembre 2026
   (20 h 16) : la liaison `FERME` et sa migration passent au niveau principal
-  de `wrangler.jsonc` ; Cloudflare crée la base au premier déploiement, qui
-  attend toujours le jeton. Sans la connexion par code, le serveur refuse
-  toute demande.
+  de `wrangler.jsonc` ; Cloudflare a créé la base au premier déploiement,
+  le 3 décembre 2026 à 20 h 42 (D-033). Sans la connexion par code, le
+  serveur refuse toute demande.
 - **Reste, sur 🔶 « vas-y » exprès** : reprise du matériel et des mm/h
   depuis le module, stockage des sauvegardes automatiques.
 - **Arrivent avec leur étape** : le bouton « Irriguer maintenant » (étape 6)

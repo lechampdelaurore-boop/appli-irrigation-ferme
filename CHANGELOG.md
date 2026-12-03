@@ -211,6 +211,13 @@ source détaillée commit par commit.
 
 ### Sécurité
 
+- **Identifiant du compte Cloudflare masqué dans tout le journal du
+  déploiement** (#26, D-033) : GitHub écrit l'environnement de chaque pas en
+  tête du journal public et n'y masque que les secrets ; le job lit donc
+  l'identifiant du compte dans un secret, que le porteur crée (la variable
+  du même nom ne sert plus qu'en attendant). Trouvé au premier déploiement,
+  le 3 décembre 2026 à 20 h 42, réussi à la fusion de #25 : l'appli est en
+  ligne et la base de la ferme créée.
 - **Exports sans formule** (#21, D-028) : dans les fichiers tableur, une
   note qui commence comme une formule (« = », « + », « - », « @ ») est
   précédée d'une apostrophe, pour que le tableur ne l'exécute jamais.
