@@ -23,7 +23,8 @@ projet la met à jour.
   contrat de l'appli rangé dans `docs/` (D-034), puis les notifications
   des alertes météo, même appli fermée, avec les heures de silence (#28),
   puis la vérification par le serveur lui-même du jeton de la connexion
-  par code (#29, D-036). **Aucun secret.**
+  par code (#29, D-036), puis le bouton des réglages redessiné, trois
+  curseurs au lieu de la roue dentée (#30, D-038). **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
@@ -41,9 +42,10 @@ projet la met à jour.
   appli fermée, et les heures de silence (#28, D-035), sans second Worker
   ni tâche planifiée : la base de la ferme lance elle-même la veille, à
   son réveil, toutes les 5 minutes. **Le rappel du soir et la pastille
-  « notification envoyée »** (dernière PR de l'étape 8) viennent après le
-  correctif du serveur (#29, D-036) et le nouveau dessin du bouton des
-  réglages, demandé par le porteur après son essai.
+  « notification envoyée »** (dernière PR de l'étape 8) viennent
+  ensuite, après le correctif du serveur (#29, D-036) et le nouveau
+  dessin du bouton des réglages (#30, D-038), demandé par le porteur
+  après son essai.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
@@ -123,7 +125,7 @@ projet la met à jour.
   de la maquette (trois onglets, Météo, Semaine et Compteurs, vides au
   départ avec un « Bientôt ici », Compteurs rempli depuis #10, Météo depuis
   #12 ; les réglages
-  derrière l'engrenage), les 31 zones
+  derrière l'engrenage, trois curseurs depuis #30, D-038), les 31 zones
   et leurs surfaces du plan 2026, les mm/h et doses habituelles par matériel
   (inconnus, écrits « — », tant que la reprise du module n'est pas faite),
   « Deux lignes dans un bloc ». Les saisies sont vérifiées, gardées dans
@@ -630,9 +632,9 @@ projet la met à jour.
   (« Essayer l'alarme dans 1 minute ») a marché ; restent l'essai de
   10 minutes, au champ, puis un vrai départ ; (6) **allumer les
   notifications sur son téléphone** (#28), une fois les deux secrets
-  saisis :
-  réglages (engrenage), rubrique « Alertes météo », « Recevoir les
-  notifications sur ce téléphone », « Autoriser » quand Chrome le
+  saisis : réglages (le bouton à trois curseurs), rubrique « Alertes
+  météo », « Recevoir les notifications sur ce téléphone », « Autoriser »
+  quand Chrome le
   demande, puis « Envoyer une notification d'essai » ; de même sur
   l'ordinateur s'il le veut. Rien à saisir.
 - **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel

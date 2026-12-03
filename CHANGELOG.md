@@ -213,6 +213,13 @@ source détaillée commit par commit.
   facultatives, éteintes au départ (de 21 h à 6 h proposé), communes aux
   deux appareils : rien ne part pendant, tout part à la fin.
 
+### Modifié
+
+- **Bouton des réglages redessiné** (#30, D-038) : trois curseurs au lieu
+  de la roue dentée, dans la barre du haut du téléphone, dans le menu de
+  l'ordinateur et dans « Choisir la commune » ; choix du porteur après son
+  essai.
+
 ### Corrigé
 
 - **Le serveur en ligne accepte les demandes de l'appli** (#29, D-036) :

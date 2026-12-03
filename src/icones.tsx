@@ -16,11 +16,16 @@ const TRACES = {
       <path d="M12 17l4-6" />
     </>
   ),
+  // Trois curseurs (piste 2, choisie par le porteur le 3 décembre 2026, D-038), au trait de 2 comme sa
+  // maquette. Les traits s'arrêtent au milieu du cercle des pastilles, qui les cache : vides, elles
+  // prennent la couleur du fond, quel qu'il soit (barre du haut, menu, bouton vert, survol).
   reglages: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5l1.3 2.3 2.6.5.9 2.5 2.3 1.3-.5 2.6 1.4 2.3-1.9 1.9-.2 2.6-2.5.9-1.5 2.1-2.6-.7-2.6.7-1.5-2.1-2.5-.9-.2-2.6-1.9-1.9 1.4-2.3-.5-2.6 2.3-1.3.9-2.5 2.6-.5z" />
-    </>
+    <g stroke-width="2">
+      <path d="M4 6.5h2.4M11.6 6.5H20M4 12h8.9M18.1 12H20M4 17.5h1.4M10.6 17.5H20" />
+      <circle cx="9" cy="6.5" r="2.6" />
+      <circle cx="15.5" cy="12" r="2.6" />
+      <circle cx="8" cy="17.5" r="2.6" />
+    </g>
   ),
   retour: <path d="M15 5l-7 7 7 7" />,
   ouvrir: <path d="M9 5l7 7-7 7" />,
