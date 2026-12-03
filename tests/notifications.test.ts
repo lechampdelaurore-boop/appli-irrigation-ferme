@@ -215,7 +215,7 @@ describe('les adresses du serveur pour les notifications (D-035)', () => {
     const { serveur, env, fermes } = serveurDeTest({ horloge: () => MAINTENANT });
     const { abonnement } = await abonnementDuNavigateur();
     assert.deepEqual(await lire(await serveur.repondre(poster('/api/notifications/abonnement', { abonnement }, { 'Sec-Fetch-Site': 'cross-site' }), env, ACCES)), [403, { erreur: 'origine' }]);
-    assert.deepEqual(await lire(await serveur.repondre(poster('/api/notifications/abonnement', { abonnement }), env, {})), [403, { erreur: 'acces-absent' }]);
+    assert.deepEqual(await lire(await serveur.repondre(poster('/api/notifications/abonnement', { abonnement }), env, {})), [503, { erreur: 'acces-a-regler' }]);
     assert.deepEqual(await lire(await serveur.repondre(new Request(new URL('/api/notifications/abonnement', ADRESSE)), env, ACCES)), [405, { erreur: 'methode' }]);
     assert.deepEqual(fermes.noms(), [], 'la base n’a pas été touchée');
   });

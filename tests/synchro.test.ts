@@ -339,6 +339,9 @@ describe('le transport', () => {
     assert.equal(await raison(new Response('<html>Connexion</html>', { status: 401 })), 'connexion');
     assert.equal(await raison(Response.json({ erreur: 'base-absente' }, { status: 503 })), 'serveur-absent');
     assert.equal(await raison(Response.json({ erreur: 'acces-absent' }, { status: 403 })), 'serveur-absent');
+    // Connexion par code pas encore (ou mal) réglée côté serveur (D-036) : se reconnecter n'y changerait rien.
+    assert.equal(await raison(Response.json({ erreur: 'acces-a-regler' }, { status: 503 })), 'serveur-absent');
+    assert.equal(await raison(Response.json({ erreur: 'acces-refuse' }, { status: 403 })), 'serveur-absent');
     assert.equal(await raison(Response.json({ erreur: 'trop-de-demandes' }, { status: 429 })), 'erreur');
     assert.equal(await raison(Response.json({ erreur: 'origine' }, { status: 403 })), 'erreur');
     assert.equal(await raison(new Response('', { status: 502 })), 'erreur');

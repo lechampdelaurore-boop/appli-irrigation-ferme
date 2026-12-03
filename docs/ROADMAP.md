@@ -18,14 +18,14 @@ porteur ; tout écart se demande avant de commencer.
 
 | Étape | Contenu | État | Modèle · effort |
 | --- | --- | --- | --- |
-| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code et secret de l'identifiant du compte posés par François (non vérifiés par l'assistant) ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
-| 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; 🔶 essai sur le téléphone de François à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code posée par François et constatée à son essai du 3 décembre ; le serveur vérifie lui-même le jeton de la connexion par code (#29, D-036) : 🔶 deux secrets du Worker à saisir (François) ; secret de l'identifiant du compte posé par François (non vérifié par l'assistant) ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
+| 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; essayé sur le téléphone de François le 3 décembre 2026 (les deux façons de sonner, verrouillé, muet, « Ne pas déranger », environ une minute), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes à faire au champ (François) ; version signée à faire | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; en ligne, le serveur refusait toute demande : il vérifie désormais lui-même le jeton de la connexion par code (#29, D-036), deux secrets à saisir par François ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
-| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
+| 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François le 3 décembre 2026, l'Horloge gardée (D-037) ; reste un vrai départ d'arrosage, au premier arrosage | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035) ; rappel du soir et pastille « notification envoyée » : en cours | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035), en ligne le 3 décembre 2026 à 21 h 48, inopérantes tant que le serveur refusait toute demande (corrigé par #29, D-036) ; rappel du soir et pastille « notification envoyée » : à suivre | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -35,26 +35,30 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 
 1. **Étape 1** (socle) : fusionnée (#2), journal du déploiement filtré (#3) ;
    premier déploiement réussi le 3 décembre 2026 à 20 h 42, l'identifiant
-   du compte lu dans un secret (#26, D-033) ; la protection par code et le
-   secret de l'identifiant du compte sont posés par François (non vérifiés
-   par l'assistant) ; reste les contrôles obligatoires dans la protection de
-   `main` (action de François).
+   du compte lu dans un secret (#26, D-033) ; la protection par code est
+   posée par François et constatée à son essai du 3 décembre ; le serveur
+   vérifie lui-même son jeton (#29, D-036), avec deux secrets que François
+   saisit ; le secret de l'identifiant du compte est posé par François (non
+   vérifié par l'assistant) ; reste les contrôles obligatoires dans la
+   protection de `main` (action de François).
 2. **Étape 2** (passerelle Android), **en parallèle** de l'étape 1 : elle est
    indépendante du site et porte le principal risque (l'alarme). Prototype
-   fusionné (#4), APK publié en pré-version GitHub ; reste l'essai sur le
-   téléphone de François, qui départage aussi l'Horloge (D-004) et la sonnerie
-   de la passerelle, puis la version signée par une clé stable (D-012). Ce
-   résultat devait se juger avant d'aller plus loin sur l'étape 6 ; l'essai
-   n'étant pas encore fait, l'étape 6 a été codée en gardant les deux
-   façons de sonner (D-022, D-023), et le choix revient à François après
-   son essai.
+   fusionné (#4), APK publié en pré-version GitHub ; essayé sur le
+   téléphone de François le 3 décembre 2026 au soir : les deux façons de
+   sonner ont marché, et François garde l'Horloge (D-037). Restent l'essai
+   de 10 minutes, au champ, puis la version signée par une clé stable
+   (D-012). L'étape 6 avait été codée avant cet essai en gardant les deux
+   façons de sonner (D-022, D-023).
 3. **Étape 3**, après l'étape 1 (elle en dépend) : en cours, par petites PR
    fusionnées une à une (#5 : cadre, réglages, 31 zones, copie dans
    l'appareil ; #6 : serveur et synchronisation ; #7 : ouverture sans
    réseau ; #8 : export et import d'un fichier ; #9 : « Fermer la
    session »). Son code est fini. La base du serveur est déclarée, sur le
    « vas-y » du porteur du 3 décembre 2026 (#25, D-032), et créée au
-   premier déploiement, le même soir (D-033). La reprise du matériel et le stockage des
+   premier déploiement, le même soir (D-033). En ligne, le serveur
+   refusait toute demande : il vérifie désormais lui-même le jeton de la
+   connexion par code (#29, D-036), avec deux secrets que François saisit.
+   La reprise du matériel et le stockage des
    sauvegardes attendent le « vas-y » exprès du porteur : le code qui s'en
    sert est préparé sans rien créer sur Cloudflare.
 4. **Étapes 4 et 5**, dans cet ordre (compteurs, puis météo), sur le squelette ;
@@ -67,9 +71,10 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 5. **Étape 6** (minuteur et alarme), qui exige la passerelle de l'étape 2 :
    son code est fini, en deux PR fusionnées l'une après l'autre (#14 :
    « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin dans
-   l'appli ; #15 : l'alarme par la passerelle). Reste l'essai sur le
-   téléphone de François. Le soir au programmateur passe à l'étape 7, son
-   rappel à l'étape 8 (D-022).
+   l'appli ; #15 : l'alarme par la passerelle). « Essayer l'alarme dans
+   1 minute » a marché sur le téléphone de François le 3 décembre 2026,
+   l'Horloge gardée (D-037) ; reste un vrai départ d'arrosage. Le soir au
+   programmateur passe à l'étape 7, son rappel à l'étape 8 (D-022).
 6. **Étape 7** (planning), qui consomme le minuteur, la météo et les zones,
    avec le soir au programmateur (D-022) : son code est fini, en quatre PR
    fusionnées l'une après l'autre (D-024) : #16, le planning à remplir ;
@@ -86,7 +91,9 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    3 décembre 2026 (20 h 16), donné avec celui de la base (#25, D-032) :
    #28, les notifications même appli fermée et les heures de silence
    (D-035) ; puis le rappel du soir (D-022) et la pastille « notification
-   envoyée » : en cours.
+   envoyée », après le correctif du serveur (#29, D-036), sans lequel
+   aucune notification ne s'allume en ligne, et le nouveau dessin du
+   bouton des réglages, demandé par François après son essai.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
@@ -118,19 +125,25 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25, avec
   le jeton du porteur ; l'identifiant du compte, montré en clair par GitHub
   en tête du journal public, est désormais lu dans un secret (#26, D-033).
-  Fait par François le 3 décembre 2026 vers 21 h (non vérifié par
-  l'assistant) : protection par code (Cloudflare Access sur l'adresse
-  workers.dev) ; secret `CLOUDFLARE_ACCOUNT_ID` créé, variable du même nom
-  supprimée. Reste (François) : essayer la connexion par code ; jobs
-  obligatoires dans la protection de `main`, décision correspondante à
-  consigner ; essai d'installation sur son téléphone.
+  Fait par François le 3 décembre 2026 vers 21 h : protection par code
+  (Cloudflare Access sur l'adresse workers.dev), constatée à son essai du
+  soir (en navigation privée, l'adresse demande le code ; connecté,
+  l'appli s'ouvre, et s'installe sur l'écran d'accueil du téléphone) ;
+  secret `CLOUDFLARE_ACCOUNT_ID` créé, variable du même nom supprimée (non
+  vérifié par l'assistant). En ligne, Cloudflare ne transmet pas la parole
+  d'Access au serveur, qui refusait donc toute demande : il vérifie
+  désormais lui-même le jeton d'Access (#29, D-036), avec deux secrets du
+  Worker que François saisit (`TEAM_DOMAIN`, `POLICY_AUD`). Reste
+  (François) : ces deux secrets ; essayer qu'une autre adresse
+  électronique est refusée ; jobs obligatoires dans la protection de
+  `main`, décision correspondante à consigner.
 - **Hors périmètre** : toute fonction métier. Le fil du socle touche
   `package.json` et les fichiers de configuration ; les PR de registres les
   évitent.
 - **Attend le porteur** : ses secrets et ses réglages Cloudflare (il les saisit
   lui-même).
 
-### Étape 2 — Passerelle Android 🟡 prototype (#4), essai sur le téléphone à faire
+### Étape 2 — Passerelle Android 🟡 prototype (#4), essayé sur le téléphone (l'Horloge gardée) ; essai de 10 minutes et version signée à faire
 
 - **Contrat** : § 4.2 étage D et § 7 quater. Application Android sans écran,
   installée à la main (APK signé), qui reçoit le lien de l'appli et règle le
@@ -150,11 +163,16 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   téléphone et les essais. CI `passerelle-android.yml` : construction et
   tests, essai sur un téléphone virtuel Android 16, publication de l'APK en
   pré-version GitHub depuis `main`.
-- **Reste** : l'essai sur le Samsung de François (guide
-  `appli-simplifiee/passerelle/essai-du-matin.md` des fichiers du projet de
-  travail) ; son choix entre l'Horloge et la sonnerie de la passerelle, à
-  consigner ; la version signée par une clé stable (D-012). Le lien depuis
-  l'appli web est fait à l'étape 6 (#15, D-023).
+- **Essayé sur le Samsung de François le 3 décembre 2026 au soir (D-037)**
+  (guide `appli-simplifiee/passerelle/essai-du-matin.md` des fichiers du
+  projet de travail) : installée, ses trois autorisations données ; les
+  essais A (l'Horloge) et B (la passerelle) ont sonné à chaque fois,
+  téléphone verrouillé, muet et en « Ne pas déranger », sans s'arrêter
+  seuls pendant environ une minute d'écoute. François garde l'Horloge, le
+  réglage par défaut.
+- **Reste** : l'essai de 10 minutes sans arrêt seul, au champ (recette
+  § 8, point 1) ; la version signée par une clé stable (D-012). Le lien
+  depuis l'appli web est fait à l'étape 6 (#15, D-023).
 - **Repli** tant qu'elle n'existe pas : durée en très gros et « Réglez votre
   Horloge sur 43 min ».
 - **Risque** : l'installation d'un APK et les réglages du téléphone sont des
@@ -204,6 +222,14 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   de `wrangler.jsonc` ; Cloudflare a créé la base au premier déploiement,
   le 3 décembre 2026 à 20 h 42 (D-033). Sans la connexion par code, le
   serveur refuse toute demande.
+- **Corrigé (#29, D-036)** : en ligne, le serveur refusait toute demande,
+  même passée par la connexion par code : Cloudflare ne transmet pas la
+  parole d'Access (`ctx.access`) à un Worker qui sert aussi les pages.
+  Le serveur vérifie désormais lui-même le jeton d'Access
+  (`serveur/acces.ts`), avec deux secrets que François saisit dans les
+  réglages du Worker (`TEAM_DOMAIN`, `POLICY_AUD`) ; d'ici là, il répond
+  « accès à régler » et l'appli dit « Le serveur n'est pas encore en
+  service ». Non vérifié en ligne.
 - **Reste, sur 🔶 « vas-y » exprès** : reprise du matériel et des mm/h
   depuis le module, stockage des sauvegardes automatiques.
 - **Arrivent avec leur étape** : le bouton « Irriguer maintenant » (étape 6)
@@ -267,7 +293,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   Semaine (étape 7), le bandeau des alertes avec l'étape 8, l'export en
   tableur des pluies avec l'étape 9.
 
-### Étape 6 — Minuteur et alarme 🟡 code fini (#14, #15), essai sur le téléphone à faire
+### Étape 6 — Minuteur et alarme 🟡 code fini (#14, #15), essai de l'alarme réussi ; vrai départ à essayer
 
 - Contrat § 4.2 et § 4.2 ter : « Irriguer maintenant », durée = mm ÷
   mm/h, plusieurs minuteurs ensemble, goutte-à-goutte cochés, règle nord/sud
@@ -312,11 +338,14 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   démarrait pas depuis « Irriguer maintenant » (l'appli lisait « Deux
   lignes dans un bloc », réglage propre aux blocs B) ; la règle nord/sud ne
   regarde plus que les blocs à deux moitiés.
-- **Reste** : l'essai sur le téléphone de François (vraie alarme écran
-  verrouillé, appli fermée, sans réseau ; Chrome qui ouvre la passerelle
-  juste après le toucher ; recette du contrat § 8), une fois l'appli en
-  ligne. Le choix final entre l'Horloge et la sonnerie de la passerelle
-  revient à François après son essai.
+- **Essayé le 3 décembre 2026 (D-037)** : sur le téléphone de François,
+  depuis l'appli en ligne, « Essayer l'alarme dans 1 minute », réglage
+  Horloge, a marché ; Chrome a ouvert la passerelle sans rien bloquer.
+  François garde l'Horloge.
+- **Reste** : un vrai départ d'arrosage depuis l'appli, et un arrêt plus
+  tôt, au premier arrosage (pour ne pas noter de faux arrosage dans les
+  données de la ferme) ; l'essai de 10 minutes (étape 2) ; la recette du
+  contrat § 8.
 
 ### Étape 7 — Planning de la semaine 🟡 code fini (#16, #18, #19, #20), essai sur le téléphone à faire
 
@@ -401,7 +430,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le téléphone de François, une fois l'appli en
   ligne.
 
-### Étape 8 — Alertes météo 🟡 dans l'appli (#24), notifications (#28) ; rappel du soir en cours
+### Étape 8 — Alertes météo 🟡 dans l'appli (#24), notifications (#28) ; rappel du soir à suivre
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
@@ -448,11 +477,14 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   Heures de silence facultatives, éteintes au départ, communes aux deux
   appareils. Les règles sont dans `serveur/veille.ts`, `serveur/web-push.ts`
   et `src/metier/notifications.ts`.
+- **En ligne le 3 décembre 2026 à 21 h 48** (#28), mais inopérantes tant
+  que le serveur refusait toute demande : corrigé par #29 (D-036), qui
+  attend deux secrets du Worker à saisir par François.
 - **Reste** : le rappel du soir « Pensez au programmateur ce soir »
   (§ 4.2 bis, éteint par défaut, à l'heure choisie) et la pastille
-  « notification envoyée » des bandeaux, en cours ; l'essai sur le
-  téléphone de François, une fois l'appli en ligne (allumer les
-  notifications, l'essai, puis une vraie alerte).
+  « notification envoyée » des bandeaux, à suivre, après le correctif du
+  serveur ; l'essai sur le téléphone de François, une fois les secrets
+  saisis (allumer les notifications, l'essai, puis une vraie alerte).
 
 ### Étape 9 — Exports et bilan 🟡 code fini (#21, #22, #23), essai sur le téléphone à faire
 
@@ -523,10 +555,13 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - Jeton d'API Cloudflare : posé par François, premier déploiement fait le 3
   décembre 2026 (D-033).
 - Passerelle Android : outillage et signature tranchés (D-012), appel depuis
-  l'appli fait (#15, D-023). Restent l'essai sur le téléphone de François,
-  puis son choix entre l'Horloge (D-004) et la sonnerie de la passerelle
-  (réglage « Alarme de fin d'arrosage »), et la clé stable de la version
-  signée.
+  l'appli fait (#15, D-023), essayée sur le téléphone de François le
+  3 décembre 2026, l'Horloge gardée (D-037). Restent l'essai de
+  10 minutes, au champ, et la clé stable de la version signée.
+- Connexion par code vue du serveur (D-036) : deux secrets du Worker à
+  saisir par François (`TEAM_DOMAIN` et `POLICY_AUD`, type « Secret »),
+  puis vérifier que la commune choisie sur le téléphone arrive sur
+  l'ordinateur.
 - Les jobs de la passerelle ne tournent que si elle change : ne pas les
   ajouter aux contrôles obligatoires de `main`.
 - Le compte Cloudflare est au plafond gratuit des tâches planifiées (5 sur

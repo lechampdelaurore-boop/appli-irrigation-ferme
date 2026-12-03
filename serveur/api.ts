@@ -27,16 +27,17 @@
  *
  * Gardes, dans l'ordre : adresse et méthode connues ; demande faite par
  * l'appli elle-même, pas par un autre site ; passée par la connexion par code
- * (`ctx.access` n'existe que si Cloudflare Access a reconnu la personne) ;
- * base déclarée (en ligne depuis D-032) ; pas plus de
+ * (le jeton de Cloudflare Access, vérifié par le serveur lui-même : acces.ts,
+ * D-036) ; base déclarée (en ligne depuis D-032) ; pas plus de
  * DEMANDES_PAR_MINUTE ; demande bien formée et de taille raisonnable. Les
  * réponses d'erreur ne disent rien de technique (§ 7 quater).
  */
 import { LIGNES_PAR_ECHANGE, PREMIERE_DATE_POSSIBLE } from '../src/donnees/lignes.ts';
 import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
+import { lireLApplicationAccess, VerificateurDAcces, type SecretsDAcces } from './acces.ts';
 import type { ResultatEnvoi, ResultatReception } from './registre.ts';
 import type { BilanDeVeille, OptionsDeVeille, VeilleDEssai } from './veille.ts';
-import { estAdresseDeNotification, lireLAbonnement, type Abonnement } from './web-push.ts';
+import { estAdresseDeNotification, lireLAbonnement, type Abonnement, type Telecharger } from './web-push.ts';
 
 /** La ferme vue du Worker : les méthodes de `Ferme` (ferme.ts), appelées à distance. */
 export interface FermeDistante {
@@ -57,14 +58,20 @@ export interface EspaceDeFermes {
   get(id: unknown): FermeDistante;
 }
 
-export type Env = {
+/** Les secrets de la connexion par code (acces.ts), saisis par le porteur lui-même, s'ajoutent à la configuration. */
+export type Env = SecretsDAcces & {
   /** Déclarée en ligne depuis D-032 ; absente d'une configuration qui ne la déclare pas : le serveur répond alors « base absente ». */
   FERME?: EspaceDeFermes;
   /** « oui » dans l'environnement d'essai local seulement : chaque essai y a sa propre ferme. */
   FERMES_D_ESSAI?: string;
 };
 
-/** Le contexte d'une demande : `access` est rempli par Cloudflare quand la connexion par code l'a admise. */
+/**
+ * Le contexte d'une demande. Cloudflare y met `access` quand la connexion par
+ * code a admis la personne, mais seulement là où il le peut : dans les essais
+ * locaux, pas en ligne pour un Worker qui sert aussi les pages de l'appli
+ * (acces.ts). Sans lui, le serveur vérifie le jeton lui-même.
+ */
 export type Contexte = { readonly access?: unknown };
 
 const ERREURS = {
@@ -72,6 +79,8 @@ const ERREURS = {
   methode: 405,
   origine: 403,
   'acces-absent': 403,
+  'acces-refuse': 403,
+  'acces-a-regler': 503,
   'base-absente': 503,
   'trop-de-demandes': 429,
   format: 415,
@@ -237,11 +246,13 @@ function nomDeLaFerme(requete: Request, env: Env): string {
   return NOM_DE_LA_FERME;
 }
 
-type Options = { horloge?: () => number; demandesParMinute?: number };
+/** `telecharger` : la lecture des clés publiques d'Access (acces.ts) ; un faux dans les essais. */
+type Options = { horloge?: () => number; demandesParMinute?: number; telecharger?: Telecharger };
 
 export function creerServeur(options: Options = {}): { repondre(requete: Request, env: Env, ctx: Contexte): Promise<Response> } {
   const horloge = options.horloge ?? (() => Date.now());
   const plafond = options.demandesParMinute ?? DEMANDES_PAR_MINUTE;
+  const verificateur = new VerificateurDAcces(options.telecharger ?? ((adresse, init) => fetch(adresse, init)), horloge);
   /** La minute en cours de chaque ferme : quand elle a commencé, combien de demandes. */
   const fenetres = new Map<string, { debut: number; nombre: number }>();
 
@@ -255,6 +266,20 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
     return fenetre.nombre <= plafond;
   }
 
+  /**
+   * La connexion par code (D-036) : `null` si la demande est admise. La parole
+   * de Cloudflare suffit là où il la donne (`ctx.access`) ; sinon, le jeton est
+   * vérifié avec les secrets du porteur : sans eux, l'accès est « à régler ».
+   */
+  async function refusDAcces(requete: Request, env: Env, ctx: Contexte): Promise<CodeErreur | null> {
+    if (ctx.access) return null;
+    const application = lireLApplicationAccess(env);
+    if (!application) return 'acces-a-regler';
+    const verdict = await verificateur.verifier(requete, application);
+    if (verdict === 'admise') return null;
+    return verdict === 'sans-jeton' ? 'acces-absent' : 'acces-refuse';
+  }
+
   async function repondre(requete: Request, env: Env, ctx: Contexte): Promise<Response> {
     const adresse = new URL(requete.url);
     const essai = env.FERMES_D_ESSAI === 'oui';
@@ -264,7 +289,8 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
     // Ramène à l'appli ; adresse fixe, rien n'est lu de la demande.
     if (adresse.pathname === '/api/connexion') return new Response(null, { status: 302, headers: { ...ENTETES, Location: '/' } });
     if (!vientDeLAppli(requete, adresse)) return erreur('origine');
-    if (!ctx.access) return erreur('acces-absent');
+    const refus = await refusDAcces(requete, env, ctx);
+    if (refus) return erreur(refus);
     if (!env.FERME) return erreur('base-absente');
     const nom = nomDeLaFerme(requete, env);
     if (!admettre(nom)) return erreur('trop-de-demandes');
