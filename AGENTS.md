@@ -17,7 +17,8 @@ petite application Android qui fait sonner l'alarme (D-004, D-012). Le module
 d'irrigation reste en l'état, en libre service sur son GitHub ; il n'est
 jamais modifié depuis ici. Le cahier des
 charges est `docs/contrat-appli-simplifiee.md` (version 3 du 1er décembre
-2026) : il n'est pas encore rangé dans ce dépôt (voir « Où on en est »).
+2026, rangé dans le dépôt le 3 décembre 2026, D-034 ; les écarts constatés
+depuis y sont listés).
 
 ## Reprise obligatoire
 
