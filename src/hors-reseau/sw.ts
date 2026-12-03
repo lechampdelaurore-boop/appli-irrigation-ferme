@@ -3,10 +3,17 @@
  * dans l'appareil la page et les fichiers de cette version de l'appli ;
  * ensuite, il les sert sans attendre le réseau, et sans réseau. Une nouvelle
  * version de l'appli change ce fichier : le navigateur l'installe en
- * arrière-plan, et elle sert dès l'ouverture suivante. Compilé à part
- * (vite.config.ts), vérifié avec les types d'un service worker
- * (tsconfig.sw.json).
+ * arrière-plan, et elle sert dès l'ouverture suivante. Il montre aussi les
+ * notifications des alertes météo envoyées par le serveur, même appli fermée
+ * (D-035). Compilé à part (vite.config.ts), vérifié avec les types d'un
+ * service worker (tsconfig.sw.json).
+ *
+ * Ce fichier ne doit rien partager avec le code de la page : un module
+ * importé des deux côtés partirait dans un fichier commun, qu'un service
+ * worker classique ne sait pas charger. src/metier/notifications.ts n'est
+ * donc importé que d'ici et du serveur.
  */
+import { estPageDeLAppli, lireUnContenuDeNotification, NOTIFICATION_PAR_DEFAUT, type ContenuDeNotification } from '../metier/notifications.ts';
 import { estUneAncienneReserve, nomDeLaReserve, PAGE_DE_L_APPLI, traitement } from './regles.ts';
 
 declare const self: ServiceWorkerGlobalScope;
@@ -47,4 +54,39 @@ self.addEventListener('fetch', (evenement) => {
   const quoi = traitement(evenement.request, self.location.origin);
   if (quoi === 'reseau') return;
   evenement.respondWith(depuisLaReserve(evenement.request, quoi === 'page'));
+});
+
+/** L'icône des notifications : celle de l'appli (public/manifest.webmanifest). */
+const ICONE = '/icones/icone-192.png';
+
+/** Le contenu d'un message du serveur ; s'il est illisible, celui par défaut : le navigateur exige une notification par message. */
+function contenuDuMessage(evenement: PushEvent): ContenuDeNotification {
+  try {
+    return lireUnContenuDeNotification(evenement.data?.json()) ?? NOTIFICATION_PAR_DEFAUT;
+  } catch {
+    return NOTIFICATION_PAR_DEFAUT;
+  }
+}
+
+self.addEventListener('push', (evenement) => {
+  const contenu = contenuDuMessage(evenement);
+  // Une notification de même étiquette encore affichée est remplacée : une alerte aggravée ne s'empile pas.
+  evenement.waitUntil(self.registration.showNotification(contenu.titre, { body: contenu.texte, tag: contenu.etiquette, icon: ICONE, lang: 'fr', data: { adresse: contenu.adresse } }));
+});
+
+/** Ouvre l'appli à la page `adresse` : la fenêtre déjà ouverte, sinon une nouvelle. */
+async function ouvrirLAppli(adresse: string): Promise<void> {
+  const [fenetre] = await self.clients.matchAll({ type: 'window' });
+  if (!fenetre) {
+    await self.clients.openWindow(adresse);
+    return;
+  }
+  await fenetre.focus();
+  if (new URL(fenetre.url).pathname !== adresse) await fenetre.navigate(adresse);
+}
+
+self.addEventListener('notificationclick', (evenement) => {
+  evenement.notification.close();
+  const adresse: unknown = (evenement.notification.data as { adresse?: unknown } | null)?.adresse;
+  evenement.waitUntil(ouvrirLAppli(estPageDeLAppli(adresse) ? adresse : PAGE_DE_L_APPLI));
 });

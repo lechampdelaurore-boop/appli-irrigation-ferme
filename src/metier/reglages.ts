@@ -3,7 +3,8 @@
  * § 4.2 bis, § 4.7 et § 6) : mm/h et doses habituelles par matériel,
  * surfaces des zones, « Deux lignes dans ce bloc », commune de la météo, ce
  * qui sonne à la fin d'un arrosage, le repère de durée de la nuit au
- * programmateur, les alertes météo.
+ * programmateur, les alertes météo et les heures de silence de leurs
+ * notifications.
  * Chaque réglage est une
  * ligne de données à part : une modification faite sur le téléphone et une
  * autre faite sur l'ordinateur ne s'écrasent que si elles touchent le même
@@ -13,7 +14,9 @@
  * valident les réglages par les mêmes fonctions.
  */
 import { CULTURES_GEL, MICROCLIMAT_C, RAFALES_KM_H, SEUIL_PURGE_C, type CultureGel, type ReglagesDesAlertes } from './alertes.ts';
+import { estHeureDuJour } from './calendrier.ts';
 import { estLieuValide, type Lieu } from './meteo.ts';
+import type { HeuresDeSilence } from './notifications.ts';
 import { BLOCS_B, SURFACES_PLAN_2026_M2, TUNNELS, ZONES, type Zone } from './zones.ts';
 
 /** Les deux façons d'arroser, et les deux listes de la Semaine (§ 4.3). */
@@ -74,7 +77,10 @@ type DefinitionLieu = { sorte: 'lieu'; libelle: string; defaut: null };
 /** Un choix parmi quelques valeurs écrites en toutes lettres. */
 type DefinitionChoix = { sorte: 'choix'; libelle: string; choix: readonly string[]; defaut: string };
 
-export type Definition = DefinitionNombre | DefinitionBooleen | DefinitionLieu | DefinitionChoix;
+/** Une heure de la journée, « 21:00 », jamais vide. */
+type DefinitionHeure = { sorte: 'heure'; libelle: string; defaut: string };
+
+export type Definition = DefinitionNombre | DefinitionBooleen | DefinitionLieu | DefinitionChoix | DefinitionHeure;
 
 export type ValeurReglage = number | boolean | string | Lieu | null;
 
@@ -114,6 +120,12 @@ export const CLE_MICROCLIMAT = 'alertes.microclimat';
 export const CLE_ALERTE_PURGE = 'alertes.purge';
 export const CLE_SEUIL_PURGE = 'alertes.purge-seuil';
 export const CLE_SEUIL_RAFALES = 'alertes.rafales-seuil';
+/** Les heures de silence des notifications (§ 4.7, maquette) : facultatives, éteintes au départ, de 21 h à 6 h proposé. */
+export const CLE_SILENCE = 'notifications.silence';
+export const CLE_SILENCE_DE = 'notifications.silence-de';
+export const CLE_SILENCE_A = 'notifications.silence-a';
+const SILENCE_DE = '21:00';
+const SILENCE_A = '06:00';
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
@@ -161,6 +173,10 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   [CLE_ALERTE_PURGE, { sorte: 'booleen', libelle: 'rappel de purge du circuit d’eau', defaut: true }],
   [CLE_SEUIL_PURGE, { sorte: 'nombre', libelle: 'seuil du rappel de purge', unite: '°C', min: SEUIL_PURGE_C.min, max: SEUIL_PURGE_C.max, defaut: SEUIL_PURGE_C.defaut, obligatoire: true }],
   [CLE_SEUIL_RAFALES, { sorte: 'nombre', libelle: 'seuil des rafales de vent', unite: 'km/h', max: RAFALES_KM_H.max, exemple: RAFALES_KM_H.exemple, defaut: null }],
+  // Les heures de silence des notifications : éteintes au départ, « Pas d'heures de silence réglées d'office » (§ 4.7, D-035).
+  [CLE_SILENCE, { sorte: 'booleen', libelle: 'heures de silence des notifications', defaut: false }],
+  [CLE_SILENCE_DE, { sorte: 'heure', libelle: 'début des heures de silence', defaut: SILENCE_DE }],
+  [CLE_SILENCE_A, { sorte: 'heure', libelle: 'fin des heures de silence', defaut: SILENCE_A }],
 ]);
 
 /** L'écart toléré par le calcul en virgule flottante, bien en dessous de tout pas. */
@@ -177,6 +193,7 @@ export function estReglageValide(cle: string, valeur: unknown): boolean {
   if (!definition) return false;
   if (definition.sorte === 'booleen') return typeof valeur === 'boolean';
   if (definition.sorte === 'choix') return typeof valeur === 'string' && definition.choix.includes(valeur);
+  if (definition.sorte === 'heure') return estHeureDuJour(valeur);
   if (valeur === null) return definition.sorte === 'lieu' || definition.obligatoire !== true;
   if (definition.sorte === 'lieu') return estLieuValide(valeur);
   if (typeof valeur !== 'number' || !Number.isFinite(valeur) || valeur > definition.max) return false;
@@ -250,4 +267,13 @@ export function reglagesDesAlertes(lire: (cle: string) => unknown): ReglagesDesA
     seuilPurgeC: nombre(CLE_SEUIL_PURGE, SEUIL_PURGE_C.defaut),
     seuilRafalesKmH: typeof seuilRafales === 'number' ? seuilRafales : null,
   };
+}
+
+/** Les heures de silence des notifications (§ 4.7, D-035), telles que le serveur les lit avant d'envoyer. */
+export function heuresDeSilence(lire: (cle: string) => unknown): HeuresDeSilence {
+  const heure = (cle: string, defaut: string) => {
+    const valeur = valeurDuReglage(cle, lire);
+    return typeof valeur === 'string' ? valeur : defaut;
+  };
+  return { allumees: valeurDuReglage(CLE_SILENCE, lire) === true, de: heure(CLE_SILENCE_DE, SILENCE_DE), a: heure(CLE_SILENCE_A, SILENCE_A) };
 }

@@ -28,6 +28,9 @@
   // 2026 (D-032) : un Durable Object à base SQLite, gratuit, que Cloudflare
   // crée au premier déploiement. Tant que la connexion par code n'est pas
   // posée, le serveur refuse toute demande : personne ne la lit ni ne l'écrit.
+  // Son réveil (une « alarme », gratuite) lance la veille des alertes toutes
+  // les 5 minutes tant qu'un appareil est abonné (D-035) : pas de tâche
+  // planifiée, le compte en a déjà 5, le plafond du forfait gratuit.
   "durable_objects": {
     "bindings": [{ "name": "FERME", "class_name": "Ferme" }]
   },

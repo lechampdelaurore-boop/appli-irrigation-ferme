@@ -60,7 +60,7 @@ const PLUIES_D_AVANT = [0, 0, 1.5, 0, 4.2, 0, 0, 0.8, 0, 0, 0, 6, 0, 2.3];
 const avant = <T>(chiffre: (i: number) => T): T[] => Array.from({ length: JOURS_D_AVANT }, (_, i) => chiffre(i));
 const pluieDAvant = (i: number) => PLUIES_D_AVANT[i % PLUIES_D_AVANT.length] ?? 0;
 
-const PREVISIONS = {
+export const PREVISIONS = {
   latitude: 46.52,
   longitude: 2.48,
   generationtime_ms: 0.3,

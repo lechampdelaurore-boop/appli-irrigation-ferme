@@ -5,11 +5,11 @@
  * déjà (src/donnees/meteo.ts). Ce sont des informations, pas des alarmes :
  * rien ici ne change un chiffre de François (§ 7 ter, règle 11).
  *
- * Aujourd'hui et les 3 jours suivants : une alerte, en rouge ; du 4e au
- * 7e jour : « à surveiller », en jaune (maquette : « dans les 3 jours » ;
- * « de 4 à 7 jours »). La notification envoyée même appli fermée demande un
- * petit serveur à part, le Worker de l'étape 8, qui attend le « vas-y »
- * exprès de François : elle n'est pas ici.
+ * Aujourd'hui et les 3 jours suivants : une alerte, en rouge, et une
+ * notification ; du 4e au 7e jour : « à surveiller », en jaune, sans
+ * notification (maquette : « dans les 3 jours » ; « de 4 à 7 jours »). Le
+ * serveur envoie les notifications, même appli fermée (serveur/veille.ts,
+ * D-035) ; ce fichier dit lesquelles partent et ce qu'elles disent.
  *
  * Les seuils de gel sont ceux du module, repris sans rien inventer
  * (`seuils-gel-cultures.md` du projet de travail, relu le 3 décembre 2026
@@ -275,4 +275,35 @@ export function ecrireAlerte(alerte: AlerteMeteo, aujourdHui: string): string {
     return `Rafales ${quand} : ${ecrireNombre(Math.round(alerte.rafalesKmH))}${INSECABLE}km/h (votre seuil : ${ecrireNombre(alerte.seuilKmH, 1)}${INSECABLE}km/h).`;
   }
   return `Minimale annoncée : ${ecrireTemperature(alerte.tMinC)} ${quand}. Pensez à purger le circuit d’eau.`;
+}
+
+/** « gel-2026-12-03 » : une alerte d'un jour visé, une seule fois notifiée (§ 4.7) ; sert aussi d'étiquette à sa notification. */
+export function cleDEnvoi(alerte: AlerteMeteo): string {
+  return `${alerte.sorte}-${alerte.jour}`;
+}
+
+/** Le chiffre qui dit la force d'une alerte : la minimale prévue (gel, purge) ou la rafale. */
+export function forceDe(alerte: AlerteMeteo): number {
+  return alerte.sorte === 'rafales' ? alerte.rafalesKmH : alerte.tMinC;
+}
+
+/** Une alerte déjà notifiée repart si la prévision se dégrade nettement (§ 4.7) : 2 °C de moins pour le gel et la purge, 10 km/h de plus pour les rafales. */
+const DEGRADATION_GEL_C = 2;
+const DEGRADATION_RAFALES_KM_H = 10;
+
+/**
+ * Les alertes qui méritent une notification (§ 4.7) : celles des 3 jours à
+ * venir (pas « à surveiller »), jamais notifiées pour leur jour visé, ou
+ * nettement dégradées depuis la dernière notification. `notifiees` donne,
+ * pour chaque alerte déjà notifiée (`cleDEnvoi`), sa force d'alors.
+ */
+export function alertesANotifier(alertes: readonly AlerteMeteo[], notifiees: ReadonlyMap<string, number>): AlerteMeteo[] {
+  return alertes.filter((alerte) => {
+    if (alerte.niveau !== 'alerte') return false;
+    const avant = notifiees.get(cleDEnvoi(alerte));
+    if (avant === undefined) return true;
+    // Au dixième près : les chiffres de la prévision sont lus au dixième (src/metier/meteo.ts).
+    const ecart = arrondir(alerte.sorte === 'rafales' ? forceDe(alerte) - avant : avant - forceDe(alerte), 1);
+    return ecart >= (alerte.sorte === 'rafales' ? DEGRADATION_RAFALES_KM_H : DEGRADATION_GEL_C);
+  });
 }

@@ -25,7 +25,7 @@ porteur ; tout écart se demande avant de commencer.
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; le Worker de notification, avec le rappel du soir et les heures de silence : « vas-y » du porteur du 3 décembre 2026 (20 h 16), en cours | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035) ; rappel du soir et pastille « notification envoyée » : en cours | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -78,13 +78,15 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    Mise en pause le 2 décembre 2026 à la demande de François (garder du
    forfait), reprise le 3 décembre sur son « vas-y ». Reste l'essai sur le
    téléphone de François.
-7. **Étape 8** (alertes), en deux PR (D-031). Le « vas-y » du porteur
-   du 3 décembre 2026 (14 h 41) couvre les alertes dans l'appli, sans le
-   Worker : #24, les réglages, le calcul sur la prévision de l'appareil,
-   les bandeaux de la page Météo, « Purgé » et « Circuit remis en eau ».
-   La seconde, le Worker de notification (avec le rappel du soir, D-022,
-   et les heures de silence), a le « vas-y » du porteur du 3 décembre 2026
-   (20 h 16), donné avec celui de la base (#25, D-032) : en cours.
+7. **Étape 8** (alertes), prévue en deux PR (D-031), faite en trois. Le
+   « vas-y » du porteur du 3 décembre 2026 (14 h 41) couvre les alertes
+   dans l'appli, sans le Worker : #24, les réglages, le calcul sur la
+   prévision de l'appareil, les bandeaux de la page Météo, « Purgé » et
+   « Circuit remis en eau ». La suite a le « vas-y » du porteur du
+   3 décembre 2026 (20 h 16), donné avec celui de la base (#25, D-032) :
+   #28, les notifications même appli fermée et les heures de silence
+   (D-035) ; puis le rappel du soir (D-022) et la pastille « notification
+   envoyée » : en cours.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
@@ -399,19 +401,24 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le téléphone de François, une fois l'appli en
   ligne.
 
-### Étape 8 — Alertes météo 🟡 dans l'appli (#24) ; Worker de notification en cours
+### Étape 8 — Alertes météo 🟡 dans l'appli (#24), notifications (#28) ; rappel du soir en cours
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
   entre dans l'horizon de 3 jours, bandeau à 7 jours. Le rappel facultatif
   « Pensez au programmateur ce soir » (§ 4.2 bis, éteint par défaut) passe
   par le même Worker (D-022). Petit Worker Cloudflare
-  gratuit : **sa création demande le « vas-y » exprès du porteur**. Les seuils
+  gratuit : **sa création demande le « vas-y » exprès du porteur** (donné
+  le 3 décembre 2026 à 20 h 16, D-032 ; la veille tourne finalement dans
+  le Worker de l'appli, lancée par le réveil de la base, D-035). Les seuils
   de gel sont ceux du module (`seuils-gel-cultures.md`) ; toute correction
   relève du porteur.
 - **Découpage (D-031)** : deux PR. La première, les alertes dans l'appli,
   sur le « vas-y » du porteur du 3 décembre 2026 (14 h 41), qui exclut le
-  Worker ; la seconde, le Worker de notification, à son « vas-y » exprès.
+  Worker ; la seconde, le Worker de notification, à son « vas-y » exprès,
+  donné le 3 décembre 2026 à 20 h 16 : elle se fait en deux PR (D-035),
+  les notifications et les heures de silence (#28), puis le rappel du soir
+  et la pastille « notification envoyée ».
 - **Fait (#24, D-031)** : les alertes dans l'appli, calculées sur la
   prévision que lit l'appareil. Bandeau rouge « Alerte météo » en haut de
   la page Météo pour aujourd'hui et les 3 jours suivants, bandeau jaune
@@ -426,10 +433,26 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   seuil n'est pas confirmé). Patate douce, artichaut et arroche, dans le
   module mais pas sur la fiche, sont reprises telles quelles (D-031). Les
   règles sont dans `src/metier/alertes.ts`.
-- **Reste** : le Worker de notification, avec le rappel du soir et les
-  heures de silence, en cours sur le « vas-y » du porteur du 3 décembre
-  2026 (20 h 16) ; l'essai sur le téléphone de François, une fois l'appli
-  en ligne.
+- **Fait (#28, D-035)** : les notifications, même appli fermée. Dans la
+  rubrique « Alertes météo », « Notifications sur ce téléphone » (ou « sur
+  cet ordinateur ») : « Recevoir les notifications » (l'accord du
+  navigateur, puis l'abonnement de l'appareil au serveur), « Envoyer une
+  notification d'essai », « Ne plus les recevoir ici ». Le serveur veille
+  toutes les 5 minutes, au réveil de la base de la ferme (une « alarme »
+  gratuite ; pas de tâche planifiée, le compte en a déjà 5, le plafond
+  gratuit, avec le module), tant qu'un appareil est abonné : prévision
+  relue au plus une fois par heure, chaque alerte des 3 jours à venir
+  envoyée une fois par jour visé, renvoyée si elle se dégrade de 2 °C ou
+  de 10 km/h, avec le texte du bandeau. Messages chiffrés pour l'appareil
+  seul, signés par une clé que le serveur tire lui-même : rien à saisir.
+  Heures de silence facultatives, éteintes au départ, communes aux deux
+  appareils. Les règles sont dans `serveur/veille.ts`, `serveur/web-push.ts`
+  et `src/metier/notifications.ts`.
+- **Reste** : le rappel du soir « Pensez au programmateur ce soir »
+  (§ 4.2 bis, éteint par défaut, à l'heure choisie) et la pastille
+  « notification envoyée » des bandeaux, en cours ; l'essai sur le
+  téléphone de François, une fois l'appli en ligne (allumer les
+  notifications, l'essai, puis une vraie alerte).
 
 ### Étape 9 — Exports et bilan 🟡 code fini (#21, #22, #23), essai sur le téléphone à faire
 
@@ -506,3 +529,8 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   signée.
 - Les jobs de la passerelle ne tournent que si elle change : ne pas les
   ajouter aux contrôles obligatoires de `main`.
+- Le compte Cloudflare est au plafond gratuit des tâches planifiées (5 sur
+  5, toutes au module, lu dans son dépôt le 3 décembre 2026) : l'appli
+  n'en a pas et n'en ajoute pas ; un travail régulier passe par le réveil
+  de sa base (D-035). En ajouter une demanderait d'en retirer une au
+  module (réglage Cloudflare, au porteur).

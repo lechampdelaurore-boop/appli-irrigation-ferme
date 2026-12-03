@@ -90,8 +90,10 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * Version 8 : les réglages des alertes météo, dont des degrés sous 0 (le
  * microclimat, le seuil de la purge), et la purge du circuit (étape 8,
  * D-031).
+ * Version 9 : les heures de silence des notifications, dont des heures de
+ * la journée (étape 8, D-035).
  */
-const VERSION_DES_REGLES = 8;
+const VERSION_DES_REGLES = 9;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

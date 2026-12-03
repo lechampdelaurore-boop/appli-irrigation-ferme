@@ -11,6 +11,19 @@
  *   déjà là (avec cette version) et les lignes mal formées.
  * - GET  /api/synchro/recevoir?depuis=N : les lignes arrivées après le
  *   numéro N, par paquets, avec l'identifiant de la base.
+ * - Les notifications des alertes (D-035) : GET /api/notifications/cle, la
+ *   clé publique de l'appli ; POST /api/notifications/abonnement, corps
+ *   `{ abonnement }` tel que le navigateur le donne ;
+ *   POST /api/notifications/desabonnement et POST /api/notifications/essai,
+ *   corps `{ adresse }`, l'adresse de l'abonnement de l'appareil.
+ * - Dans l'environnement d'essai local seulement (introuvables en ligne),
+ *   pour les parcours navigateur : POST /api/essai/veiller, une veille à une
+ *   heure choisie, avec un faux Open-Meteo ; GET /api/essai/reveil, l'heure
+ *   du prochain réveil de la base ; POST /api/essai/sonner, le réveil qui
+ *   sonne tout de suite, sa veille à une heure choisie.
+ *
+ * La veille des alertes ne passe par aucune adresse : la base de la ferme
+ * la lance elle-même, à son réveil (ferme.ts, D-035).
  *
  * Gardes, dans l'ordre : adresse et méthode connues ; demande faite par
  * l'appli elle-même, pas par un autre site ; passée par la connexion par code
@@ -19,14 +32,23 @@
  * DEMANDES_PAR_MINUTE ; demande bien formée et de taille raisonnable. Les
  * réponses d'erreur ne disent rien de technique (§ 7 quater).
  */
-import { LIGNES_PAR_ECHANGE } from '../src/donnees/lignes.ts';
+import { LIGNES_PAR_ECHANGE, PREMIERE_DATE_POSSIBLE } from '../src/donnees/lignes.ts';
 import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import type { ResultatEnvoi, ResultatReception } from './registre.ts';
+import type { BilanDeVeille, OptionsDeVeille, VeilleDEssai } from './veille.ts';
+import { estAdresseDeNotification, lireLAbonnement, type Abonnement } from './web-push.ts';
 
 /** La ferme vue du Worker : les méthodes de `Ferme` (ferme.ts), appelées à distance. */
 export interface FermeDistante {
   envoyer(lignes: unknown[]): Promise<ResultatEnvoi>;
   recevoir(depuis: number, limite: number): Promise<ResultatReception>;
+  veiller(maintenant: number, options?: OptionsDeVeille): Promise<BilanDeVeille>;
+  cleDesNotifications(): Promise<string>;
+  abonner(abonnement: Abonnement): Promise<boolean>;
+  desabonner(adresse: string): Promise<void>;
+  essayerLesNotifications(adresse: string): Promise<boolean>;
+  reveilPourEssai(): Promise<number | null>;
+  sonnerPourEssai(essai: VeilleDEssai): Promise<void>;
 }
 
 /** `env.FERME` : l'espace des objets de la classe `Ferme`. */
@@ -64,7 +86,17 @@ const ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/connexion': 'GET',
   '/api/synchro/envoyer': 'POST',
   '/api/synchro/recevoir': 'GET',
+  '/api/notifications/cle': 'GET',
+  '/api/notifications/abonnement': 'POST',
+  '/api/notifications/desabonnement': 'POST',
+  '/api/notifications/essai': 'POST',
+  '/api/essai/veiller': 'POST',
+  '/api/essai/reveil': 'GET',
+  '/api/essai/sonner': 'POST',
 };
+
+/** Les adresses de l'environnement d'essai local seulement : introuvables en ligne. */
+const ROUTES_D_ESSAI: ReadonlySet<string> = new Set(['/api/essai/veiller', '/api/essai/reveil', '/api/essai/sonner']);
 
 /**
  * Frein contre une boucle ou un abus, par ferme et par instance du Worker. En
@@ -137,7 +169,10 @@ async function lireTexte(requete: Request): Promise<string | null> {
   return new TextDecoder().decode(octets);
 }
 
-async function lireLignesEnvoyees(requete: Request): Promise<unknown[] | 'format' | 'trop-gros' | 'requete'> {
+type ErreurDeCorps = 'format' | 'trop-gros' | 'requete';
+
+/** Le corps JSON de la demande, un objet ; sinon l'erreur à rendre. */
+async function lireCorps(requete: Request): Promise<{ corps: Record<string, unknown> } | ErreurDeCorps> {
   if (!/^application\/json\s*(;|$)/i.test(requete.headers.get('Content-Type') ?? '')) return 'format';
   const texte = await lireTexte(requete);
   if (texte === null) return 'trop-gros';
@@ -147,9 +182,53 @@ async function lireLignesEnvoyees(requete: Request): Promise<unknown[] | 'format
   } catch {
     return 'requete';
   }
-  const lignes = typeof corps === 'object' && corps !== null ? (corps as { lignes?: unknown }).lignes : undefined;
+  return typeof corps === 'object' && corps !== null && !Array.isArray(corps) ? { corps: corps as Record<string, unknown> } : 'requete';
+}
+
+async function lireLignesEnvoyees(requete: Request): Promise<unknown[] | ErreurDeCorps> {
+  const lu = await lireCorps(requete);
+  if (typeof lu === 'string') return lu;
+  const { lignes } = lu.corps;
   if (!Array.isArray(lignes) || lignes.length > LIGNES_PAR_ECHANGE) return 'requete';
   return lignes;
+}
+
+/** Un faux Open-Meteo des essais locaux : sur cette machine seulement. */
+const FAUX_SERVICE = /^http:\/\/127\.0\.0\.1:\d{1,5}\/[A-Za-z0-9/_-]*$/;
+
+/** Une veille des essais locaux : l'heure qu'elle croit être, et un faux Open-Meteo facultatif ; `null` si mal formée. */
+function lireUneVeilleDEssai(corps: Record<string, unknown>): VeilleDEssai | null {
+  const { maintenant, openMeteo } = corps;
+  if (typeof maintenant !== 'number' || !Number.isSafeInteger(maintenant) || maintenant < PREMIERE_DATE_POSSIBLE) return null;
+  if (openMeteo !== undefined && (typeof openMeteo !== 'string' || !FAUX_SERVICE.test(openMeteo))) return null;
+  return { veilleA: maintenant, options: openMeteo === undefined ? {} : { openMeteo } };
+}
+
+/** Les notifications : clé, abonnement, désabonnement, essai ; et la veille à la demande des essais locaux. */
+async function repondreNotifications(chemin: string, requete: Request, ferme: FermeDistante, essai: boolean): Promise<Response> {
+  if (chemin === '/api/notifications/cle') return json({ cle: await ferme.cleDesNotifications() });
+  if (chemin === '/api/essai/reveil') return json({ reveil: await ferme.reveilPourEssai() });
+  const lu = await lireCorps(requete);
+  if (typeof lu === 'string') return erreur(lu);
+  const { corps } = lu;
+  if (chemin === '/api/notifications/abonnement') {
+    const abonnement = lireLAbonnement(corps.abonnement, essai);
+    return abonnement && (await ferme.abonner(abonnement)) ? json({ abonne: true }) : erreur('requete');
+  }
+  if (chemin === '/api/essai/veiller' || chemin === '/api/essai/sonner') {
+    const veille = lireUneVeilleDEssai(corps);
+    if (!veille) return erreur('requete');
+    if (chemin === '/api/essai/veiller') return json(await ferme.veiller(veille.veilleA, veille.options));
+    await ferme.sonnerPourEssai(veille);
+    return json({ sonne: true });
+  }
+  const { adresse } = corps;
+  if (!estAdresseDeNotification(adresse, essai)) return erreur('requete');
+  if (chemin === '/api/notifications/desabonnement') {
+    await ferme.desabonner(adresse);
+    return json({ desabonne: true });
+  }
+  return json({ envoyee: await ferme.essayerLesNotifications(adresse) });
 }
 
 function nomDeLaFerme(requete: Request, env: Env): string {
@@ -178,7 +257,8 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
 
   async function repondre(requete: Request, env: Env, ctx: Contexte): Promise<Response> {
     const adresse = new URL(requete.url);
-    const methode = ROUTES[adresse.pathname];
+    const essai = env.FERMES_D_ESSAI === 'oui';
+    const methode = ROUTES_D_ESSAI.has(adresse.pathname) && !essai ? undefined : ROUTES[adresse.pathname];
     if (!methode) return erreur('introuvable');
     if (requete.method !== methode) return erreur('methode', { Allow: methode });
     // Ramène à l'appli ; adresse fixe, rien n'est lu de la demande.
@@ -196,6 +276,7 @@ export function creerServeur(options: Options = {}): { repondre(requete: Request
         if (depuis === null || limite === null || limite < 1 || limite > LIGNES_PAR_ECHANGE) return erreur('requete');
         return json(await ferme.recevoir(depuis, limite));
       }
+      if (adresse.pathname !== '/api/synchro/envoyer') return await repondreNotifications(adresse.pathname, requete, ferme, essai);
       const lignes = await lireLignesEnvoyees(requete);
       if (!Array.isArray(lignes)) return erreur(lignes);
       return json(await ferme.envoyer(lignes));

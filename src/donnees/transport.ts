@@ -1,6 +1,7 @@
 /**
- * Les échanges avec le serveur (serveur/api.ts), et la raison d'un échec dite
- * en mots simples à l'écran.
+ * Les échanges avec le serveur (serveur/api.ts) : la synchronisation des
+ * lignes et les notifications des alertes (D-035), et la raison d'un échec
+ * dite en mots simples à l'écran.
  *
  * Quand la connexion par code a expiré, Cloudflare Access répond par un
  * renvoi vers sa page de connexion : la demande ne le suit pas
@@ -39,42 +40,61 @@ function codeDErreur(corps: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-export function transportHttp(recuperer: typeof fetch = (...a) => fetch(...a)): Transport {
-  async function echanger(chemin: string, init: RequestInit = {}): Promise<unknown> {
-    let reponse: Response;
-    try {
-      reponse = await recuperer(chemin, {
-        ...init,
-        credentials: 'same-origin',
-        cache: 'no-store',
-        redirect: 'manual',
-        signal: AbortSignal.timeout(DELAI_MAX_MS),
-      });
-    } catch {
-      throw new EchecDEchange('hors-reseau');
-    }
-    if (reponse.type === 'opaqueredirect') throw new EchecDEchange('connexion');
-    let corps: unknown;
-    try {
-      corps = await reponse.json();
-    } catch {
-      corps = null;
-    }
-    const code = codeDErreur(corps);
-    if (reponse.ok && corps !== null && code === null) return corps;
-    if (code !== null && SERVEUR_PAS_PRET.has(code)) throw new EchecDEchange('serveur-absent');
-    // Une page de refus de Cloudflare Access, pas une réponse de notre serveur.
-    if (code === null && (reponse.status === 401 || reponse.status === 403)) throw new EchecDEchange('connexion');
-    throw new EchecDEchange('erreur');
+/** Un échange avec le serveur : sa réponse, ou un `EchecDEchange` qui dit pourquoi elle manque. */
+async function echanger(recuperer: typeof fetch, chemin: string, init: RequestInit = {}): Promise<unknown> {
+  let reponse: Response;
+  try {
+    reponse = await recuperer(chemin, {
+      ...init,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(DELAI_MAX_MS),
+    });
+  } catch {
+    throw new EchecDEchange('hors-reseau');
   }
+  if (reponse.type === 'opaqueredirect') throw new EchecDEchange('connexion');
+  let corps: unknown;
+  try {
+    corps = await reponse.json();
+  } catch {
+    corps = null;
+  }
+  const code = codeDErreur(corps);
+  if (reponse.ok && corps !== null && code === null) return corps;
+  if (code !== null && SERVEUR_PAS_PRET.has(code)) throw new EchecDEchange('serveur-absent');
+  // Une page de refus de Cloudflare Access, pas une réponse de notre serveur.
+  if (code === null && (reponse.status === 401 || reponse.status === 403)) throw new EchecDEchange('connexion');
+  throw new EchecDEchange('erreur');
+}
 
+function poster(recuperer: typeof fetch, chemin: string, corps: unknown): Promise<unknown> {
+  return echanger(recuperer, chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+}
+
+export function transportHttp(recuperer: typeof fetch = (...a) => fetch(...a)): Transport {
   return {
-    envoyer: (lignes) =>
-      echanger('/api/synchro/envoyer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lignes }),
-      }),
-    recevoir: (depuis) => echanger(`/api/synchro/recevoir?depuis=${depuis}`),
+    envoyer: (lignes) => poster(recuperer, '/api/synchro/envoyer', { lignes }),
+    recevoir: (depuis) => echanger(recuperer, `/api/synchro/recevoir?depuis=${depuis}`),
+  };
+}
+
+/** Les échanges des notifications de cet appareil (D-035) ; les réponses du serveur, encore à vérifier. */
+export interface TransportDesNotifications {
+  /** La clé publique de l'appli, à donner au navigateur pour s'abonner. */
+  cle(): Promise<unknown>;
+  /** L'abonnement de cet appareil, tel que le navigateur le donne (`PushSubscription.toJSON()`). */
+  abonner(abonnement: unknown): Promise<unknown>;
+  desabonner(adresse: string): Promise<unknown>;
+  essayer(adresse: string): Promise<unknown>;
+}
+
+export function transportDesNotifications(recuperer: typeof fetch = (...a) => fetch(...a)): TransportDesNotifications {
+  return {
+    cle: () => echanger(recuperer, '/api/notifications/cle'),
+    abonner: (abonnement) => poster(recuperer, '/api/notifications/abonnement', { abonnement }),
+    desabonner: (adresse) => poster(recuperer, '/api/notifications/desabonnement', { adresse }),
+    essayer: (adresse) => poster(recuperer, '/api/notifications/essai', { adresse }),
   };
 }

@@ -125,6 +125,14 @@ describe('la réserve préparée à la compilation', () => {
     assert.throws(() => preparerServiceWorker(complet, ['/'], '"; alert(1); "'), /Version mal formée/);
   });
 
+  it('s’arrête si le service worker compilé importe un fichier commun avec la page : il ne s’installerait pas', () => {
+    const complet = "const V='__VERSION_DE_L_APPLI__',F=JSON.parse('__FICHIERS_DE_L_APPLI__');";
+    for (const importe of ['import{t as e}from"./assets/notifications-Ab12.js";', "import './assets/commun.js';"]) {
+      assert.throws(() => preparerServiceWorker(`${importe}${complet}`, ['/'], 'ab'), /fichier commun avec la page/, importe);
+    }
+    assert.doesNotThrow(() => preparerServiceWorker(`${complet}const A='/sw.js est son nom';`, ['/'], 'ab'));
+  });
+
   it('le service worker de l’appli porte bien les deux repères', () => {
     const source = readFileSync(new URL('../src/hors-reseau/sw.ts', import.meta.url), 'utf8');
     assert.doesNotThrow(() => preparerServiceWorker(source, ['/'], 'ab'));

@@ -20,7 +20,9 @@ projet la met à jour.
   rappel d'export (#23), les alertes météo dans l'appli (#24), la
   base du serveur déclarée pour le premier déploiement (#25) et
   l'identifiant du compte Cloudflare lu dans un secret (#26), puis le
-  contrat de l'appli rangé dans `docs/` (D-034). **Aucun secret.**
+  contrat de l'appli rangé dans `docs/` (D-034), puis les notifications
+  des alertes météo, même appli fermée, avec les heures de silence (#28).
+  **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
@@ -34,8 +36,11 @@ projet la met à jour.
   les alertes météo dans l'appli. Puis, sur le « vas-y » du porteur du
   3 décembre à 20 h 16 pour **la base de données et le Worker des
   alertes** : la base du serveur, déclarée pour être créée au premier
-  déploiement (#25, D-032) ; **le Worker de notification** (avec le
-  rappel du soir et les heures de silence) **est en cours**.
+  déploiement (#25, D-032) ; puis les notifications des alertes, même
+  appli fermée, et les heures de silence (#28, D-035), sans second Worker
+  ni tâche planifiée : la base de la ferme lance elle-même la veille, à
+  son réveil, toutes les 5 minutes. **Le rappel du soir et la pastille
+  « notification envoyée » sont en cours** (dernière PR de l'étape 8).
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
@@ -49,8 +54,10 @@ projet la met à jour.
   masque pas) ; il a été effacé avec l'accord du porteur (ses journaux
   répondent « introuvable » à l'API), et le déploiement qui suit #26 est
   vert (3 décembre, 21 h 13 heure de Paris, job « Déploiement Cloudflare »).
-  Le journal de ce dernier n'a pas été relu : à vérifier que l'identifiant
-  y est masqué.
+  Son journal a été relu par l'assistant (API des journaux de GitHub, le
+  3 décembre, sans l'afficher) : l'identifiant du compte y est masqué
+  (« *** »). Le déploiement qui suit le rangement du contrat (#27) est vert
+  aussi (3 décembre, 21 h 24 heure de Paris).
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). **Le contrat est rangé dans le dépôt** :
@@ -352,6 +359,25 @@ projet la met à jour.
   notification : elles viendront avec le Worker, qui attend le « vas-y »
   du porteur. Trois cultures du module manquaient à la fiche des seuils
   (patate douce, artichaut, arroche) : reprises telles quelles.
+- **Notifications des alertes météo (#28, étape 8, 2e partie, D-035)** :
+  même appli fermée. Dans les réglages, rubrique « Alertes météo », en
+  tête, « Notifications sur ce téléphone » (ou « sur cet ordinateur ») :
+  « Recevoir les notifications sur ce téléphone » (le navigateur demande
+  l'accord), « Envoyer une notification d'essai », « Ne plus les
+  recevoir ici » ; chaque appareil s'abonne de son côté. Le serveur
+  veille toutes les 5 minutes, au réveil de la base de la ferme (une
+  « alarme », gratuite ; pas de tâche planifiée : le compte en a déjà 5,
+  le plafond gratuit, avec le module) tant qu'un appareil est abonné : il
+  relit la prévision au plus une fois par heure et envoie à chaque
+  appareil chaque alerte des 3 jours à venir, une fois par jour visé,
+  renvoyée si la prévision se dégrade de 2 °C (gel, purge) ou de
+  10 km/h (rafales) ; le texte est celui du bandeau. Les messages sont
+  chiffrés pour l'appareil seul et signés par une clé que le serveur
+  tire lui-même : rien à saisir. Heures de silence facultatives, éteintes
+  au départ (de 21 h à 6 h proposé), communes aux deux appareils : rien
+  ne part pendant, tout part à la fin. Un toucher ouvre la page Météo.
+  Version des règles 9. Le rappel du soir et la pastille « notification
+  envoyée » viennent avec la PR suivante.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -469,6 +495,16 @@ projet la met à jour.
   jobs les rejouent).
   La PR de registres qui range le contrat (D-034) ne change aucun code :
   **aucun contrôle rejoué** en local ; les trois jobs de la CI tournent.
+  La PR #28 rejoue en local les mêmes contrôles (tests : 570, dont la
+  veille du serveur et le réveil de la base sur une base SQLite en
+  mémoire, chaque message déchiffré comme l'appareil ; parcours
+  navigateur : 208 réussis, 12 sautés, dont 8 nouveaux : l'abonnement,
+  l'essai, les heures de silence, le réveil de la base qui sonne sur le
+  moteur local de Cloudflare et envoie les alertes au faux service de
+  notification, « Ne plus les recevoir ici », les refus, et l'affichage
+  des notifications par le vrai service worker dans Chromium ; poids :
+  82,8 Ko hors polices) et Lighthouse mobile (performance 100,
+  accessibilité 100, sur la page d’accueil).
 - **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
   injoignable depuis la machine de l'assistant) ; le squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
@@ -524,8 +560,14 @@ projet la met à jour.
   (les parcours la simulent), sur le téléphone du porteur (les bandeaux,
   la liste des cultures et le curseur de microclimat au doigt, un seuil
   de purge sous 0 au clavier numérique du Samsung) et « Purgé » d'un
-  appareil à l'autre avec le vrai serveur ; les notifications (le Worker
-  n'est pas fait).
+  appareil à l'autre avec le vrai serveur ; les notifications (#28,
+  D-035) : une vraie notification sur le téléphone du porteur (écran
+  verrouillé, appli fermée, économies d'énergie du Samsung), le toucher
+  d'une notification (aucun essai automatique ne sait le faire), le
+  réveil de la base chez Cloudflare (essayé sur le moteur local de
+  Cloudflare), le service de notification de Google (simulé, chaque
+  message déchiffré comme l'appareil) et la lecture d'Open-Meteo par le
+  serveur en ligne.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) le jeton et le premier déploiement : **faits le 3 décembre
@@ -548,7 +590,11 @@ projet la met à jour.
   puis dire laquelle des deux façons de sonner il garde ; une fois l'appli
   en ligne, l'essai se refait depuis l'appli (réglages, « Alarme de fin
   d'arrosage », « Essayer l'alarme dans 1 minute »), puis avec un vrai
-  départ.
+  départ ; (6) **allumer les notifications sur son téléphone** (#28) :
+  réglages (engrenage), rubrique « Alertes météo », « Recevoir les
+  notifications sur ce téléphone », « Autoriser » quand Chrome le
+  demande, puis « Envoyer une notification d'essai » ; de même sur
+  l'ordinateur s'il le veut. Rien à saisir.
 - **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel
   et des mm/h de la ferme réelle (lecture du module) ; stockage des
   sauvegardes ; toute autre création sur Cloudflare. La base du serveur et
@@ -571,10 +617,10 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; le Worker de notification (avec le rappel du soir et les heures de silence) : « vas-y » du 3 décembre, en cours |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28) ; rappel du soir et pastille « notification envoyée » : en cours ; essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi d'un second vert à la fusion de #26 ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) et secret posés par François, non vérifiés par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de deux autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié) et de #27 ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) et secret posés par François, non vérifiés par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -615,4 +661,7 @@ projet la met à jour.
   réussi à 20 h 42, la base créée ; l'identifiant du compte lu dans un
   secret, pour qu'il ne paraisse plus dans le journal public (#26, D-033) ;
   vers 21 h, le porteur pose Access et le secret ; contrat de l'appli
-  rangé dans `docs/` avec ses écarts (D-034).
+  rangé dans `docs/` avec ses écarts (D-034) ; notifications des alertes
+  même appli fermée et heures de silence (#28, D-035), la veille lancée
+  par le réveil de la base, faute de place pour une tâche planifiée
+  (5 sur 5 sur le compte, avec le module).

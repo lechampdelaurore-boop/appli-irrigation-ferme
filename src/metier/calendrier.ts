@@ -82,6 +82,14 @@ export function estJour(x: unknown): x is string {
   return typeof x === 'string' && minutesDuJour(x) !== null;
 }
 
+/** Une heure de la journée, « 21:00 », comme l'écrit un champ « heure » du navigateur. */
+const HEURE_DU_JOUR = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Vrai pour une heure de la journée bien écrite, de « 00:00 » à « 23:59 ». */
+export function estHeureDuJour(x: unknown): x is string {
+  return typeof x === 'string' && HEURE_DU_JOUR.test(x);
+}
+
 /** Le jour « AAAA-MM-JJ » d'une date-heure de cette horloge, ou d'un nombre de minutes. */
 export function jourDe(dateHeureOuMinutes: string | number): string {
   if (typeof dateHeureOuMinutes === 'string') return dateHeureOuMinutes.slice(0, 10);

@@ -107,6 +107,12 @@ export class Registre {
     return String(rang.valeur);
   }
 
+  /** La valeur d'une ligne, comme l'appareil la lit ; `undefined` si elle n'existe pas ou est effacée. */
+  valeur(collection: string, id: string): unknown {
+    const [rang] = this.#sql.exec('SELECT valeur, efface FROM lignes WHERE collection = ? AND id = ?', collection, id).toArray();
+    return rang && Number(rang.efface) !== 1 ? (JSON.parse(String(rang.valeur)) as unknown) : undefined;
+  }
+
   /** Reçoit les saisies d'un appareil : chacune est gardée si elle est la plus récente de sa ligne. */
   envoyer(lignes: readonly unknown[]): ResultatEnvoi {
     const maintenant = this.#horloge();

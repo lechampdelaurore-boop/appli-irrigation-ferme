@@ -36,9 +36,14 @@ export function jourEnChiffres(date: Date): string {
  * les écrit un champ « date et heure » du navigateur.
  */
 export function dateHeureDeLaFerme(date: Date): string {
+  return `${jourEnChiffres(date)}T${heureDeLaFerme(date)}`;
+}
+
+/** « 14:05 » : l'heure à la ferme, à la minute, comme l'écrit un champ « heure » du navigateur. */
+export function heureDeLaFerme(date: Date): string {
   const parties = CHIFFRES_DE_L_HEURE.formatToParts(date);
   const partie = (type: Intl.DateTimeFormatPartTypes) => parties.find((p) => p.type === type)?.value ?? '';
-  return `${jourEnChiffres(date)}T${partie('hour')}:${partie('minute')}`;
+  return `${partie('hour')}:${partie('minute')}`;
 }
 
 /** La première lettre en capitale (« Mardi 7 juillet »). */
