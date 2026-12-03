@@ -9,6 +9,7 @@
  * puis, à égalité exacte, sur l'identifiant de l'appareil, pour que les deux
  * appareils et le serveur tranchent tous de la même façon.
  */
+import { COLLECTION_PURGE, estPurgeValide } from '../metier/alertes.ts';
 import { COLLECTION_ARROSAGES, estArrosageValide } from '../metier/arrosages.ts';
 import { COLLECTION_COCHES, estCocheValide } from '../metier/cases.ts';
 import { COLLECTION_RELEVES, estReleveValide } from '../metier/compteurs.ts';
@@ -57,6 +58,8 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_SEMAINES]: (id, valeur) => estMarqueValide(id, valeur),
   // Le dernier fichier de toutes les données et le report du rappel d'export (étape 9, D-030).
   [COLLECTION_RAPPEL_EXPORT]: (id, valeur) => estRappelExportValide(id, valeur),
+  // « Purgé » : le circuit d'eau purgé, jusqu'à « Circuit remis en eau » (étape 8, D-031) : une seule ligne.
+  [COLLECTION_PURGE]: (id, valeur) => estPurgeValide(id, valeur),
 };
 
 export const COLLECTIONS_CONNUES: readonly string[] = Object.keys(COLLECTIONS);
@@ -84,8 +87,11 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * durée de la nuit (étape 7, D-026).
  * Version 7 : la marque des semaines et le réglage « Reprendre la semaine
  * passée automatiquement » (étape 7, D-027).
+ * Version 8 : les réglages des alertes météo, dont des degrés sous 0 (le
+ * microclimat, le seuil de la purge), et la purge du circuit (étape 8,
+ * D-031).
  */
-const VERSION_DES_REGLES = 7;
+const VERSION_DES_REGLES = 8;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

@@ -14,9 +14,12 @@ export type Lecture = { ok: true; valeur: number | null } | { ok: false };
 const ESPACES = /\s/g;
 const NOMBRE_DECIMAL = /^-?\d+(?:[.,]\d+)?$/;
 
-/** Lit une saisie : « 6,5 », « 6.5 », « 1 234,567 » ; un champ vide veut dire « inconnu ». */
+/** Le vrai signe moins, que l'écran écrit (« −2 °C ») et qu'un clavier peut donner. */
+const SIGNE_MOINS = /\u2212/g;
+
+/** Lit une saisie : « 6,5 », « 6.5 », « 1 234,567 », « −2 » ; un champ vide veut dire « inconnu ». */
 export function lireNombre(saisie: string): Lecture {
-  const texte = saisie.replace(ESPACES, '');
+  const texte = saisie.replace(ESPACES, '').replace(SIGNE_MOINS, '-');
   if (texte === '') return { ok: true, valeur: null };
   if (!NOMBRE_DECIMAL.test(texte)) return { ok: false };
   const valeur = Number(texte.replace(',', '.'));

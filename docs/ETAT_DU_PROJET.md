@@ -16,17 +16,22 @@ projet la met à jour.
   squelette de l'appli (#5 à #9), l'onglet Compteurs (#10 et #11), la
   page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
   par la passerelle (#15), le planning de la semaine (#16, #18, #19
-  et #20), les exports en tableur (#21), le bilan de saison (#22) et le
-  rappel d'export (#23). **Aucun secret.**
+  et #20), les exports en tableur (#21), le bilan de saison (#22), le
+  rappel d'export (#23) et les alertes météo dans l'appli (#24). **Aucun
+  secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
-  la reprise automatique (#20). L'étape 8 (alertes) attend le « vas-y »
-  exprès du porteur pour son Worker de notification : en attendant,
+  la reprise automatique (#20). En attendant le « vas-y » de l'étape 8,
   l'étape 9 (exports et bilan) a été faite en trois PR (D-028) : les
   exports en tableur (#21), le bilan de saison et son export (#22), et
   le rappel d'export une fois par mois (#23, D-030). **Le code de
   l'étape 9 est fini** ; reste son essai sur le téléphone du porteur.
+  Puis, sur le « vas-y » du porteur du 3 décembre à 14 h 41 pour les
+  alertes **sans le Worker**, la première PR de l'étape 8 (#24, D-031) :
+  les alertes météo dans l'appli. **Le Worker de notification** (avec le
+  rappel du soir et les heures de silence) **attend toujours le « vas-y »
+  exprès du porteur.**
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -302,6 +307,26 @@ projet la met à jour.
   compte parmi ses données. La carte « Fichiers et tableurs » des
   réglages dit le dernier fichier et « Rappel une fois par mois, sur la
   page Météo. ». **Le code de l'étape 9 est fini.**
+- **Alertes météo dans l'appli (#24, étape 8, 1re partie, D-031)** :
+  calculées sur la prévision que lit l'appareil, sans serveur à part.
+  En haut de la page Météo, un bandeau rouge « Alerte météo » pour
+  aujourd'hui et les 3 jours suivants, un bandeau jaune « À surveiller »
+  du 4e au 7e jour ; les alertes du jour aussi dans la carte
+  d'aujourd'hui. Le gel des cultures cochées dans « Mes cultures en
+  place » (rubrique « Alertes météo » des réglages : les 51 cultures à
+  seuil du jeu commun du module, aucune cochée au départ, seuils affichés
+  et non modifiables, curseur de microclimat de −5 à +5 °C) : « Gel
+  jeudi 3 : −1 °C. Aubergine et tomate à protéger. » ; sans culture
+  cochée, la page le dit, avec « Cocher mes cultures en place ». Le
+  rappel de purge du circuit d'eau, allumé au départ, dès une minimale
+  prévue ≤ 5 °C (réglable) : « Purgé » l'éteint pour tout l'épisode de
+  froid, sur les deux appareils (collection `purge`) ; « Circuit remis
+  en eau », dans les réglages, le rallume. Les rafales, éteintes tant
+  qu'un seuil n'est pas confirmé (60 km/h écrit d'exemple). Chaque ligne
+  d'alerte ouvre son réglage. Version des règles 8. Pas encore de
+  notification : elles viendront avec le Worker, qui attend le « vas-y »
+  du porteur. Trois cultures du module manquaient à la fiche des seuils
+  (patate douce, artichaut, arroche) : reprises telles quelles.
 - **Contrôles du dépôt** : ceux du socle (lint, typage, tests, code mort,
   compilation, poids du premier chargement, vérification Cloudflare à blanc,
   parcours navigateur, Lighthouse mobile), joués par la CI. La PR #3 rejoue
@@ -404,6 +429,12 @@ projet la met à jour.
   semaine qui passent joués avec une horloge simulée, et l'autre appareil
   avec le serveur local ; poids : 75,1 Ko hors polices) et Lighthouse
   mobile (performance 100, accessibilité 100, sur la page d’accueil).
+  La PR #24 rejoue en local les mêmes contrôles (tests : 507, dont les
+  48 seuils de la fiche repris ligne à ligne ; parcours navigateur :
+  200 réussis, 12 sautés, dont 8 nouveaux pour les alertes, « Purgé »
+  vu sur l'autre appareil avec le serveur local ; poids : 79,8 Ko hors
+  polices) et Lighthouse mobile (performance 100, accessibilité 100,
+  sur la page d’accueil).
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
@@ -453,7 +484,12 @@ projet la met à jour.
   le jouent sur des données inventées) ; le rappel d'export sur le
   téléphone du porteur, après un vrai mois (les parcours le jouent avec
   une horloge simulée), et son passage d'un appareil à l'autre avec le
-  vrai serveur.
+  vrai serveur ; les alertes météo sur une vraie lecture d'Open-Meteo
+  (les parcours la simulent), sur le téléphone du porteur (les bandeaux,
+  la liste des cultures et le curseur de microclimat au doigt, un seuil
+  de purge sous 0 au clavier numérique du Samsung) et « Purgé » d'un
+  appareil à l'autre avec le vrai serveur ; les notifications (le Worker
+  n'est pas fait).
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
@@ -498,6 +534,7 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; 🔶 « vas-y » exprès : le Worker de notification (avec le rappel du soir et les heures de silence) |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
@@ -534,4 +571,5 @@ projet la met à jour.
   des arrosages faits, des relevés de compteurs et des précipitations
   (#21, D-028) ; bilan de saison et son export (#22, D-029) ; rappel
   d'export une fois par mois (#23, D-030) : le code de l'étape 9 est
-  fini.
+  fini ; « vas-y » du porteur (14 h 41) pour coder les alertes météo sans
+  le Worker : les alertes dans l'appli (#24, D-031).

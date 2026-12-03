@@ -25,7 +25,7 @@ porteur ; tout écart se demande avant de commencer.
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne, et son choix entre l'Horloge et la passerelle | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🔶 « vas-y » exprès (Worker) | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; 🔶 « vas-y » exprès : le Worker de notification, avec le rappel du soir et les heures de silence | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | ⬜ | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -74,7 +74,12 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    Mise en pause le 2 décembre 2026 à la demande de François (garder du
    forfait), reprise le 3 décembre sur son « vas-y ». Reste l'essai sur le
    téléphone de François.
-7. **Étape 8** (alertes), après le « vas-y » du porteur pour le Worker.
+7. **Étape 8** (alertes), en deux PR (D-031). Le « vas-y » du porteur
+   du 3 décembre 2026 (14 h 41) couvre les alertes dans l'appli, sans le
+   Worker : #24, les réglages, le calcul sur la prévision de l'appareil,
+   les bandeaux de la page Météo, « Purgé » et « Circuit remis en eau ».
+   La seconde, le Worker de notification (avec le rappel du soir, D-022,
+   et les heures de silence), attend le « vas-y » exprès du porteur.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
@@ -381,7 +386,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le téléphone de François, une fois l'appli en
   ligne.
 
-### Étape 8 — Alertes météo 🔶
+### Étape 8 — Alertes météo 🟡 dans l'appli (#24) ; 🔶 Worker de notification
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
@@ -391,6 +396,26 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   gratuit : **sa création demande le « vas-y » exprès du porteur**. Les seuils
   de gel sont ceux du module (`seuils-gel-cultures.md`) ; toute correction
   relève du porteur.
+- **Découpage (D-031)** : deux PR. La première, les alertes dans l'appli,
+  sur le « vas-y » du porteur du 3 décembre 2026 (14 h 41), qui exclut le
+  Worker ; la seconde, le Worker de notification, à son « vas-y » exprès.
+- **Fait (#24, D-031)** : les alertes dans l'appli, calculées sur la
+  prévision que lit l'appareil. Bandeau rouge « Alerte météo » en haut de
+  la page Météo pour aujourd'hui et les 3 jours suivants, bandeau jaune
+  « À surveiller » du 4e au 7e jour, « Alerte aujourd'hui » dans la carte
+  du jour ; chaque ligne ouvre son réglage. Rubrique « Alertes météo » des
+  réglages : le gel des cultures (interrupteur allumé, « Mes cultures en
+  place » : les 51 cultures à seuil du jeu commun du module, aucune
+  cochée au départ, seuils affichés ; curseur de microclimat de −5 à
+  +5 °C), la purge du circuit d'eau (allumée, seuil de 5 °C réglable ;
+  « Purgé », commun aux deux appareils, l'éteint pour l'épisode de froid,
+  « Circuit remis en eau » la rallume), les rafales (éteintes tant qu'un
+  seuil n'est pas confirmé). Patate douce, artichaut et arroche, dans le
+  module mais pas sur la fiche, sont reprises telles quelles (D-031). Les
+  règles sont dans `src/metier/alertes.ts`.
+- **Reste** : le Worker de notification, avec le rappel du soir et les
+  heures de silence, au « vas-y » exprès du porteur ; l'essai sur le
+  téléphone de François, une fois l'appli en ligne.
 
 ### Étape 9 — Exports et bilan 🟡 code fini (#21, #22, #23), essai sur le téléphone à faire
 

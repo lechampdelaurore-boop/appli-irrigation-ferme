@@ -1405,3 +1405,100 @@ mois), de D-016 et D-028, et de la maquette version 17 (réglages,
   (`unMoisPlusTard`) et l'année d'un jour (`anneeDe`, avant dans
   `src/metier/bilan.ts`, désormais partagée) sont dans
   `src/metier/calendrier.ts`.
+
+## D-031 — Alertes météo dans l'appli, sans le Worker : le gel des cultures cochées, le rappel de purge, les rafales au seuil confirmé ; rouge à 3 jours, jaune jusqu'à 7 ; « Purgé » commun aux deux appareils ; les notifications attendent le Worker
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, première PR,
+#24), sur le « vas-y » du porteur du 3 décembre à 14 h 41 (« Oui, vas-y,
+code. ») pour coder les alertes **sans le Worker**, dans le cadre du
+contrat § 4.7 et de la maquette version 17 (page Météo ; réglages,
+« Alertes météo »).
+
+- **Découpage** : deux PR. La première (#24) : la rubrique « Alertes
+  météo » des réglages, le calcul sur la prévision que l'appareil lit déjà
+  (D-020), les bandeaux de la page Météo, « Purgé » et « Circuit remis en
+  eau ». La seconde : le petit Worker Cloudflare qui relit la prévision
+  plusieurs fois par jour et envoie les notifications, même appli fermée
+  (les alertes, une fois par jour visé, renvoyées si la prévision se
+  dégrade, et le rappel du soir « Pensez au programmateur », D-022), avec
+  les heures de silence. **Sa création attend le « vas-y » exprès du
+  porteur** : rien n'est créé sur Cloudflare par la première.
+- **Les seuils de gel** sont ceux du jeu commun du module
+  (`drizzle/0026_crop_alerts.sql`, relu le 3 décembre 2026), recopiés
+  sans rien changer : dégâts dès, marge (+3 °C si les dégâts commencent à
+  −2 °C ou plus haut, +2 °C sinon), seuil d'alerte = dégâts + marge +
+  microclimat ; l'alerte part quand la minimale prévue lui est inférieure
+  ou égale. Les 48 lignes de la fiche `seuils-gel-cultures.md` du projet
+  de travail y sont identiques (un test reprend la fiche ligne à ligne).
+  **Trois cultures du module manquaient à la fiche** : patate douce
+  (dégâts dès 0 °C, alerte si ≤ +3 °C), artichaut (−2 °C, ≤ +1 °C) et
+  arroche (−8 °C, ≤ −6 °C) ; elles sont reprises telles quelles, décochées
+  comme les autres : le porteur peut demander de les retirer. « Courge »
+  et « Courgette », deux lignes au même seuil dans le module, n'en font
+  qu'une, comme sur la fiche. Les six cultures du module sans seuil
+  (fraisier, asperge, topinambour, claytonia, cresson de terre, oseille à
+  feuilles étroites) ne se cochent pas, et l'écran le dit : rien n'est
+  inventé. 51 cultures, dans l'ordre alphabétique ; les seuils s'affichent
+  et ne se modifient pas (§ 4.7).
+- **L'horizon** : aujourd'hui et les 3 jours suivants, une alerte, dans
+  le bandeau rouge « Alerte météo » en haut de la page Météo ; du 4e au
+  7e jour, le bandeau jaune « À surveiller (dans 4 à 7 jours, sans
+  notification) » (la maquette compte de même) ; les alertes d'aujourd'hui
+  se répètent dans la carte du jour, « Alerte aujourd'hui » (maquette).
+  Jour par jour, et dans un jour : le gel, les rafales, puis la purge.
+  Une minimale ou une rafale inconnue ne déclenche rien ; un jour passé
+  qui n'était pas fini à l'heure de la lecture ne compte pas (D-020).
+- **Gel des cultures** : interrupteur allumé au départ, aucune culture
+  cochée (rien ne prévient tant que rien n'est coché, § 4.7) ; curseur
+  de microclimat de −5 à +5 °C par pas de 0,5 °C, 0 au départ, gardé au
+  lâcher. Le message nomme les cultures touchées, le jour et la
+  minimale : « Gel jeudi 3 : −1 °C. Aubergine et tomate à protéger. » ;
+  minimale au-dessus de 0 : « Risque de gel demain : minimale +2 °C. … ».
+  Sans culture cochée, quand un jour de l'horizon est assez froid pour la
+  culture de la liste au seuil le plus haut (le basilic : +5 °C au
+  microclimat 0), la page le dit : « Gel des cultures : aucune culture
+  cochée, donc aucune alerte. », avec « Cocher mes cultures en place »
+  (la maquette prend 5 °C fixes ; ici, le seuil suit le microclimat).
+- **Rappel de purge** : allumé au départ, dès que la minimale prévue est
+  ≤ 5 °C (seuil réglable de −10 à 10 °C), sans rapport avec les
+  cultures ; un seul rappel, pour le premier jour froid de l'horizon :
+  « Minimale annoncée : +4 °C jeudi 3. Pensez à purger le circuit
+  d'eau. ». « Purgé » note le jour du toucher et le jour visé, dans une
+  seule ligne (collection `purge`, ligne `circuit`) commune au téléphone
+  et à l'ordinateur, comptée comme une saisie. Le rappel reste éteint pour
+  tout l'épisode de froid : jusqu'au jour visé, puis tant qu'il n'y a pas
+  eu 3 jours d'affilée sans minimale ≤ au seuil (§ 4.7), comptés sur les
+  jours connus de la lecture (un jour inconnu ne compte ni pour ni
+  contre). L'épisode part du jour visé, pour qu'un « Purgé » touché
+  d'avance, pour un froid à 5 jours, tienne jusqu'à lui. « Circuit remis
+  en eau : rallumer le rappel », dans les réglages, efface la ligne : le
+  rappel revient. Tant que la ligne existe, les réglages disent « Circuit
+  purgé le mardi 1er décembre. ».
+- **Rafales** : éteintes tant que le porteur n'a pas confirmé un seuil
+  (« Confirmer ce seuil », le champ montrant 60 km/h, « un exemple, pas
+  une recommandation », § 4.7) ; alerte quand la rafale maximale prévue
+  est ≥ au seuil (plus grand que 0, jusqu'à 200 km/h) ; « Éteindre » remet
+  le réglage à vide.
+- **Chaque ligne d'alerte ouvre son réglage** (« Régler », § 4.7) : les
+  réglages à la rubrique de l'alerte (`/reglages#alertes-gel`,
+  `#alertes-purge`, `#alertes-rafales`), venue sous la barre du haut, avec
+  le focus ; pour le gel, la liste « Mes cultures en place » s'ouvre. La
+  ligne de la purge a son bouton « Purgé ».
+- **Écarts à la maquette** : pas de pastille « notification envoyée » ni
+  d'heures de silence avant le Worker ; la rubrique dit « Pas encore de
+  notification : le bandeau se voit à l'ouverture de l'appli. ». Les
+  réglages disent la date de la purge. Les températures et les km/h des
+  alertes ne se séparent pas de leur unité en bout de ligne.
+- **Version des règles 8** : les réglages des alertes, dont des degrés
+  sous 0 (un réglage chiffré peut désormais avoir un minimum et un pas),
+  et la collection `purge`. Une saisie écrite avec le vrai signe moins
+  (« −2 ») se lit.
+- **Les règles** sont dans `src/metier/alertes.ts` (seuils, horizon,
+  épisode de purge, textes, validation de la ligne de la purge, partagée
+  par l'appli, le serveur et le fichier), `src/metier/reglages.ts` (les
+  réglages et `reglagesDesAlertes`) et `src/donnees/alertes.ts` (les
+  alertes d'après la lecture gardée et les réglages de l'appareil ;
+  « Purgé », « Circuit remis en eau »). Les écrans : `src/ecrans/alertes.tsx`
+  (bandeaux) et `src/ecrans/reglages-alertes.tsx` (rubrique). Le champ de
+  chiffre des réglages (`useChampNombre`) passe, sans changement, dans
+  `src/ecrans/champ-nombre.tsx`, pour servir aussi aux alertes.

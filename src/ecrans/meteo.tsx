@@ -1,8 +1,9 @@
 /**
- * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1 et § 4.8 ;
- * maquette version 17) : en tête, ce qu'il y a à arroser aujourd'hui, qui
- * mène à la Semaine, et, une fois par mois, le rappel d'exporter le fichier
- * des données (D-030) ; puis aujourd'hui, les 7 prochains jours et les 7 derniers
+ * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1, § 4.7 et
+ * § 4.8 ; maquette version 17) : en tête, les alertes météo (D-031), ce
+ * qu'il y a à arroser aujourd'hui, qui mène à la Semaine, et, une fois par
+ * mois, le rappel d'exporter le fichier des données (D-030) ; puis
+ * aujourd'hui (avec ses alertes), les 7 prochains jours et les 7 derniers
  * jours, avec la pluie, l'ET0 (eau qui s'évapore), les températures, le vent
  * et le déficit (ET0 − pluie, D-007), où une pluie notée au pluviomètre
  * remplace l'estimation du modèle ; « Noter la pluie » ; l'historique des
@@ -37,6 +38,7 @@ import {
 } from '../metier/meteo.ts';
 import { ecrireNombre, pluriel } from '../metier/nombres.ts';
 import { pluieRetenue, type PluieNotee, type SourcesDePluie } from '../metier/pluie.ts';
+import { AlerteDuJour, BandeauxDAlerte, useAlertes, type Alertes } from './alertes.tsx';
 import { LienDuJour } from './aujourdhui.tsx';
 import { HistoriqueDesPluies } from './historique-pluie.tsx';
 import { FeuillePluie } from './pluie.tsx';
@@ -69,7 +71,7 @@ function Tuile({ classe, chiffre, children }: { classe?: string; chiffre: string
 
 const mm = (valeur: number | null) => `${ecrireMm(valeur)} mm`;
 
-function CarteAujourdHui({ aujourdHui, jour }: { aujourdHui: string; jour: JourAffiche }) {
+function CarteAujourdHui({ aujourdHui, jour, alertes }: { aujourdHui: string; jour: JourAffiche; alertes: Alertes }) {
   const { chiffres } = jour;
   const ciel = cielDu(chiffres?.code ?? null);
   const direction = directionDuVent(chiffres?.directionDeg ?? null);
@@ -86,6 +88,7 @@ function CarteAujourdHui({ aujourdHui, jour }: { aujourdHui: string; jour: JourA
           </span>
         )}
       </div>
+      <AlerteDuJour alertes={alertes} />
       <div class="tuiles">
         <Tuile chiffre={`${ecrireDegres(chiffres?.tMinC ?? null)} à ${ecrireDegres(chiffres?.tMaxC ?? null)}°`}>Températures</Tuile>
         <Tuile chiffre={ecrireKmH(chiffres?.ventKmH ?? null)}>{`Vent${direction ? ` ${direction}` : ''}, rafales jusqu’à ${ecrireKmH(chiffres?.rafalesKmH ?? null)}`}</Tuile>
@@ -346,12 +349,21 @@ function Pluies({ sources, pluies, aujourdHui }: { sources: SourcesDePluie; plui
   );
 }
 
-export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirSemaine }: { maintenant: Date; ouvrirReglages: () => void; ouvrirSemaine: () => void }) {
+type ProprietesMeteo = {
+  maintenant: Date;
+  ouvrirReglages: () => void;
+  /** Ouvre les réglages à une rubrique précise : celle d'une alerte météo. */
+  ouvrirReglage: (ancre: string) => void;
+  ouvrirSemaine: () => void;
+};
+
+export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirReglage, ouvrirSemaine }: ProprietesMeteo) {
   // La lecture et les pluies sont gardées dans le magasin : chaque changement redessine la page.
   const magasin = useMagasin();
   const meteo = useMeteo();
   const lecture = meteo.lecture;
   const aujourdHui = jourEnChiffres(maintenant);
+  const alertes = useAlertes(lecture, aujourdHui, ouvrirReglage);
   if (!meteo.lieu) {
     return (
       <>
@@ -369,13 +381,18 @@ export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirSemaine }: { main
   return (
     <>
       <h1 class="titre-page">Météo</h1>
+      <BandeauxDAlerte alertes={alertes} />
       <LienDuJour maintenant={maintenant} aller={ouvrirSemaine} />
       <RappelDExport maintenant={maintenant} />
       {lecture && <BandeauDeLaLecture etat={meteo.etat} lecture={lecture} maintenant={maintenant} />}
       <div class="meteo-grille">
         {lecture && (
           <div class="meteo-colonne">
-            <CarteAujourdHui aujourdHui={aujourdHui} jour={{ jour: aujourdHui, chiffres: chiffresDuJour(lecture, aujourdHui, aujourdHui), mesureeMm: mesurees.get(aujourdHui) ?? null }} />
+            <CarteAujourdHui
+              aujourdHui={aujourdHui}
+              jour={{ jour: aujourdHui, chiffres: chiffresDuJour(lecture, aujourdHui, aujourdHui), mesureeMm: mesurees.get(aujourdHui) ?? null }}
+              alertes={alertes}
+            />
             <CarteDesJours titre={`Les ${JOURS_A_VENIR} prochains jours`} quoi="prévu" jours={joursDe(lecture, aujourdHui, 1, JOURS_A_VENIR, mesurees)}>
               Chiffres en mm. <b>Déficit = ET0 − pluie</b> : l’eau que la pluie n’a pas rendue. 0 quand la pluie couvre l’évaporation. Le cumul compte toute la
               pluie de la période : un jour très pluvieux y compense des jours secs, il peut donc être plus petit que la somme de la colonne.

@@ -177,6 +177,18 @@ source détaillée commit par commit.
   fichier exporté sur un appareil éteint le rappel sur l'autre, et le
   fichier dit lui-même de quand il date. La carte « Fichiers et
   tableurs » des réglages dit le dernier fichier.
+- **Alertes météo, dans l'appli** (#24, D-031) : sur la prévision que lit
+  l'appareil, un bandeau rouge « Alerte météo » en haut de la page Météo
+  pour aujourd'hui et les 3 jours suivants, un bandeau jaune « À
+  surveiller » du 4e au 7e jour, et « Alerte aujourd'hui » dans la carte
+  du jour. Trois alertes : le gel des cultures cochées dans « Mes
+  cultures en place » (les 51 cultures à seuil du module, seuils
+  affichés, curseur de microclimat), le rappel de purge du circuit d'eau
+  dès 5 °C (réglable), avec « Purgé », commun aux deux appareils, et
+  « Circuit remis en eau », et les rafales de vent, éteintes tant qu'un
+  seuil n'est pas confirmé. Chaque ligne ouvre son réglage, dans la
+  nouvelle rubrique « Alertes météo » des réglages. Les notifications
+  attendent le petit serveur de l'étape 8, et son « vas-y ».
 
 ### Corrigé
 

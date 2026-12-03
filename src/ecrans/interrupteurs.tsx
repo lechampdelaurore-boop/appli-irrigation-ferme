@@ -1,14 +1,16 @@
 /**
  * Les réglages oui ou non de toute l'appli, en interrupteurs (maquette
  * version 17) : « Proposer les mm d'après la météo » (§ 4.3), éteint par
- * défaut, et « Reprendre la semaine passée automatiquement » (§ 4.5 bis,
- * D-027), allumé par défaut. Chacun dit ce qu'il fait, allumé ou éteint.
+ * défaut, « Reprendre la semaine passée automatiquement » (§ 4.5 bis,
+ * D-027), allumé par défaut, et ceux des alertes météo (§ 4.7,
+ * src/ecrans/reglages-alertes.tsx). Chacun dit ce qu'il fait, allumé ou
+ * éteint.
  */
 import { useId } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
 import { CLE_PROPOSER_MM, CLE_REPRISE_AUTO } from '../metier/reglages.ts';
 
-function Interrupteur({ cle, nom, allume, eteint }: { cle: string; nom: string; allume: string; eteint: string }) {
+export function Interrupteur({ cle, nom, allume, eteint }: { cle: string; nom: string; allume: string; eteint: string }) {
   const magasin = useMagasin();
   const oui = lireReglage(magasin, cle) === true;
   const idNote = useId();

@@ -10,6 +10,7 @@ import { useMagasin, useSynchro } from '../donnees/contexte.ts';
 import type { Magasin } from '../donnees/magasin.ts';
 import type { EtatSynchro, RemplacementVu } from '../donnees/synchro.ts';
 import { Icone } from '../icones.tsx';
+import { COLLECTION_PURGE, estPurgeValide } from '../metier/alertes.ts';
 import { COLLECTION_ARROSAGES, estArrosageValide, nomDeLaFacon } from '../metier/arrosages.ts';
 import { ecrireJourDuMois, ecrireJourEtDate } from '../metier/calendrier.ts';
 import { COLLECTION_COCHES, estCocheValide, lireIdDeLaLigne } from '../metier/cases.ts';
@@ -26,7 +27,8 @@ import { zoneParId } from '../metier/zones.ts';
  * « Arrosage de B1 nord arrêté plus tôt », « Planning : B1 nord
  * (aspersion), semaine du 30 novembre, modifié », « Case « fait » : B1 nord
  * (aspersion), mercredi 2 décembre, cochée » (ou « pas faite : remise au
- * soir du jeudi 3 décembre ») : ce qui a changé, en mots.
+ * soir du jeudi 3 décembre »), « Purge du circuit d'eau notée » : ce qui a
+ * changé, en mots.
  */
 function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
   if (r.collection === 'reglages') return `Réglage « ${REGLAGES.get(r.id)?.libelle ?? r.id} » modifié`;
@@ -66,6 +68,9 @@ function ceQuiAChange(r: RemplacementVu, magasin: Magasin): string {
     const semaine = capitale(ecrireLaSemaine(r.id));
     if (!estMarqueValide(r.id, marque)) return `${semaine} : reprise automatique rétablie`;
     return marque.reprise === null ? `${semaine} : changée à la main` : `${semaine} : reprise automatique enregistrée`;
+  }
+  if (r.collection === COLLECTION_PURGE) {
+    return estPurgeValide(r.id, magasin.valeur(r.collection, r.id)) ? 'Purge du circuit d’eau notée' : 'Circuit d’eau noté remis en eau';
   }
   return `${r.id} modifié`;
 }

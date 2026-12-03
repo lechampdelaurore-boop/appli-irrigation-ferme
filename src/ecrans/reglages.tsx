@@ -2,78 +2,33 @@
  * Les réglages (cahier des charges, § 6 ; maquette version 17) : la commune
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
  * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; « Proposer
- * les mm d'après la météo » ; « Nouvelle semaine » (§ 4.5 bis) ; le
- * programmateur du soir (§ 4.2 bis) ; l'état des données de l'appareil ; le
- * fichier de sauvegarde ; le compte (« Fermer la session »). Les autres
- * rubriques de la maquette (alertes et rappel du soir, sauvegarde
- * automatique, exports tableur) arrivent avec leurs étapes.
+ * les mm d'après la météo » ; « Nouvelle semaine » (§ 4.5 bis) ; les
+ * alertes météo (§ 4.7) ; le programmateur du soir (§ 4.2 bis) ; l'état des
+ * données de l'appareil ; le fichier de sauvegarde ; le compte (« Fermer la
+ * session »). Les autres rubriques de la maquette (le rappel du soir et les
+ * heures de silence des notifications, la sauvegarde automatique)
+ * arrivent avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
 import { COLLECTIONS_AUTOMATIQUES } from '../donnees/lignes.ts';
 import { Icone } from '../icones.tsx';
 import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
-import { ecrireNombre, INCONNU, lireNombre, pluriel } from '../metier/nombres.ts';
-import {
-  cleDeuxLignes,
-  cleDose,
-  cleMmParHeure,
-  cleSurface,
-  CLE_REPERE_DE_NUIT,
-  estReglageValide,
-  MATERIELS,
-  messageDeRefus,
-  REGLAGES,
-  type DefinitionNombre,
-  type Materiel,
-} from '../metier/reglages.ts';
+import { ecrireNombre, pluriel } from '../metier/nombres.ts';
+import { cleDeuxLignes, cleDose, cleMmParHeure, cleSurface, CLE_REPERE_DE_NUIT, MATERIELS, type Materiel } from '../metier/reglages.ts';
 import { BLOCS_B, ZONES, type Zone } from '../metier/zones.ts';
 import { CarteAlarme } from './alarme.tsx';
+import { useChampNombre } from './champ-nombre.tsx';
 import { CarteMeteo } from './commune.tsx';
 import { InterrupteurProposerMm, InterrupteurReprise } from './interrupteurs.tsx';
 import { CarteCompte } from './compte.tsx';
+import { CarteAlertes } from './reglages-alertes.tsx';
 import { CarteFichiers } from './sauvegarde.tsx';
 import { EtatDeLaSynchro } from './synchro.tsx';
 
 const COLLECTION = 'reglages';
 /** La dose de l'exemple de durée, comme dans la maquette : « 10 mm à 6 mm/h = 1 h 40 ». */
 const MM_DE_L_EXEMPLE = 10;
-
-/** Un champ de chiffre lié à un réglage : la saisie est vérifiée, puis gardée dans l'appareil. */
-function useChampNombre(cle: string) {
-  const magasin = useMagasin();
-  const definition = REGLAGES.get(cle) as DefinitionNombre;
-  const valeur = lireReglage(magasin, cle) as number | null;
-  const [texte, setTexte] = useState<string | null>(null);
-  const [refuse, setRefuse] = useState(false);
-  const idMessage = useId();
-
-  const proprietes = {
-    value: texte ?? (valeur === null ? '' : ecrireNombre(valeur)),
-    inputMode: 'decimal' as const,
-    autoComplete: 'off',
-    placeholder: INCONNU,
-    'aria-invalid': refuse,
-    'aria-describedby': refuse ? idMessage : undefined,
-    onInput: (evenement: Event) => setTexte((evenement.currentTarget as HTMLInputElement).value),
-    onChange: (evenement: Event) => {
-      const lecture = lireNombre((evenement.currentTarget as HTMLInputElement).value);
-      if (!lecture.ok || !estReglageValide(cle, lecture.valeur)) {
-        setRefuse(true);
-        return;
-      }
-      setRefuse(false);
-      setTexte(null);
-      if (lecture.valeur !== valeur) void magasin.modifier(COLLECTION, cle, lecture.valeur);
-    },
-  };
-  const message = refuse ? (
-    <p id={idMessage} class="refus" role="alert">
-      {messageDeRefus(definition)}
-    </p>
-  ) : null;
-  return { proprietes, refuse, message };
-}
 
 function precisionDu(materiel: Materiel): string {
   if (materiel.cle === 'aspersion.blocs') return ' (B1 à B12 nord et sud, BF1 à BF3) : même réglage partout';
@@ -292,6 +247,7 @@ export function EcranReglages() {
       <CarteMateriel />
       <CarteDeuxLignes />
       <CarteNouvelleSemaine />
+      <CarteAlertes />
       <CarteAlarme />
       <CarteProgrammateur />
       <CarteSurfaces />
