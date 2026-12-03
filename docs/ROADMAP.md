@@ -20,7 +20,7 @@ porteur ; tout écart se demande avant de commencer.
 | --- | --- | --- | --- |
 | 1 · Socle technique | Outillage, CI, hébergement Cloudflare, PWA vide, connexion par code, polices, charte, logo | 🟡 socle fusionné (#2), journal du déploiement filtré (#3) ; premier déploiement réussi le 3 décembre 2026 à 20 h 42, identifiant du compte lu dans un secret (#26, D-033) ; protection par code posée par François et constatée à son essai du 3 décembre ; le serveur vérifie lui-même le jeton de la connexion par code (#29, D-036) : 🔶 deux secrets du Worker à saisir (François) ; secret de l'identifiant du compte posé par François (non vérifié par l'assistant) ; contrôles obligatoires de `main` à poser (François) | Opus 5.5 · Max |
 | 2 · Passerelle Android (alarme) | Petite appli « pont » qui règle le minuteur de l'Horloge ; prototype puis version signée | 🟡 prototype (#4) construit, contrôlé, essayé sur un téléphone virtuel et publié par la CI ; outillage et signature décidés (D-012) ; essayé sur le téléphone de François le 3 décembre 2026 (les deux façons de sonner, verrouillé, muet, « Ne pas déranger », environ une minute), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes à faire au champ (François) ; version signée à faire | Opus 5.5 · Max |
-| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; en ligne, le serveur refusait toute demande : il vérifie désormais lui-même le jeton de la connexion par code (#29, D-036), deux secrets à saisir par François ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
+| 3 · Squelette applicatif | Données serveur + copie dans le téléphone, hors réseau, synchronisation, réglages, 31 zones, reprise du matériel, sauvegarde automatique | 🟡 cadre, réglages, 31 zones et copie dans l'appareil (#5) ; serveur et synchronisation préparés, base non créée (#6) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; base du serveur déclarée (#25, D-032), créée par Cloudflare au premier déploiement, le 3 décembre 2026 (D-033) ; en ligne, le serveur refusait toute demande : il vérifie désormais lui-même le jeton de la connexion par code (#29, D-036), deux secrets à saisir par François ; bouton des réglages redessiné, trois curseurs au lieu de la roue dentée (#30, D-038) ; 🔶 « vas-y » exprès : reprise du matériel, stockage des sauvegardes | Opus 5.5 · Max |
 | 4 · Compteurs | Relevés eau potable et forage, historique, graphique, contrôles, totaux | 🟡 relevés, contrôle dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation, totaux par mois et par année (#11) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François le 3 décembre 2026, l'Horloge gardée (D-037) ; reste un vrai départ d'arrosage, au premier arrosage | Opus 5.5 · Max |
@@ -58,6 +58,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    premier déploiement, le même soir (D-033). En ligne, le serveur
    refusait toute demande : il vérifie désormais lui-même le jeton de la
    connexion par code (#29, D-036), avec deux secrets que François saisit.
+   Le bouton des réglages a trois curseurs au lieu de la roue dentée,
+   choix de François après son essai (#30, D-038).
    La reprise du matériel et le stockage des
    sauvegardes attendent le « vas-y » exprès du porteur : le code qui s'en
    sert est préparé sans rien créer sur Cloudflare.
@@ -93,7 +95,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    (D-035) ; puis le rappel du soir (D-022) et la pastille « notification
    envoyée », après le correctif du serveur (#29, D-036), sans lequel
    aucune notification ne s'allume en ligne, et le nouveau dessin du
-   bouton des réglages, demandé par François après son essai.
+   bouton des réglages (#30, D-038), demandé par François après son
+   essai.
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
    attendre l'étape 8, dont le Worker attend le « vas-y » du porteur : en
    trois PR fusionnées l'une après l'autre (D-028) : #21, les exports en
@@ -217,6 +220,10 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   réglages : les saisies en attente partent d'abord, puis Cloudflare Access
   ferme la session et montre la page de connexion ; les données restent dans
   l'appareil. À vérifier une fois la connexion par code posée.
+- **Fait (#30, D-038)** : le bouton des réglages, sur le téléphone, dans le
+  menu de l'ordinateur et dans « Choisir la commune », a trois curseurs au
+  lieu de la roue dentée de la maquette, choix de François après son
+  essai (« ok piste 2 »).
 - **Fait (#25, D-032)**, sur le « vas-y » du porteur du 3 décembre 2026
   (20 h 16) : la liaison `FERME` et sa migration passent au niveau principal
   de `wrangler.jsonc` ; Cloudflare a créé la base au premier déploiement,

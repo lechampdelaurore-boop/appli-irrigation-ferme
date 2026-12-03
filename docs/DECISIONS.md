@@ -1857,3 +1857,26 @@ lui laissait.
   encore le vrai), à faire au champ ; un vrai départ d'arrosage depuis
   l'appli, au premier arrosage ; la version signée par une clé stable
   (D-012).
+
+## D-038 — Bouton des réglages : trois curseurs au lieu de la roue dentée
+
+Décision du porteur, le 3 décembre 2026 à 21 h 57 (heure de Paris), « ok
+piste 2 », sur les quatre dessins que l'assistant lui a montrés (une page
+« Bouton réglages : 4 pistes », hors dépôt), après son essai du soir, où
+la roue dentée de la maquette ne lui plaisait pas ; mise en œuvre par
+l'assistant (fil de l'étape 8, PR #30).
+
+- **Ce qui change** : l'icône des réglages, dans la barre du haut du
+  téléphone, dans le menu de l'ordinateur et dans le bouton « Choisir la
+  commune » de la page Météo, devient trois barres portant chacune une
+  pastille (des « curseurs », le dessin habituel de « régler »), au trait
+  de 2 comme sur la page des pistes. Le mot « Réglages » reste dans le
+  menu de l'ordinateur, comme avant ; rien n'est écrit à côté sur le
+  téléphone (la piste 4, qui l'ajoutait, n'est pas retenue).
+- **Les pastilles sont vides** : les barres s'arrêtent au milieu de leur
+  cercle, qui les cache ; elles prennent ainsi la couleur du fond, quel
+  qu'il soit (barre du haut, menu, bouton vert, survol), sans couleur à
+  tenir à jour.
+- **Écart** à la maquette version 17 (D-003) et au contrat (§ 6 et § 8,
+  point 1 : « réglages derrière un engrenage »), voulu par le porteur ; le
+  texte du contrat n'est pas réécrit (D-034).
