@@ -17,7 +17,8 @@ projet la met à jour.
   page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
   par la passerelle (#15), le planning de la semaine (#16, #18, #19
   et #20), les exports en tableur (#21), le bilan de saison (#22), le
-  rappel d'export (#23) et les alertes météo dans l'appli (#24). **Aucun
+  rappel d'export (#23), les alertes météo dans l'appli (#24) et la
+  base du serveur déclarée pour le premier déploiement (#25). **Aucun
   secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
@@ -29,9 +30,11 @@ projet la met à jour.
   l'étape 9 est fini** ; reste son essai sur le téléphone du porteur.
   Puis, sur le « vas-y » du porteur du 3 décembre à 14 h 41 pour les
   alertes **sans le Worker**, la première PR de l'étape 8 (#24, D-031) :
-  les alertes météo dans l'appli. **Le Worker de notification** (avec le
-  rappel du soir et les heures de silence) **attend toujours le « vas-y »
-  exprès du porteur.**
+  les alertes météo dans l'appli. Puis, sur le « vas-y » du porteur du
+  3 décembre à 20 h 16 pour **la base de données et le Worker des
+  alertes** : la base du serveur, déclarée pour être créée au premier
+  déploiement (#25, D-032) ; **le Worker de notification** (avec le
+  rappel du soir et les heures de silence) **est en cours**.
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -81,10 +84,12 @@ projet la met à jour.
   ferme (Durable Object SQLite), essayés en local avec une vraie base ; la
   synchronisation en arrière-plan (saisie jamais perdue ; la plus récente
   gagne, ligne par ligne, et l'appli le dit) ; « Hors réseau », « Connexion
-  expirée » et « Se reconnecter ». **La base n'est pas créée sur
-  Cloudflare** : en ligne, le serveur répond « base absente » et l'appli dit
-  « Le serveur n'est pas encore en service », en gardant tout dans
-  l'appareil, jusqu'au « vas-y » du porteur.
+  expirée » et « Se reconnecter ». **La base est déclarée pour le premier
+  déploiement (#25, D-032)**, sur le « vas-y » du porteur du 3 décembre :
+  Cloudflare la crée à ce moment-là, qui attend toujours le jeton. Tant que
+  la connexion par code n'est pas posée, le serveur refuse toute demande
+  (personne ne lit ni n'écrit la base) et l'appli dit « Le serveur n'est
+  pas encore en service », en gardant tout dans l'appareil.
 - **Ouverture sans réseau (#7, étape 3, D-015)** : un service worker
   (`src/hors-reseau/`) garde dans l'appareil la page et les fichiers de
   l'appli (9 fichiers, environ 155 Ko avec #8) ; après une première visite,
@@ -97,18 +102,18 @@ projet la met à jour.
   range toutes les données dans un fichier daté, avec les téléchargements ;
   « Importer un fichier de données » les remplace toutes par celles d'un tel
   fichier, après confirmation, sur les deux appareils (l'import attend un
-  échange abouti avec le serveur ; tant que la base n'est pas créée, il ne
-  vaut que pour l'appareil, et le dit). Un fichier abîmé ou étranger est
+  échange abouti avec le serveur ; tant que le serveur n'est pas en
+  service, il ne vaut que pour l'appareil, et le dit). Un fichier abîmé ou étranger est
   refusé sans rien changer. Le rappel d'export, **une fois par mois**
   (D-028, recommandation retenue, que le porteur peut changer), est venu
   avec la troisième PR de l'étape 9 (#23, D-030, plus bas).
 - **« Fermer la session » (#9, étape 3, D-017)** : dans les réglages, carte
   « Compte » ; les saisies en attente partent d'abord, puis Cloudflare
   Access ferme la session et montre la page de connexion ; les données
-  restent dans l'appareil. **Le code de l'étape 3 est fini** ; **attendent
-  le « vas-y » exprès du porteur** : la création de la base du serveur sur
-  Cloudflare, la reprise du matériel et des mm/h depuis le module, le
-  stockage des sauvegardes automatiques.
+  restent dans l'appareil. **Le code de l'étape 3 est fini** ; la base du
+  serveur a son « vas-y » depuis le 3 décembre (#25, D-032) ; **attendent
+  le « vas-y » exprès du porteur** : la reprise du matériel et des mm/h
+  depuis le module, le stockage des sauvegardes automatiques.
 - **Compteurs (#10 et #11, étape 4, D-018 et D-019)** : l'onglet Compteurs
   de la maquette, « Eau potable » et « Forage ». « Nouveau relevé » : date et
   heure préremplies, index lu en m³ à trois décimales (virgule acceptée),
@@ -435,14 +440,20 @@ projet la met à jour.
   vu sur l'autre appareil avec le serveur local ; poids : 79,8 Ko hors
   polices) et Lighthouse mobile (performance 100, accessibilité 100,
   sur la page d’accueil).
+  La PR #25 rejoue en local les mêmes contrôles, sauf Lighthouse (aucune
+  page ne change ; le job « Vitesse » le rejoue) ; l'essai à blanc du
+  déploiement montre la liaison de la base, « env.FERME (Ferme) Durable
+  Object ».
 - **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
   (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
   (téléchargement et choix du fichier sous Android) ; « Fermer la session »
   avec la vraie connexion par code (page de Cloudflare, retour à la page de
-  connexion, effet sur le module et sur l'autre appareil) ; le serveur chez Cloudflare (la base n'est
-  pas créée ; `ctx.access` derrière la protection de l'adresse, droits du
-  jeton pour la base) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
+  connexion, effet sur le module et sur l'autre appareil) ; le serveur chez Cloudflare (la base
+  n'existera qu'au premier déploiement ; `ctx.access` derrière la
+  protection du Worker ; droits du jeton : d'après la documentation de
+  Cloudflare, créer un nouveau Worker demande le rôle Admin du produit
+  Workers, D-032) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
   la page et notification échouées écran verrouillé, Horloge depuis Chrome
   échouée ; la passerelle n'est essayée que sur un téléphone virtuel) ; sur le
   Samsung, l'Horloge réglée par la passerelle et les économies d'énergie ; la
@@ -497,10 +508,16 @@ projet la met à jour.
   « Edit Cloudflare Workers », D-011), le poser dans le secret GitHub
   `CLOUDFLARE_API_TOKEN`, puis poser les variables `CLOUDFLARE_ACCOUNT_ID`
   (même valeur que pour le module) et `CLOUDFLARE_DEPLOY` à `true`, et lancer
-  le premier déploiement (« Run workflow ») ; (2) **protéger l'adresse par
-  code courriel** : Cloudflare Access sur l'adresse workers.dev du Worker, sa
-  seule adresse, code à usage unique, session d'un mois (contrat § 7 quater,
-  D-005 : il le fait lui-même) ; (3) **rendre obligatoires les trois jobs
+  le premier déploiement (« Run workflow ») ; ce déploiement crée aussi la
+  base (D-032), et si le jeton est refusé faute de droit, l'annotation du
+  job le dit (d'après la documentation de Cloudflare, créer un nouveau
+  Worker demande le rôle Admin du produit Workers : non vérifié) ;
+  (2) **protéger l'adresse par code courriel, juste après le premier
+  déploiement** : Cloudflare Access sur le Worker (onglet « Access » du
+  Worker, « Protect this Worker behind Access », tout le trafic), code à
+  usage unique pour sa seule adresse, session d'un mois (contrat § 7
+  quater, D-005 : il le fait lui-même ; d'ici là, le serveur refuse toute
+  demande) ; (3) **rendre obligatoires les trois jobs
   verts dans la protection de `main`** (Settings, Rules, jeu de règles
   `protection-main` : « Require status checks to pass », avec
   « Application », « Parcours navigateur » et « Vitesse (Lighthouse
@@ -513,11 +530,11 @@ projet la met à jour.
   en ligne, l'essai se refait depuis l'appli (réglages, « Alarme de fin
   d'arrosage », « Essayer l'alarme dans 1 minute »), puis avec un vrai
   départ.
-- **Ce qui attend un « vas-y » exprès du porteur** : la création de la base
-  du serveur (étape 3, D-014 : un Durable Object SQLite, gratuit ; la
-  synchronisation entre le téléphone et l'ordinateur en dépend) ; reprise du matériel et des mm/h de la ferme réelle (lecture du
-  module) ; Worker des alertes ; stockage des sauvegardes ; toute autre
-  création sur Cloudflare.
+- **Ce qui attend un « vas-y » exprès du porteur** : reprise du matériel
+  et des mm/h de la ferme réelle (lecture du module) ; stockage des
+  sauvegardes ; toute autre création sur Cloudflare. La base du serveur et
+  le Worker des alertes ont le leur depuis le 3 décembre 2026 à 20 h 16
+  (D-032).
 
 ## Ce qui existe
 
@@ -529,12 +546,12 @@ projet la met à jour.
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
 | Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base 🔶 à créer au « vas-y » ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; 🔶 « vas-y » exprès : le Worker de notification (avec le rappel du soir et les heures de silence) |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; le Worker de notification (avec le rappel du soir et les heures de silence) : « vas-y » du 3 décembre, en cours |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
 | Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
@@ -572,4 +589,6 @@ projet la met à jour.
   (#21, D-028) ; bilan de saison et son export (#22, D-029) ; rappel
   d'export une fois par mois (#23, D-030) : le code de l'étape 9 est
   fini ; « vas-y » du porteur (14 h 41) pour coder les alertes météo sans
-  le Worker : les alertes dans l'appli (#24, D-031).
+  le Worker : les alertes dans l'appli (#24, D-031) ; « vas-y » du porteur
+  (20 h 16) pour la base de données et le Worker des alertes : la base
+  déclarée pour le premier déploiement (#25, D-032).

@@ -2,10 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // L'appli de la ferme sur le compte Cloudflare du porteur : des fichiers
   // statiques (dist/, compilés par `pnpm build`), servis sans code serveur,
-  // et un petit serveur pour les seules adresses /api/* (serveur/index.ts).
-  // Forfait gratuit : les demandes de fichiers statiques ne sont ni comptées
-  // ni facturées. Créée ou mise à jour par le job « Déploiement Cloudflare »
-  // (.github/workflows/ci.yml), après une fusion dans main, contrôles verts.
+  // un petit serveur pour les seules adresses /api/* (serveur/index.ts) et la
+  // base de la ferme. Forfait gratuit : les demandes de fichiers statiques ne
+  // sont ni comptées ni facturées. Créée ou mise à jour par le job
+  // « Déploiement Cloudflare » (.github/workflows/ci.yml), après une fusion
+  // dans main, contrôles verts.
   "name": "appli-irrigation-ferme",
   "main": "serveur/index.ts",
   "compatibility_date": "2026-10-23",
@@ -23,9 +24,14 @@
   "observability": {
     "enabled": false
   },
-  // Aucune base ici : sa création sur Cloudflare attend le « vas-y » exprès
-  // du porteur (D-005, D-014). Sans elle, le serveur répond « base absente »
-  // et l'appli garde tout dans l'appareil, en attente d'envoi.
+  // La base de la ferme (D-014), sur le « vas-y » du porteur du 3 décembre
+  // 2026 (D-032) : un Durable Object à base SQLite, gratuit, que Cloudflare
+  // crée au premier déploiement. Tant que la connexion par code n'est pas
+  // posée, le serveur refuse toute demande : personne ne la lit ni ne l'écrit.
+  "durable_objects": {
+    "bindings": [{ "name": "FERME", "class_name": "Ferme" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ferme"] }],
   "env": {
     // Essais sur cette machine seulement (`wrangler dev --env essai`, parcours
     // navigateur), jamais déployé : une base locale, et la connexion par code

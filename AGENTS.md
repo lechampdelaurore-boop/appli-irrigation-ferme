@@ -132,9 +132,9 @@ Issues du contrat ; une règle ne change que par une nouvelle décision dans
   testée.
 - Changement opportuniste ; refactor mêlé à une fonctionnalité.
 - Annoncer testé, vérifié ou terminé ce qui ne l'a pas été.
-- Toute création sur Cloudflare autre que celle que le porteur a déjà
-  autorisée (voir D-005) sans son « vas-y » exprès : Worker des alertes,
-  stockage des sauvegardes, etc.
+- Toute création sur Cloudflare autre que celles que le porteur a déjà
+  autorisées (le socle, D-005 ; la base et le Worker des alertes, D-032)
+  sans son « vas-y » exprès : stockage des sauvegardes, etc.
 - Toucher aux données réelles de la ferme, ou copier le matériel du module,
   sans le « vas-y » exprès du porteur.
 - Trancher seul une question agronomique (seuils de gel, coefficients) : elle

@@ -15,7 +15,7 @@
  * Gardes, dans l'ordre : adresse et méthode connues ; demande faite par
  * l'appli elle-même, pas par un autre site ; passée par la connexion par code
  * (`ctx.access` n'existe que si Cloudflare Access a reconnu la personne) ;
- * base créée (elle attend le « vas-y » du porteur, D-005) ; pas plus de
+ * base déclarée (en ligne depuis D-032) ; pas plus de
  * DEMANDES_PAR_MINUTE ; demande bien formée et de taille raisonnable. Les
  * réponses d'erreur ne disent rien de technique (§ 7 quater).
  */
@@ -36,7 +36,7 @@ export interface EspaceDeFermes {
 }
 
 export type Env = {
-  /** Absent tant que la base n'est pas créée : le serveur répond alors « base absente ». */
+  /** Déclarée en ligne depuis D-032 ; absente d'une configuration qui ne la déclare pas : le serveur répond alors « base absente ». */
   FERME?: EspaceDeFermes;
   /** « oui » dans l'environnement d'essai local seulement : chaque essai y a sa propre ferme. */
   FERMES_D_ESSAI?: string;
