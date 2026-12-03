@@ -5,7 +5,9 @@
 # Le dépôt est public, son journal de CI aussi : rien de ce qui identifie le
 # compte du porteur n'y est écrit. L'identifiant du compte est masqué, et toute
 # adresse électronique que Wrangler afficherait (diagnostic d'un jeton refusé)
-# est remplacée avant d'atteindre le journal. En cas d'échec, la fin de la
+# est remplacée avant d'atteindre le journal. GitHub, lui, écrit
+# l'environnement du pas avant de lancer ce script, et n'y masque que les
+# secrets : l'identifiant y arrive par un secret (ci.yml, D-033). En cas d'échec, la fin de la
 # sortie, ainsi filtrée, est recopiée dans une annotation d'erreur : l'API des
 # contrôles la rend lisible même quand le journal ne l'est pas.
 set -u

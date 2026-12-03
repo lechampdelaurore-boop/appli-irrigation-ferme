@@ -17,8 +17,9 @@ projet la met à jour.
   page Météo (#12 et #13), le minuteur (#14, corrigé par #17), l'alarme
   par la passerelle (#15), le planning de la semaine (#16, #18, #19
   et #20), les exports en tableur (#21), le bilan de saison (#22), le
-  rappel d'export (#23), les alertes météo dans l'appli (#24) et la
-  base du serveur déclarée pour le premier déploiement (#25). **Aucun
+  rappel d'export (#23), les alertes météo dans l'appli (#24), la
+  base du serveur déclarée pour le premier déploiement (#25) et
+  l'identifiant du compte Cloudflare lu dans un secret (#26). **Aucun
   secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
@@ -35,6 +36,15 @@ projet la met à jour.
   alertes** : la base du serveur, déclarée pour être créée au premier
   déploiement (#25, D-032) ; **le Worker de notification** (avec le
   rappel du soir et les heures de silence) **est en cours**.
+- **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
+  porteur a posé son jeton et les variables de dépôt, et le premier
+  déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
+  base de la ferme. **La connexion par code (Cloudflare Access) reste à
+  poser par le porteur** ; d'ici là, le serveur refuse toute demande et
+  personne ne lit ni n'écrit la base. Le journal public de ce déploiement
+  montre l'identifiant du compte (variable de dépôt, que GitHub ne masque
+  pas) : le job le lit désormais dans un secret, à poser par le porteur
+  (#26, D-033).
 - **Cahier des charges** : version 3 du 1er décembre 2026, plus aucune question
   ouverte ; **maquette version 17 validée par le porteur le 1er décembre à
   21 h 56** (D-003). Le contrat n'est pas encore rangé dans `docs/` : il vit
@@ -44,18 +54,19 @@ projet la met à jour.
   vérité).
 - **Socle technique fusionné le 1er décembre 2026 (PR #2, commit `9afb14c`)** :
   outils, contrôles de PR, page d'accueil vide, polices, charte, logo, hébergement
-  Cloudflare préparé (étape 1 de la roadmap, D-005). **Le déploiement attend
-  le jeton d'API Cloudflare** : tant que le porteur ne l'a pas posé dans les
-  secrets GitHub (avec les variables de dépôt `CLOUDFLARE_ACCOUNT_ID` et
-  `CLOUDFLARE_DEPLOY` à `true`), le job « Déploiement Cloudflare » ne tourne
-  pas ; **aucun site n'est en ligne**. Le porteur saisit lui-même ce jeton ;
-  l'assistant ne le voit jamais.
+  Cloudflare préparé (étape 1 de la roadmap, D-005). **Premier déploiement
+  réussi le 3 décembre 2026 à 20 h 42** (D-033), avec le jeton que le
+  porteur a saisi lui-même dans les secrets GitHub (l'assistant ne le voit
+  jamais) et la variable de dépôt `CLOUDFLARE_DEPLOY` à `true` ; chaque
+  fusion dans `main` redéploie l'appli, contrôles verts.
 - **Journal du déploiement filtré (#3, D-011)** : le job passe par
   `scripts/deployer.sh`, qui masque l'identifiant du compte et toute adresse
   électronique dans le journal, public sur ce dépôt, et recopie une erreur de
   déploiement dans une annotation lisible par l'API des contrôles. Le jeton est
   un jeton personnalisé à droits minimaux (Workers Scripts en édition, Account
-  Settings en lecture).
+  Settings en lecture). GitHub écrit aussi l'environnement de chaque pas en
+  tête du journal, sans masquer une variable de dépôt : l'identifiant du
+  compte est donc lu dans un secret (#26, D-033).
 - **Trois jobs de CI existent depuis le socle** : « Application », « Parcours
   navigateur » et « Vitesse (Lighthouse mobile) » (`.github/workflows/ci.yml`).
   La passerelle a les siens (`.github/workflows/passerelle-android.yml`) :
@@ -86,7 +97,8 @@ projet la met à jour.
   gagne, ligne par ligne, et l'appli le dit) ; « Hors réseau », « Connexion
   expirée » et « Se reconnecter ». **La base est déclarée pour le premier
   déploiement (#25, D-032)**, sur le « vas-y » du porteur du 3 décembre :
-  Cloudflare la crée à ce moment-là, qui attend toujours le jeton. Tant que
+  Cloudflare l'a créée au premier déploiement, le 3 décembre à 20 h 42
+  (D-033). Tant que
   la connexion par code n'est pas posée, le serveur refuse toute demande
   (personne ne lit ni n'écrit la base) et l'appli dit « Le serveur n'est
   pas encore en service », en gardant tout dans l'appareil.
@@ -443,17 +455,19 @@ projet la met à jour.
   La PR #25 rejoue en local les mêmes contrôles, sauf Lighthouse (aucune
   page ne change ; le job « Vitesse » le rejoue) ; l'essai à blanc du
   déploiement montre la liaison de la base, « env.FERME (Ferme) Durable
-  Object ».
-- **Non vérifié à ce jour** : le squelette sur le téléphone du porteur
-  (rien n'est encore en ligne), dont l'ouverture sans réseau, l'arrivée
+  Object ». La PR #26 ne change que le job de déploiement (et un
+  commentaire du script) : elle rejoue en local les mêmes contrôles, sauf
+  les parcours navigateur et Lighthouse (aucune page ne change ; leurs
+  jobs les rejouent).
+- **Non vérifié à ce jour** : le site en ligne lui-même (son adresse est
+  injoignable depuis la machine de l'assistant) ; le squelette sur le
+  téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
   (téléchargement et choix du fichier sous Android) ; « Fermer la session »
   avec la vraie connexion par code (page de Cloudflare, retour à la page de
   connexion, effet sur le module et sur l'autre appareil) ; le serveur chez Cloudflare (la base
-  n'existera qu'au premier déploiement ; `ctx.access` derrière la
-  protection du Worker ; droits du jeton : d'après la documentation de
-  Cloudflare, créer un nouveau Worker demande le rôle Admin du produit
-  Workers, D-032) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
+  est créée, mais aucune demande ne l'a encore atteinte : la connexion par
+  code n'est pas posée ; `ctx.access` derrière la protection du Worker) ; la vraie alarme sur le téléphone du porteur (épreuve 0 : alarme dans
   la page et notification échouées écran verrouillé, Horloge depuis Chrome
   échouée ; la passerelle n'est essayée que sur un téléphone virtuel) ; sur le
   Samsung, l'Horloge réglée par la passerelle et les économies d'énergie ; la
@@ -503,17 +517,15 @@ projet la met à jour.
   n'est pas fait).
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
-  travail : (1) créer un jeton d'API Cloudflare personnalisé (Workers Scripts
-  en édition, Account Settings en lecture, son seul compte ; pas le modèle
-  « Edit Cloudflare Workers », D-011), le poser dans le secret GitHub
-  `CLOUDFLARE_API_TOKEN`, puis poser les variables `CLOUDFLARE_ACCOUNT_ID`
-  (même valeur que pour le module) et `CLOUDFLARE_DEPLOY` à `true`, et lancer
-  le premier déploiement (« Run workflow ») ; ce déploiement crée aussi la
-  base (D-032), et si le jeton est refusé faute de droit, l'annotation du
-  job le dit (d'après la documentation de Cloudflare, créer un nouveau
-  Worker demande le rôle Admin du produit Workers : non vérifié) ;
-  (2) **protéger l'adresse par code courriel, juste après le premier
-  déploiement** : Cloudflare Access sur le Worker (onglet « Access » du
+  travail : (1) le jeton et le premier déploiement : **faits le 3 décembre
+  2026** (déployé à 20 h 42, D-033) ; reste à **créer le secret GitHub
+  `CLOUDFLARE_ACCOUNT_ID`** (Settings, Secrets and variables, Actions ; la
+  même valeur que la variable de ce nom), puis à supprimer la variable :
+  le journal public cesse alors de montrer l'identifiant du compte ; dire
+  aussi si l'assistant peut effacer le journal du premier déploiement, qui
+  le montre (effacement définitif) ;
+  (2) **protéger l'adresse par code courriel, dès maintenant (l'appli est
+  en ligne)** : Cloudflare Access sur le Worker (onglet « Access » du
   Worker, « Protect this Worker behind Access », tout le trafic), code à
   usage unique pour sa seule adresse, session d'un mois (contrat § 7
   quater, D-005 : il le fait lui-même ; d'ici là, le serveur refuse toute
@@ -544,9 +556,9 @@ projet la met à jour.
 | Licence PolyForm Shield 1.0.0 | ✅ |
 | Protection de `main` (jeu de règles : PR obligatoire, pas de suppression, pas de poussée forcée) | ✅ vérifiée via l'API GitHub le 1er décembre 2026 |
 | Contrôles de PR (CI : Application, Parcours navigateur, Vitesse) | ✅ posés par le socle (#2) ; 🔶 rendre obligatoires dans la protection de `main` : action de François |
-| Socle technique (PR #2) | ✅ fusionné ; déploiement ⛔ en attente du jeton Cloudflare |
+| Socle technique (PR #2) | ✅ fusionné ; déployé le 3 décembre 2026 à 20 h 42 (D-033) |
 | Registres (cinq fichiers) | ✅ posés (#1) |
-| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
+| Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini, le reste attend le « vas-y » |
 | Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini, essai sur le téléphone à faire |
@@ -554,7 +566,7 @@ projet la met à jour.
 | Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; le Worker de notification (avec le rappel du soir et les heures de silence) : « vas-y » du 3 décembre, en cours |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; 🔶 essai sur le téléphone de François à faire |
-| Déploiement | ⛔ en attente du jeton Cloudflare ; journal public filtré, erreur en annotation (#3, D-011) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; 🔶 connexion par code (Access) et secret de l'identifiant du compte à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -591,4 +603,6 @@ projet la met à jour.
   fini ; « vas-y » du porteur (14 h 41) pour coder les alertes météo sans
   le Worker : les alertes dans l'appli (#24, D-031) ; « vas-y » du porteur
   (20 h 16) pour la base de données et le Worker des alertes : la base
-  déclarée pour le premier déploiement (#25, D-032).
+  déclarée pour le premier déploiement (#25, D-032) ; premier déploiement
+  réussi à 20 h 42, la base créée ; l'identifiant du compte lu dans un
+  secret, pour qu'il ne paraisse plus dans le journal public (#26, D-033).
