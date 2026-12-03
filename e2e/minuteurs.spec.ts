@@ -1,4 +1,4 @@
-import { arrosagesGardes, deuxAppareils, demarrer, DOSE_BLOCS, heureDeLaFerme, MINUTE, minuteurs, MM_H_BLOCS, MM_H_GOUTTE, regler } from './arrosages.ts';
+import { arrosagesGardes, deuxAppareils, demarrer, departSansMinuit, DOSE_BLOCS, heureDeLaFerme, MINUTE, minuteurs, MM_H_BLOCS, MM_H_GOUTTE, regler } from './arrosages.ts';
 import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, saisir, surTelephone, test, textesTropPetits } from './outils.ts';
 
 /**
@@ -10,7 +10,9 @@ import { ciblesTropPetites, debordement, expect, fermeDEssai, ouvrir, saisir, su
  * la zone suivante, et les mêmes minuteurs sur les deux appareils. L'horloge
  * de la page est simulée là où le temps compte : partie de l'heure réelle (le
  * serveur refuse une saisie datée de l'avenir), elle avance d'elle-même, et
- * le parcours la fait sauter en avant.
+ * le parcours la fait sauter en avant. Un parcours qui cherche ensuite ses
+ * arrosages sous « aujourd'hui » part un peu plus tôt s'il passait sinon
+ * minuit (`departSansMinuit`).
  */
 
 test('« Irriguer maintenant » : aucune zone choisie à l’ouverture, lisible, et « Retour » revient', async ({ page }) => {
@@ -89,7 +91,7 @@ test('aspersion : dose proposée, durée, « Réglez votre Horloge », minuteur 
 });
 
 test('« Arrêter plus tôt » : un toucher ne coupe pas, l’appui long arrête et note les mm du temps écoulé', async ({ page }) => {
-  await page.clock.install({ time: Date.now() });
+  await page.clock.install({ time: departSansMinuit(34 * MINUTE) });
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6' });
   await demarrer(page, 'B1 nord', '10', '1 h 40');
   await page.clock.fastForward('34:00');
@@ -148,7 +150,7 @@ test('à la fin, l’appli ouverte sonne jusqu’à « Arrêt », puis propose l
     Object.assign(window, { vibrations });
     Object.defineProperty(navigator, 'vibrate', { value: (motif: unknown) => vibrations.push(motif) > 0 });
   });
-  await page.clock.install({ time: Date.now() });
+  await page.clock.install({ time: departSansMinuit(10 * MINUTE) });
   const erreurs = await regler(page, { [MM_H_BLOCS]: '6' });
   await demarrer(page, 'B4 sud', '1', '10 min');
   await page.clock.fastForward('10:00');

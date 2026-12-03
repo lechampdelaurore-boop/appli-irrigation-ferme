@@ -1,7 +1,8 @@
 /**
  * Outils des parcours des minuteurs et de la passerelle (e2e/minuteurs.spec.ts,
  * e2e/passerelle.spec.ts) : régler, démarrer, lire les arrosages gardés dans
- * l'appareil, et relever les liens « intent: » que la page veut ouvrir.
+ * l'appareil, relever les liens « intent: » que la page veut ouvrir, et
+ * choisir l'heure de départ de l'horloge simulée.
  */
 import { devices, type Browser, type Page } from '@playwright/test';
 import { expect, ouvrir, saisir, test } from './outils.ts';
@@ -38,6 +39,23 @@ export function arrosagesGardes(page: Page): Promise<ArrosageGarde[]> {
         };
       }),
   );
+}
+
+/** Le temps réel qu'un parcours peut prendre, en plus des sauts de son horloge simulée. */
+const MARGE_DU_PARCOURS = 5 * MINUTE;
+
+const JOUR_DE_LA_FERME = new Intl.DateTimeFormat('fr-FR', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Paris' });
+
+/**
+ * Le départ de l'horloge simulée d'un parcours qui la fait avancer de
+ * `avance`, puis cherche ses arrosages sous « aujourd'hui » : l'heure réelle
+ * (le serveur refuse une saisie datée de l'avenir), reculée juste assez si
+ * le parcours passait sinon minuit, heure de la ferme. Lancé à 23 h 40, il
+ * chercherait les arrosages de la veille sous le lendemain.
+ */
+export function departSansMinuit(avance: number, maintenant: number = Date.now()): number {
+  const duree = avance + MARGE_DU_PARCOURS;
+  return JOUR_DE_LA_FERME.format(maintenant + duree) === JOUR_DE_LA_FERME.format(maintenant) ? maintenant : maintenant - duree;
 }
 
 /** « 15 h 42 » : une heure à la ferme, écrite comme l'appli l'écrit. */
