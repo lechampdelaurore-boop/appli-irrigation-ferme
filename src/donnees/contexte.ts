@@ -1,17 +1,20 @@
 /**
- * Le magasin de l'appareil, la synchronisation et la lecture de la météo,
- * accessibles à tout l'écran ; chaque changement redessine ce qui les lit.
+ * Le magasin de l'appareil, la synchronisation, la lecture de la météo et
+ * les notifications de cet appareil, accessibles à tout l'écran ; chaque
+ * changement redessine ce qui les lit.
  */
 import { createContext } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import type { Magasin } from './magasin.ts';
 import type { LecteurMeteo } from './meteo.ts';
+import type { Notifications } from './notifications.ts';
 import type { Synchro } from './synchro.ts';
 import { valeurDuReglage, type ValeurReglage } from '../metier/reglages.ts';
 
 export const MagasinContexte = createContext<Magasin | null>(null);
 export const SynchroContexte = createContext<Synchro | null>(null);
 export const MeteoContexte = createContext<LecteurMeteo | null>(null);
+export const NotificationsContexte = createContext<Notifications | null>(null);
 
 /** Ce qui prévient de ses changements et les compte. */
 interface Source {
@@ -59,4 +62,11 @@ export function useMeteo(): LecteurMeteo {
   if (!meteo) throw new Error('Lecture de la météo absente : l’appli doit être ouverte par main.tsx');
   useSuivre(meteo);
   return meteo;
+}
+
+export function useNotifications(): Notifications {
+  const notifications = useContext(NotificationsContexte);
+  if (!notifications) throw new Error('Notifications absentes : l’appli doit être ouverte par main.tsx');
+  useSuivre(notifications);
+  return notifications;
 }

@@ -138,8 +138,8 @@ describe('les réglages', () => {
     assert.equal(valeurDuReglage(cle, () => null), null);
   });
 
-  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme, la proposition des mm, le repère de la nuit, la reprise de la semaine, et les alertes météo (5 réglages et une case par culture)', () => {
-    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 5 + 5 + CULTURES_GEL.length);
+  it('autant de réglages que de matériels, de zones et de blocs, plus la commune de la météo, l’alarme, la proposition des mm, le repère de la nuit, la reprise de la semaine, les alertes météo (5 réglages et une case par culture) et les heures de silence (3 réglages)', () => {
+    assert.equal(REGLAGES.size, MATERIELS.length * 2 + ZONES.length + BLOCS_B.length + 5 + 5 + CULTURES_GEL.length + 3);
   });
 
   it('le repère de durée de la nuit : 6 h au départ, en heures, au dixième près ou non, jamais vide (§ 4.2 bis, D-026)', () => {

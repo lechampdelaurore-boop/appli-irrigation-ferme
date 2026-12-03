@@ -4,12 +4,13 @@ import './styles/polices.css';
 import './styles/base.css';
 import { Appli } from './appli.tsx';
 import { nomDeCetAppareil } from './donnees/appareil.ts';
-import { MagasinContexte, MeteoContexte, SynchroContexte } from './donnees/contexte.ts';
+import { MagasinContexte, MeteoContexte, NotificationsContexte, SynchroContexte } from './donnees/contexte.ts';
 import { ouvrirIndexedDB } from './donnees/indexeddb.ts';
 import { Magasin, persistanceEnMemoire, type Persistance } from './donnees/magasin.ts';
 import { LecteurMeteo } from './donnees/meteo.ts';
+import { navigateurDe, Notifications } from './donnees/notifications.ts';
 import { Synchro } from './donnees/synchro.ts';
-import { transportHttp } from './donnees/transport.ts';
+import { transportDesNotifications, transportHttp } from './donnees/transport.ts';
 import { inscrireLeServiceWorker } from './hors-reseau/inscription.ts';
 
 const racine = document.getElementById('appli');
@@ -36,11 +37,14 @@ async function demarrer(): Promise<void> {
   void navigator.storage?.persist?.().catch(() => undefined);
   const synchro = new Synchro(magasin, transportHttp());
   const meteo = new LecteurMeteo(magasin);
+  const notifications = new Notifications(navigateurDe(window), transportDesNotifications());
   render(
     <MagasinContexte.Provider value={magasin}>
       <SynchroContexte.Provider value={synchro}>
         <MeteoContexte.Provider value={meteo}>
-          <Appli />
+          <NotificationsContexte.Provider value={notifications}>
+            <Appli />
+          </NotificationsContexte.Provider>
         </MeteoContexte.Provider>
       </SynchroContexte.Provider>
     </MagasinContexte.Provider>,
@@ -52,8 +56,10 @@ async function demarrer(): Promise<void> {
   synchro.brancher(window);
   // La météo est lue par l'appareil lui-même, chez Open-Meteo (§ 4.1), elle aussi en arrière-plan.
   meteo.brancher(window);
-  // Les fichiers de l'appli gardés dans l'appareil, pour l'ouvrir sans réseau (src/hors-reseau/).
-  if (import.meta.env.PROD) void inscrireLeServiceWorker(window);
+  // Les fichiers de l'appli gardés dans l'appareil, pour l'ouvrir sans réseau (src/hors-reseau/) ;
+  // puis les notifications de cet appareil, que le service worker montre (D-035).
+  const inscription = import.meta.env.PROD ? inscrireLeServiceWorker(window) : Promise.resolve();
+  void inscription.then(() => notifications.brancher(window));
 }
 
 void demarrer();

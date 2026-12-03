@@ -274,9 +274,17 @@ describe('le serveur, adresse par adresse', () => {
   });
 
   it('une panne de la base ne dit rien de technique', async () => {
+    const panne = () => Promise.reject(new Error('SQLITE_FULL: database or disk is full'));
     const enPanne: FermeDistante = {
-      envoyer: () => Promise.reject(new Error('SQLITE_FULL: database or disk is full')),
-      recevoir: () => Promise.reject(new Error('SQLITE_FULL: database or disk is full')),
+      envoyer: panne,
+      recevoir: panne,
+      veiller: panne,
+      cleDesNotifications: panne,
+      abonner: panne,
+      desabonner: panne,
+      essayerLesNotifications: panne,
+      reveilPourEssai: panne,
+      sonnerPourEssai: panne,
     };
     const serveur = creerServeur({ horloge: () => MAINTENANT });
     const env: Env = { FERME: { idFromName: (nom) => nom, get: () => enPanne } };

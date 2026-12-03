@@ -14,6 +14,7 @@ import {
   lireLesCommunes,
   lireLesPrevisions,
   memePosition,
+  type JourMeteo,
   type LectureMeteo,
   type Lieu,
 } from '../metier/meteo.ts';
@@ -51,6 +52,21 @@ async function demander(telecharger: Telecharger, adresse: string): Promise<Repo
     // Une réponse illisible n'est pas celle demandée ; une réponse coupée en route, c'est comme sans réseau.
     return e instanceof SyntaxError ? { statut: reponse.status, corps: null } : 'hors-reseau';
   }
+}
+
+/**
+ * Lit la prévision d'une commune chez Open-Meteo : les jours lus,
+ * `'hors-reseau'` si la demande n'aboutit pas, `null` si la réponse n'est pas
+ * celle demandée. Sans les chiffres facultatifs, si Open-Meteo les refuse, le
+ * reste arrive quand même (src/metier/meteo.ts). Le serveur lit la même
+ * prévision, de la même façon, pour les notifications (serveur/veille.ts,
+ * D-035).
+ */
+export async function lireLaPrevision(telecharger: Telecharger, lieu: Lieu): Promise<JourMeteo[] | 'hors-reseau' | null> {
+  let reponse = await demander(telecharger, adresseDesPrevisions(lieu));
+  if (reponse !== 'hors-reseau' && reponse.statut === DEMANDE_REFUSEE) reponse = await demander(telecharger, adresseDesPrevisions(lieu, false));
+  if (reponse === 'hors-reseau') return 'hors-reseau';
+  return lireLesPrevisions(reponse.corps);
 }
 
 export type Recherche = { communes: Lieu[] } | { echec: 'hors-reseau' | 'erreur' };
@@ -165,11 +181,8 @@ export class LecteurMeteo {
 
   async #lire(lieu: Lieu): Promise<void> {
     this.#changer('en-cours');
-    let reponse = await demander(this.#telecharger, adresseDesPrevisions(lieu));
-    // Sans les chiffres facultatifs, le reste arrive quand même (src/metier/meteo.ts).
-    if (reponse !== 'hors-reseau' && reponse.statut === DEMANDE_REFUSEE) reponse = await demander(this.#telecharger, adresseDesPrevisions(lieu, false));
-    if (reponse === 'hors-reseau') return this.#changer('hors-reseau');
-    const jours = lireLesPrevisions(reponse.corps);
+    const jours = await lireLaPrevision(this.#telecharger, lieu);
+    if (jours === 'hors-reseau') return this.#changer('hors-reseau');
     if (!jours) return this.#changer('erreur');
     // Lue pour une commune qui n'est plus celle des réglages : elle ne vaut plus rien.
     if (!memePosition(this.lieu, lieu)) return;

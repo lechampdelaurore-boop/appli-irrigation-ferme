@@ -200,6 +200,18 @@ source détaillée commit par commit.
   ligne ; Cloudflare la crée au premier déploiement, qui attend toujours le
   jeton. Tant que la connexion par code n'est pas posée, le serveur refuse
   toute demande.
+- **Notifications des alertes météo, même appli fermée** (#28, D-035) :
+  dans les réglages, rubrique « Alertes météo », « Recevoir les
+  notifications sur ce téléphone » (ou « sur cet ordinateur ») : le
+  navigateur demande l'accord, l'appareil s'abonne au serveur ; « Envoyer
+  une notification d'essai » et « Ne plus les recevoir ici ». Le serveur
+  veille toutes les 5 minutes, au réveil de la base de la ferme, tant
+  qu'un appareil est abonné : il relit la prévision au plus une fois par
+  heure et envoie chaque alerte des 3 jours à venir une fois par jour
+  visé, de nouveau si elle se dégrade nettement, avec le texte du
+  bandeau ; un toucher ouvre la page Météo. Heures de silence
+  facultatives, éteintes au départ (de 21 h à 6 h proposé), communes aux
+  deux appareils : rien ne part pendant, tout part à la fin.
 
 ### Corrigé
 
@@ -216,6 +228,14 @@ source détaillée commit par commit.
 
 ### Sécurité
 
+- **Notifications chiffrées pour l'appareil seul** (#28, D-035) : chaque
+  message est chiffré pour l'appareil qui le reçoit ; le service de
+  notification du navigateur le remet sans pouvoir le lire. Le serveur
+  signe ses envois avec une clé qu'il tire lui-même et garde dans sa base
+  (rien à saisir, rien dans le dépôt), n'envoie qu'aux services de
+  notification connus et ne donne aucune adresse électronique. Le service
+  worker ne montre que des messages bien formés et n'ouvre que des pages
+  de l'appli.
 - **Identifiant du compte Cloudflare masqué dans tout le journal du
   déploiement** (#26, D-033) : GitHub écrit l'environnement de chaque pas en
   tête du journal public et n'y masque que les secrets ; le job lit donc

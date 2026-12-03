@@ -17,6 +17,8 @@ export type AGarder = { adresse: string; chemin: string };
 
 const JETON_DE_VERSION = '__VERSION_DE_L_APPLI__';
 const JETON_DES_FICHIERS = /(["'`])__FICHIERS_DE_L_APPLI__\1/g;
+/** Un import d'un fichier de code compilé (« from"./assets/….js" »), que la compilation fait d'un module commun à la page et au service worker. */
+const IMPORT_D_UN_FICHIER = /(\bfrom|\bimport)\s*(["'`])[^"'`]+\.js\2/;
 /** Douze chiffres hexadécimaux : assez pour ne jamais confondre deux versions. */
 const LONGUEUR_DE_LA_VERSION = 12;
 
@@ -50,6 +52,8 @@ export function empreinte(fichiers: readonly { adresse: string; contenu: Uint8Ar
 /** Le code du service worker, avec sa version et ses fichiers à la place des repères. */
 export function preparerServiceWorker(code: string, adresses: readonly string[], version: string): string {
   if (!/^[0-9a-f]+$/.test(version)) throw new Error(`Version mal formée : ${version}`);
+  // Un service worker classique ne sait pas charger un autre fichier de code : tout le sien doit être dans sw.js.
+  if (IMPORT_D_UN_FICHIER.test(code)) throw new Error('Le service worker importe un fichier commun avec la page : il ne pourrait pas s’installer.');
   if (!code.includes(JETON_DE_VERSION)) throw new Error('Repère de version absent du service worker.');
   if ((code.match(JETON_DES_FICHIERS) ?? []).length !== 1) throw new Error('Repère des fichiers absent du service worker, ou en double.');
   // Une chaîne JavaScript qui contient la liste en JSON, relue par JSON.parse dans le service worker.

@@ -1629,3 +1629,133 @@ sans code.
   sur les points 1 à 4 (version 4), ou le laisser tel quel avec cette liste.
   Recommandation : le laisser tel quel jusqu'à la recette, où les écarts
   seront rejugés sur l'appli en ligne.
+
+## D-035 — Notifications des alertes météo, même appli fermée : la veille du serveur au réveil de la base, toutes les 5 minutes ; envois chiffrés, sans clé à saisir ; « Recevoir les notifications » appareil par appareil ; heures de silence
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 8, PR #28), sur le
+« vas-y » du porteur du 3 décembre 2026 à 20 h 16 (« Alors déjà, vas-y. »),
+donné pour la base de données et le Worker des alertes (D-032), dans le
+cadre du contrat § 4.7 et de la maquette version 17.
+
+- **Découpage** : la seconde partie de l'étape 8 (D-031) se fait en deux
+  PR. Celle-ci : les notifications des alertes et les heures de silence. La
+  suivante : le rappel facultatif « Pensez au programmateur ce soir »
+  (§ 4.2 bis, D-022) et la pastille « notification envoyée » des bandeaux
+  (maquette).
+- **Pas de second Worker, pas de tâche planifiée** : la veille tourne dans
+  le Worker de l'appli, déjà en ligne, et c'est la base de la ferme
+  (D-032) qui la lance, à son réveil (une « alarme » de Durable Object,
+  gratuite) : elle repose son réveil toutes les 5 minutes tant qu'au moins
+  un appareil est abonné, et ne le repose plus quand il n'y en a aucun
+  (le prochain abonnement le pose). Une tâche planifiée de Cloudflare
+  (« Cron Trigger ») était prévue d'abord : le compte gratuit n'en permet
+  que 5, et le module en déclare déjà 5 sur le même compte (lu dans son
+  dépôt le 3 décembre 2026, 4 pour son Worker météo et 1 pour sa
+  démonstration). Cloudflare dit des réveils : « Cron Triggers have a
+  per-account limit, but a Worker can have an unlimited number of Durable
+  Objects, each of which can have an alarm set. » Coût : 288 réveils par
+  jour au plus, chacun compté comme une demande à la base (100 000 par
+  jour gratuites) et une ligne écrite (100 000 par jour gratuites). Une
+  veille qui échoue n'arrête rien : le réveil suivant est posé quand même,
+  comme Cloudflare le conseille. Rien d'autre n'est créé sur Cloudflare.
+- **Aucune clé à saisir, aucun service ajouté** : les notifications
+  passent par le service de notification du navigateur (celui de Google
+  pour Chrome), comme pour tout site (« Web Push », RFC 8030). Chaque
+  message est chiffré pour le seul appareil qui le reçoit (RFC 8291) : le
+  service le remet sans pouvoir le lire. Le serveur signe ses envois avec
+  une clé qu'il tire lui-même au hasard au premier besoin et garde dans sa
+  base (RFC 8292) : personne ne la voit, le porteur n'a rien à saisir. Le
+  contact que demande la norme est l'adresse du dépôt public, jamais une
+  adresse électronique. Le serveur n'envoie qu'aux services de
+  notification connus (Chrome, Firefox, Safari, Edge). Aucun paquet
+  ajouté : la cryptographie standard du navigateur, la même chez
+  Cloudflare et dans Node.
+- **La veille** (`serveur/veille.ts`) : sans appareil abonné ou sans
+  commune choisie, rien, pas même une demande à Open-Meteo. Sinon, la
+  prévision de la commune est relue chez Open-Meteo au plus une fois par
+  heure (« plusieurs fois par jour », § 4.7), comme l'appli la lit (même
+  demande, mêmes chiffres) ; après un échec, pas de nouvel essai avant
+  15 minutes ; une prévision de plus de 12 heures ne fait partir aucune
+  notification. Les alertes sont calculées par les mêmes fonctions que
+  les bandeaux, sur les réglages et la purge gardés dans la base : la
+  notification dit le texte de la ligne du bandeau, sous le titre
+  « Irrigation » (maquette). Ce que garde la veille (la clé, la dernière
+  prévision, les appareils abonnés, les alertes notifiées) est dans trois
+  tables de la base, à part des lignes : rien n'en part vers les appareils.
+- **Ce qui part** (§ 4.7, chiffres du contrat) : les alertes d'aujourd'hui
+  et des 3 jours suivants (le bandeau rouge ; jamais « à surveiller »),
+  une fois par jour visé et par alerte (gel, purge, rafales), renvoyée
+  seulement si la prévision se dégrade de 2 °C de moins (gel et purge) ou
+  de 10 km/h de plus (rafales). Une alerte éteinte dans les réglages, ou
+  la purge après « Purgé », ne part pas. Sur l'appareil, l'alerte
+  renvoyée remplace la précédente. Le service de notification garde une
+  alerte 12 heures pour un appareil éteint ou sans réseau, la notification
+  d'essai 10 minutes. Au plus 10 envois par veille (le forfait gratuit
+  donne peu de calcul par appel) : le reste part 5 minutes plus tard. Au
+  plus 5 appareils abonnés : au-delà, le moins récemment vu est oublié ;
+  un appareil que le service dit disparu (réponses 404, 410, ou 401 et
+  403 pour une autre clé) est oublié.
+- **Heures de silence** (§ 4.7, maquette) : facultatives, éteintes au
+  départ (« Pas d'heures de silence réglées d'office »), de 21 h à 6 h
+  proposé, réglables (« De », « À ») ; communes au téléphone et à
+  l'ordinateur (des réglages de la ferme). Pendant ces heures, rien ne
+  part ; les alertes partent à la première veille après la fin du
+  silence, et le bandeau reste visible dans l'appli. La plage peut passer
+  minuit ; « De » égal à « À » : pas de silence. Version des règles 9 (un
+  réglage « heure »).
+- **Sur chaque appareil** (réglages, rubrique « Alertes météo », en tête) :
+  « Notifications sur ce téléphone » (ou « sur cet ordinateur ») dit leur
+  état. « Recevoir les notifications sur ce téléphone » : le navigateur
+  demande l'accord (« Autoriser »), l'appareil s'abonne au serveur et le
+  dit ; puis « Envoyer une notification d'essai » et « Ne plus les
+  recevoir ici ». Refusées : l'écran dit où les permettre dans Chrome ;
+  un navigateur qui ne sait pas les recevoir : l'écran le dit, les
+  bandeaux restent. Sans réseau, rien n'est allumé à moitié ; « Ne plus
+  les recevoir ici » marche aussi sans réseau (le serveur oublie
+  l'appareil au premier envoi refusé). Chrome ne prévient pas l'appli
+  quand un abonnement change : à chaque ouverture, l'appareil rappelle le
+  sien au serveur, et se réabonne si la clé du serveur a changé (base
+  refaite). L'essai d'un appareil que le serveur a oublié le lui redonne,
+  puis part.
+- **Ce que montre l'appareil** : le service worker de l'appli affiche la
+  notification (titre, texte, icône de l'appli) ; un toucher ouvre l'appli
+  à la page Météo (la notification d'essai : aux réglages), ou ramène
+  devant l'appli déjà ouverte. Un message illisible donne « Ouvrez l'appli
+  pour voir les alertes météo. » (Chrome exige une notification par
+  message reçu).
+- **Le service worker ne partage aucun fichier avec la page** : sinon, la
+  compilation en ferait un fichier commun qu'un service worker ne sait pas
+  charger, et il ne s'installerait plus (l'appli ne s'ouvrirait plus sans
+  réseau). `src/metier/notifications.ts` (le contenu d'une notification,
+  les heures de silence) n'est donc lu que par le service worker et le
+  serveur, et `scripts/reserve.ts` arrête la compilation si le service
+  worker compilé importe un fichier.
+- **Écarts à la maquette** : le bloc « Notifications sur ce téléphone »
+  n'y est pas ; il est nécessaire, car le navigateur ne permet les
+  notifications qu'après un geste et l'accord de la personne, appareil par
+  appareil. L'introduction de la rubrique dit désormais que l'alerte des
+  3 jours arrive aussi en notification, même appli fermée, et « à
+  surveiller » sans notification. La pastille « notification envoyée »
+  vient avec la PR suivante.
+- **Déplacements exigés par la fonction, sans changement de
+  comportement** : la lecture de la prévision devient `lireLaPrevision`
+  (`src/donnees/meteo.ts`), partagée par l'appli et le serveur ;
+  `alertesDeLaLecture` et `purgeNotee` (`src/donnees/alertes.ts`) lisent
+  les lignes du magasin de l'appareil comme celles du registre du serveur ;
+  `heureDeLaFerme` sort de `dateHeureDeLaFerme` ; les échanges de
+  `src/donnees/transport.ts` passent par deux fonctions communes.
+- **Les règles** : `src/metier/alertes.ts` (`alertesANotifier`,
+  `cleDEnvoi`), `src/metier/notifications.ts`, `src/metier/reglages.ts`
+  (`heuresDeSilence`), `serveur/veille.ts` (la veille et le réveil),
+  `serveur/web-push.ts` (chiffrement et signature), `serveur/ferme.ts`
+  (le réveil branché sur la base), `src/donnees/notifications.ts`
+  (l'appareil), `src/hors-reseau/sw.ts` (l'affichage) et
+  `src/ecrans/reglages-notifications.tsx` (l'écran).
+- **Non vérifié** : une vraie notification sur le téléphone du porteur
+  (Chrome pour Android, écran verrouillé, appli fermée, économies
+  d'énergie du Samsung) ; le toucher d'une notification (aucun essai
+  automatique ne sait le faire) ; le réveil de la base chez Cloudflare et
+  le temps de calcul d'une veille en ligne (le réveil est essayé sur le
+  moteur local de Cloudflare, `wrangler dev`) ; le service de notification
+  de Google (simulé : les essais déchiffrent chaque message comme
+  l'appareil) ; la lecture d'Open-Meteo par le serveur en ligne.

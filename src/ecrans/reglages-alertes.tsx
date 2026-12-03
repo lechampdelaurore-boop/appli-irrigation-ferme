@@ -5,8 +5,8 @@
  * seuil, et « Circuit remis en eau » après « Purgé ») et les rafales de
  * vent, éteintes tant qu'un seuil n'est pas confirmé. Une ligne du bandeau
  * de la Météo ouvre directement la sous-rubrique de son alerte
- * (« /reglages#alertes-gel »). Les heures de silence viendront avec les
- * notifications.
+ * (« /reglages#alertes-gel »). Les notifications de cet appareil et les
+ * heures de silence sont dans reglages-notifications.tsx (D-035).
  */
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { purgeNotee, remettreEnEau } from '../donnees/alertes.ts';
@@ -30,6 +30,7 @@ import {
 } from '../metier/reglages.ts';
 import { useChampNombre } from './champ-nombre.tsx';
 import { Interrupteur } from './interrupteurs.tsx';
+import { SousRubriqueNotifications, SousRubriqueSilence } from './reglages-notifications.tsx';
 
 const COLLECTION = 'reglages';
 
@@ -248,18 +249,20 @@ function SousRubriqueRafales() {
   );
 }
 
-/** « Alertes météo » (§ 4.7, maquette) : une sous-rubrique par alerte. */
+/** « Alertes météo » (§ 4.7, maquette) : les notifications de cet appareil, une sous-rubrique par alerte, puis les heures de silence. */
 export function CarteAlertes() {
   return (
     <section class="bloc" aria-labelledby="titre-alertes">
       <h2 id="titre-alertes">Alertes météo</h2>
       <p class="sous">
-        Des informations, pas des alarmes, calculées sur la prévision que lit l’appareil. Aujourd’hui et les 3 jours suivants : bandeau rouge en haut de la Météo ; du 4e au
-        7e jour : bandeau jaune « à surveiller ». Pas encore de notification : le bandeau se voit à l’ouverture de l’appli.
+        Des informations, pas des alarmes. Aujourd’hui et les 3 jours suivants : bandeau rouge en haut de la Météo et notification, même appli fermée ; du 4e au 7e jour :
+        bandeau jaune « à surveiller », sans notification.
       </p>
+      <SousRubriqueNotifications />
       <SousRubriqueGel />
       <SousRubriquePurge />
       <SousRubriqueRafales />
+      <SousRubriqueSilence />
     </section>
   );
 }
