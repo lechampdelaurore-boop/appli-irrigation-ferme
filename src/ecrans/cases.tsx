@@ -1,28 +1,29 @@
 /**
- * Les lignes du planning et leur case « fait » (cahier des charges, § 4.4 et
- * § 4.2 point 1 ; maquette version 17 ; D-025). Chaque ligne dit son prévu
+ * Les lignes du planning et leur case « fait » (cahier des charges, § 4.4,
+ * § 4.2 point 1 et § 4.2 bis ; maquette version 17 ; D-025, D-026). Chaque ligne dit son prévu
  * et son arrosé : « prévu 6 mm · arrosé 6 mm (minuteur) », « en partie :
  * 3 mm sur 10 », « en cours, fin vers 15 h 42 ». Une ligne du jour porte son
  * « Démarrer », la part du jour déjà remplie ; arrêtée plus tôt, « Démarrer
  * le reste ». Cocher = arrosé tel que prévu ; décocher une ligne remplie par
- * un minuteur demande confirmation avant d'effacer les mm notés. Sur
- * l'ordinateur, les sept jours sont en colonnes, une tuile par ligne.
+ * un minuteur demande confirmation avant d'effacer les mm notés. Une ligne
+ * de bloc passée « de jour cette fois » se démarre comme un tunnel, ou se
+ * remet de nuit. Sur l'ordinateur, les sept jours sont en colonnes, une
+ * tuile par ligne.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { arrosagesGardes, lecteurDesReglages } from '../donnees/arrosages.ts';
-import { cocher, decocher } from '../donnees/cases.ts';
+import { cocher, decocher, remettreDeNuit } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, dureeDe, ecrireMmDArrosage, etatDe, finDe, mmArroses, nomDeLaFacon, preparerDepart, type ArrosageRange } from '../metier/arrosages.ts';
 import { ecrireJourEtDate } from '../metier/calendrier.ts';
 import { estLigneDeNuit, mmADemarrer, type EtatDeLaLigne, type Ligne, type LigneEtEtat } from '../metier/cases.ts';
-import { estDeNuit } from '../metier/planning.ts';
-import { ecrireHeure } from '../metier/dates.ts';
+import { ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
 import { INCONNU } from '../metier/nombres.ts';
 import { mmParHeureDe, type Facon } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_MINUTE } from '../metier/temps.ts';
-import { zoneParId, type Zone } from '../metier/zones.ts';
+import { zoneParId } from '../metier/zones.ts';
 import { useDemarrer } from './arrosage.tsx';
 import { Feuille } from './feuille.tsx';
 
@@ -38,14 +39,16 @@ const mm = (x: number | null) => (x === null ? INCONNU : ecrireMmDArrosage(x));
 const heure = (ms: number) => ecrireHeure(new Date(ms));
 
 /** L'icône d'une ligne : la lune pour l'aspersion de nuit. */
-function IconeDeLaLigne({ zone, facon }: { zone: Zone; facon: Facon }) {
-  const nom = facon === 'goutte-a-goutte' ? 'goutteAGoutte' : estDeNuit(zone, facon) ? 'lune' : 'aspersion';
+function IconeDeLaLigne({ facon, deNuit }: { facon: Facon; deNuit: boolean }) {
+  const nom = facon === 'goutte-a-goutte' ? 'goutteAGoutte' : deNuit ? 'lune' : 'aspersion';
   return <Icone nom={nom} petite />;
 }
 
-/** « Aspersion de nuit », « Aspersion » (tunnel, de jour), « Goutte-à-goutte » */
-function nomDeLaLigne(ligne: Ligne): string {
-  return `${nomDeLaFacon(ligne.facon)}${estLigneDeNuit(ligne) ? ' de nuit' : ''}`;
+const deNuit = (l: LigneEtEtat) => l.quand.de === 'nuit';
+
+/** « Aspersion de nuit », « Aspersion » (tunnel, ou bloc passé de jour cette fois), « Goutte-à-goutte » */
+function nomDeLaLigne(l: LigneEtEtat): string {
+  return `${nomDeLaFacon(l.ligne.facon)}${deNuit(l) ? ' de nuit' : ''}`;
 }
 
 /** La durée d'une dose sur la zone d'une ligne, d'après le mm/h des réglages (« — » sans lui). */
@@ -56,10 +59,10 @@ function useDureeDe(ligne: Ligne): (x: number | null) => number | null {
 }
 
 /** Comment une ligne faite l'a été, entre parenthèses (maquette). */
-function comment(ligne: Ligne, etat: Extract<EtatDeLaLigne, { quoi: 'fait' }>): string {
+function comment(l: LigneEtEtat, etat: Extract<EtatDeLaLigne, { quoi: 'fait' }>): string {
   if (etat.comment === 'minuteur') return 'minuteur';
   if (etat.comment === 'minuteur-et-main') return 'minuteur, puis coché à la main';
-  return estLigneDeNuit(ligne) ? 'programmateur' : 'coché à la main';
+  return deNuit(l) ? 'programmateur' : 'coché à la main';
 }
 
 /** Ce que dit une ligne de son prévu et de son arrosé (§ 4.4). `fin` : l'heure de fin si elle démarrait maintenant. */
@@ -80,7 +83,7 @@ function PrevuEtArrose({ l, instant, fin }: { l: LigneEtEtat; instant: Instant; 
       <span class="sous">
         {`prévu ${prevu} · `}
         <b class="chiffre-de-ligne">{`arrosé ${mm(etat.arroseMm)} mm`}</b>
-        {` (${comment(ligne, etat)})`}
+        {` (${comment(l, etat)})`}
       </span>
     );
   }
@@ -201,23 +204,26 @@ function useDemarrerLaLigne(l: LigneEtEtat): { lancer: () => Promise<void>; refu
  * Une ligne du planning, sur le téléphone et dans les cartes du jour : sa
  * case, sa zone, sa façon, son prévu et son arrosé. `demarrable` : une
  * ligne d'aujourd'hui ou en retard, qui porte son « Démarrer » (pas
- * l'aspersion de nuit, réglée au programmateur).
+ * l'aspersion de nuit, réglée au programmateur) ; passée « de jour cette
+ * fois », elle peut aussi revenir dans la liste du soir.
  */
 export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEtat; instant: Instant; demarrable?: boolean }) {
+  const magasin = useMagasin();
   const { basculer, feuille, message } = useCaseFait(l);
   const { lancer, refus } = useDemarrerLaLigne(l);
   const { ligne, etat } = l;
-  const libre = demarrable && !estLigneDeNuit(ligne) && !instant.tournent.has(ligne.zone.id) && mmADemarrer(l) !== null;
+  const libre = demarrable && !deNuit(l) && !instant.tournent.has(ligne.zone.id) && mmADemarrer(l) !== null;
   const demarrer = libre && etat.quoi === 'a-faire';
   const reste = libre && etat.quoi === 'en-partie';
+  const remettre = demarrable && estLigneDeNuit(ligne) && !deNuit(l) && etat.quoi === 'a-faire';
   return (
     <li class={etat.quoi === 'fait' ? 'ligne-a-cocher faite' : 'ligne-a-cocher'}>
       <CaseFait l={l} basculer={basculer} />
       <div class="pile-serree">
         <b class="nom-de-ligne">{ligne.zone.nom}</b>
         <span class="sous meta-de-ligne">
-          <IconeDeLaLigne zone={ligne.zone} facon={ligne.facon} />
-          {nomDeLaLigne(ligne)}
+          <IconeDeLaLigne facon={ligne.facon} deNuit={deNuit(l)} />
+          {nomDeLaLigne(l)}
         </span>
         <PrevuEtArrose l={l} instant={instant} fin={demarrer} />
       </div>
@@ -232,6 +238,18 @@ export function LigneACocher({ l, instant, demarrable = false }: { l: LigneEtEta
         <div class="actions-de-ligne">
           <button type="button" class="bouton principal" aria-label={`Démarrer le reste : ${ligne.zone.nom}`} onClick={() => void lancer()}>
             Démarrer le reste
+          </button>
+        </div>
+      )}
+      {remettre && (
+        <div class="actions-de-ligne">
+          <button
+            type="button"
+            class="bouton contour"
+            aria-label={`Remettre de nuit : ${ligne.zone.nom}`}
+            onClick={() => void remettreDeNuit(magasin, ligne, jourEnChiffres(new Date(instant.maintenant)))}
+          >
+            Remettre de nuit
           </button>
         </div>
       )}
@@ -260,7 +278,7 @@ export function TuileACocher({ l }: { l: LigneEtEtat }) {
         <span class="pile-serree">
           <b>{ligne.zone.nom}</b>
           <span class="sous meta-de-ligne">
-            <IconeDeLaLigne zone={ligne.zone} facon={ligne.facon} />
+            <IconeDeLaLigne facon={ligne.facon} deNuit={deNuit(l)} />
             {`${enPartie}${mm(ligne.prevu)} mm${etat.quoi === 'en-cours' ? ' · en cours' : ''}`}
           </span>
         </span>
@@ -298,7 +316,7 @@ export function LigneHorsPlanning({ r, maintenant, enTuile = false }: { r: Arros
       <div class="pile-serree">
         <b class="nom-de-ligne">{nom}</b>
         <span class="sous meta-de-ligne">
-          {zone && <IconeDeLaLigne zone={zone} facon={r.arrosage.facon} />}
+          {zone && <IconeDeLaLigne facon={r.arrosage.facon} deNuit={false} />}
           {`${nomDeLaFacon(r.arrosage.facon)} · hors planning`}
         </span>
         <span class="sous">{ceQuiEstNote(r, maintenant)}</span>

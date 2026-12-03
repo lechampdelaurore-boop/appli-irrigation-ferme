@@ -1,6 +1,7 @@
 /**
  * La page Météo, l'accueil de l'appli (cahier des charges, § 4.1 et § 4.8 ;
- * maquette version 17) : aujourd'hui, les 7 prochains jours et les 7 derniers
+ * maquette version 17) : en tête, ce qu'il y a à arroser aujourd'hui, qui
+ * mène à la Semaine ; puis aujourd'hui, les 7 prochains jours et les 7 derniers
  * jours, avec la pluie, l'ET0 (eau qui s'évapore), les températures, le vent
  * et le déficit (ET0 − pluie, D-007), où une pluie notée au pluviomètre
  * remplace l'estimation du modèle ; « Noter la pluie » ; l'historique des
@@ -43,6 +44,7 @@ import {
   type PluieNotee,
   type SourcesDePluie,
 } from '../metier/pluie.ts';
+import { LienDuJour } from './aujourdhui.tsx';
 import { HistoriqueDesPluies } from './historique-pluie.tsx';
 import { FeuillePluie } from './pluie.tsx';
 
@@ -360,7 +362,7 @@ function Pluies({ sources, pluies, aujourdHui }: { sources: SourcesDePluie; plui
   );
 }
 
-export function EcranMeteo({ maintenant, ouvrirReglages }: { maintenant: Date; ouvrirReglages: () => void }) {
+export function EcranMeteo({ maintenant, ouvrirReglages, ouvrirSemaine }: { maintenant: Date; ouvrirReglages: () => void; ouvrirSemaine: () => void }) {
   // La lecture et les pluies sont gardées dans le magasin : chaque changement redessine la page.
   const magasin = useMagasin();
   const meteo = useMeteo();
@@ -370,6 +372,7 @@ export function EcranMeteo({ maintenant, ouvrirReglages }: { maintenant: Date; o
     return (
       <>
         <h1 class="titre-page">Météo</h1>
+        <LienDuJour maintenant={maintenant} aller={ouvrirSemaine} />
         <SansCommune ouvrirReglages={ouvrirReglages} />
       </>
     );
@@ -381,6 +384,7 @@ export function EcranMeteo({ maintenant, ouvrirReglages }: { maintenant: Date; o
   return (
     <>
       <h1 class="titre-page">Météo</h1>
+      <LienDuJour maintenant={maintenant} aller={ouvrirSemaine} />
       {lecture && <BandeauDeLaLecture etat={meteo.etat} lecture={lecture} maintenant={maintenant} />}
       <div class="meteo-grille">
         {lecture && (

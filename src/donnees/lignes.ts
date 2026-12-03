@@ -49,7 +49,7 @@ const COLLECTIONS: Readonly<Record<string, (id: string, valeur: Json) => boolean
   [COLLECTION_ARROSAGES]: (_id, valeur) => estArrosageValide(valeur),
   // Le planning de la semaine (étape 7, D-024) : une ligne par zone, par liste et par semaine.
   [COLLECTION_PLANNING]: (id, valeur) => estPlanValide(id, valeur),
-  // Les cases « fait » cochées à la main (étape 7, D-025) : une ligne par ligne du planning.
+  // Les cases « fait » cochées à la main, et les réponses du programmateur (étape 7, D-025, D-026) : une ligne par ligne du planning.
   [COLLECTION_COCHES]: (id, valeur) => estCocheValide(id, valeur),
 };
 
@@ -72,8 +72,10 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * Version 3 : le réglage « alarme de fin d'arrosage » (étape 6, D-023).
  * Version 4 : le réglage « proposer les mm d'après la météo » (étape 7, D-024).
  * Version 5 : le jour du planning noté sur un arrosage (étape 7, D-025).
+ * Version 6 : « Pas fait » et « de jour » dans les cases, et le repère de
+ * durée de la nuit (étape 7, D-026).
  */
-const VERSION_DES_REGLES = 5;
+const VERSION_DES_REGLES = 6;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

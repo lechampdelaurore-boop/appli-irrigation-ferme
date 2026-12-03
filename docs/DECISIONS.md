@@ -980,3 +980,85 @@ version 17 (Semaine, « Toute la semaine » ; « Irriguer maintenant »).
 - **Repoussé** : la carte « Ce soir, au programmateur » complète (ordre
   des vannes, durées, total) et « Fait cette nuit ? » (PR 3) ; la semaine
   suivante et la reprise automatique (PR 4).
+
+## D-026 — Le soir au programmateur : les vannes dans l'ordre et le total de la nuit ; « Fait cette nuit ? » le lendemain ; « Pas fait » renvoie au soir suivant, « de jour cette fois » vaut pour ce jour seulement
+
+Prise le 3 décembre 2026 par l'assistant (fil de l'étape 7, troisième PR,
+#19), sur l'option recommandée, dans le cadre du contrat § 4.1 (la
+première ligne de l'accueil), § 4.2 bis et § 4.4, de D-008, D-022, D-024
+et D-025, et de la maquette version 17 (Semaine, « Toute la semaine » ;
+Météo ; Réglages, « Programmateur du soir »).
+
+- **« Ce soir, au programmateur »** (§ 4.2 bis) : une carte d'aujourd'hui,
+  en tête de « Toute la semaine », avec les lignes d'aspersion de nuit du
+  soir (les blocs B et BF) qui restent à arroser : « Vanne B1 nord »,
+  numérotées dans l'ordre des 31 zones (B1 nord, B1 sud, … BF3), chacune
+  avec la durée à régler (mm ÷ mm/h, D-022) et ses mm (« Régler 2 h 00 ·
+  12 mm »), puis le **total de la nuit**, les vannes passant l'une après
+  l'autre (« Total de la nuit : 5 h 10 »). Une ligne en partie (D-025)
+  donne son reste ; une ligne dont le minuteur tourne n'y est pas. Si une
+  durée manque (pas de mm/h des blocs, ou pas de total de semaine pour une
+  zone), le total le dit au lieu d'en inventer un. Pas de minuteur ni
+  d'alarme ; rien ce soir : « Rien à programmer ce soir. » La carte
+  annonce la question du lendemain : « Demain matin, l'appli vous
+  demandera « Fait cette nuit ? ». »
+- **Deux avertissements doux**, jaunes, qui ne bloquent rien et ne
+  changent rien (« À vous de voir : l'appli ne change rien. ») : la nuit
+  plus longue que le repère (« C'est plus long que votre repère de
+  6 h. ») ; le nord et le sud d'un même bloc la même nuit (« B1 nord et
+  B1 sud la même nuit. Il n'y a qu'une ligne dans ce bloc : il faudrait
+  la déplacer entre les deux. »), sauf bloc réglé « Deux lignes dans un
+  bloc » (D-008). L'ordre des zones les met déjà en deux passages, le nord
+  puis le sud.
+- **Le repère** est un réglage (carte « Programmateur du soir ») : « Me
+  prévenir si la nuit dépasse (heures) », 6 h par défaut, plus de 0 et
+  jusqu'à 24 h, décimales permises. À la différence des mm/h et des doses,
+  il ne peut pas être vide : effacer le champ est refusé, avec le message
+  habituel.
+- **« Cette nuit : fait ? »** le lendemain matin (§ 4.2 bis) : une carte
+  d'aujourd'hui, toute la journée tant qu'il reste des lignes à
+  confirmer, avec la liste d'hier soir. Chaque ligne se coche (« Fait
+  cette nuit : B1 nord » ; elle compte alors son prévu, « arrosé 12 mm
+  (programmateur) », D-025) ou se dit « Pas fait » ; « Tout fait comme
+  prévu » coche d'une touche toutes celles qui restent. Le lundi matin, la
+  carte reprend le dimanche soir de la semaine d'avant. Sans réponse, la
+  question ne dure qu'un jour : la ligne reste sous son jour, pas faite,
+  et se coche toujours à la main.
+- **« Pas fait »** est une case de la ligne (collection `coches`, état
+  « pas fait », avec le jour de la réponse) : la ligne revient dans la
+  liste du soir de ce jour-là, avant celle du jour de la même zone, avec
+  « reportée d'hier », et la question revient pour elle le lendemain matin
+  (« BF1, reportée »). Elle compte toujours pour son jour, celui qui la
+  porte dans le planning (§ 4.2 bis), comme une ligne d'hier démarrée
+  aujourd'hui (D-025) : le compte « faites sur » de la semaine n'en est
+  pas changé. Une ligne du dimanche dite « pas faite » le lundi revient le
+  lundi soir, dans la nouvelle semaine.
+- **« Faire de jour cette fois »** (§ 4.2 bis), sur chaque vanne du soir :
+  une case « de jour », avec le jour ; la ligne quitte la liste du soir et
+  passe dans « Aspersion de jour », avec son « Démarrer », son minuteur et
+  son alarme (D-022), pour ce jour seulement. Le nord et le sud passés de
+  jour ne tournent pas ensemble (D-008) ; à la fin du nord, la zone
+  suivante du jour dit « Déplacez le matériel, puis B2 sud » (contrat
+  § 3). Tant qu'elle n'est pas commencée, « Remettre de nuit » (maquette)
+  la ramène dans la liste du soir. Pas faite le jour même, elle passe le
+  lendemain dans les zones d'hier à faire ; là, « Remettre de nuit » la
+  renvoie au soir de ce jour-là, comme « Pas fait ».
+- **La ligne du jour, en tête de la page Météo** (§ 4.1, maquette) :
+  « Aujourd'hui : 3 zones à arroser », « dont 2 ce soir au programmateur.
+  Voir la Semaine », ou « Rien à arroser aujourd'hui », avec « Nuit
+  dernière à confirmer » quand la carte du matin attend ; elle mène à la
+  Semaine. Comme la maquette, elle compte les lignes du jour : une zone
+  reportée d'hier et prévue aussi ce soir compte deux fois.
+- **Les règles des cases s'élargissent** : « pas fait » (le jour de la
+  réponse, après celui de la ligne) et « de jour » (le jour de la ligne ou
+  plus tard) ne sont acceptés que pour une ligne d'aspersion de nuit ;
+  comme le repère, ces règles sont communes à l'appli, au serveur et au
+  fichier de sauvegarde. Ni l'une ni l'autre ne compte de mm : l'arrosé
+  reste calculé (D-025). Version des règles 6 : les appareils relisent une
+  fois tout le serveur (D-014).
+- **Écart à la maquette** : son interrupteur « Rappel « Pensez au
+  programmateur ce soir » », dans la carte « Programmateur du soir », n'est
+  pas montré : le rappel arrive avec les notifications de l'étape 8
+  (D-022), et un interrupteur qui ne ferait rien tromperait.
+- **Repoussé** : la semaine suivante et la reprise automatique (PR 4) ; le
+  rappel du soir (étape 8).

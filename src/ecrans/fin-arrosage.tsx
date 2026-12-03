@@ -155,7 +155,7 @@ function FeuilleZoneSuivante({ suivante, fermer }: { suivante: Suivante; fermer:
   const magasin = useMagasin();
   const demarrer = useDemarrer();
   const [refus, setRefus] = useState<string | null>(null);
-  const { zone, mm, deplacer, duJour } = suivante;
+  const { zone, mm, deplacer, duJour, jour } = suivante;
   const dose = `${ecrireMmDArrosage(mm)} mm ${duJour ? 'prévus' : '(même dose)'}`;
   const texte = deplacer ? `Déplacez le matériel, puis ${zone.nom}, ${dose}.` : `${zone.nom}, ${dose}.`;
 
@@ -167,7 +167,8 @@ function FeuilleZoneSuivante({ suivante, fermer }: { suivante: Suivante; fermer:
       return;
     }
     fermer();
-    await demarrer([depart]);
+    // La ligne d'un jour passé, renvoyée au soir puis passée de jour, compte pour son jour (D-025, D-026).
+    await demarrer([{ ...depart, jour }]);
   };
 
   return (
@@ -213,7 +214,7 @@ function apresLesFins(magasin: Magasin, vues: readonly ArrosageRange[], maintena
   const semaine = lignesDeLaSemaine(magasin, lundiDe(aujourdHui), maintenant);
   const proposees = vues.flatMap((f) => {
     const moitie = zoneSuivante(f.arrosage, arrosages, deuxLignes, maintenant);
-    const suivante = zoneSuivanteDuPlanning(f.arrosage, moitie, semaine, enCours, aujourdHui);
+    const suivante = zoneSuivanteDuPlanning(f.arrosage, moitie, semaine, enCours, aujourdHui, deuxLignes);
     return suivante ? [suivante] : [];
   });
   return { autreJour: autreJour ?? null, suivante: proposees.at(-1) ?? null };

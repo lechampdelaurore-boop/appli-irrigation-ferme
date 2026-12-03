@@ -116,7 +116,7 @@ test('« Arrêter plus tôt » : un toucher ne coupe pas, l’appui long arrête
   await feuille.getByRole('button', { name: 'C’est fait' }).click();
   await expect(minuteurs(page)).toBeHidden();
 
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   // Sans planning, l'arrosage est noté sous aujourd'hui, « hors planning » (D-025).
   const horsPlanning = page.getByRole('region', { name: 'Hors planning aujourd’hui' });
   await expect(horsPlanning).toContainText('B1 nord');
@@ -181,7 +181,7 @@ test('à la fin, l’appli ouverte sonne jusqu’à « Arrêt », puis propose l
   await horloge.getByRole('button', { name: 'C’est réglé' }).click();
   await expect(minuteurs(page)).toContainText('B4 nord');
 
-  await page.getByRole('link', { name: 'Semaine' }).click();
+  await page.getByRole('link', { name: 'Semaine', exact: true }).click();
   const horsPlanning = page.getByRole('region', { name: 'Hors planning aujourd’hui' });
   await expect(horsPlanning.getByRole('listitem').filter({ hasText: 'B4 sud' })).toContainText(/arrosé 1 mm \(minuteur\) · fini à \d{1,2} h \d{2}/);
   await expect(horsPlanning.getByRole('listitem').filter({ hasText: 'B4 nord' })).toContainText(/1 mm · en cours, fin vers \d{1,2} h \d{2}/);

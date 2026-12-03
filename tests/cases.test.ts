@@ -82,6 +82,8 @@ function range(id: string, modifs: Partial<Arrosage> = {}): ArrosageRange {
 }
 
 const APRES_LA_FIN = MAINTENANT + 2 * HEURE;
+/** « Deux lignes dans ce bloc » éteint partout (le réglage de départ). */
+const SANS_DEUX_LIGNES = () => false;
 
 describe('la case d’une ligne et sa validation', () => {
   it('une ligne se nomme par son jour, sa façon et sa zone', () => {
@@ -302,23 +304,23 @@ describe('à la fin d’un minuteur : la ligne d’un autre jour, la zone suivan
   it('une ligne du jour finie : la zone suivante du jour à l’aspersion de jour, avec sa dose prévue, en sautant celles qui tournent', () => {
     const fini = arrosage();
     const tous = [range('t1')];
-    assert.deepEqual(zoneSuivanteDuPlanning(fini, null, semaine(tous), [], MERCREDI), { zone: zone('T2'), mm: 4, deplacer: false, duJour: true });
-    assert.deepEqual(zoneSuivanteDuPlanning(fini, null, semaine(tous), [arrosage({ zone: 'T2' })], MERCREDI)?.zone, zone('T3'));
+    assert.deepEqual(zoneSuivanteDuPlanning(fini, null, semaine(tous), [], MERCREDI, SANS_DEUX_LIGNES), { zone: zone('T2'), mm: 4, deplacer: false, duJour: true, jour: MERCREDI });
+    assert.deepEqual(zoneSuivanteDuPlanning(fini, null, semaine(tous), [arrosage({ zone: 'T2' })], MERCREDI, SANS_DEUX_LIGNES)?.zone, zone('T3'));
     const faites = new Map<string, Coche>([
       [idDeLaLigne(MERCREDI, 'aspersion', 'T2'), { etat: 'fait', mm: 4 }],
       [idDeLaLigne(MERCREDI, 'aspersion', 'T3'), { etat: 'fait', mm: 8 }],
     ]);
-    assert.equal(zoneSuivanteDuPlanning(fini, null, semaine(tous, faites), [], MERCREDI), null, 'tout est fait : rien à proposer');
-    assert.equal(zoneSuivanteDuPlanning(arrosage({ facon: 'goutte-a-goutte' }), null, semaine(), [], MERCREDI), null, 'au goutte-à-goutte, on branche ensemble');
+    assert.equal(zoneSuivanteDuPlanning(fini, null, semaine(tous, faites), [], MERCREDI, SANS_DEUX_LIGNES), null, 'tout est fait : rien à proposer');
+    assert.equal(zoneSuivanteDuPlanning(arrosage({ facon: 'goutte-a-goutte' }), null, semaine(), [], MERCREDI, SANS_DEUX_LIGNES), null, 'au goutte-à-goutte, on branche ensemble');
   });
 
   it('hors planning, l’autre moitié du bloc avec la même dose (D-022) ; sinon la zone suivante du jour', () => {
     const fini = arrosage({ zone: 'B2n', mm: 5 });
     const moitie = { zone: zone('B2s'), mm: 5, deplacer: true };
-    assert.deepEqual(zoneSuivanteDuPlanning(fini, moitie, semaine(), [], MERCREDI), { ...moitie, duJour: false });
-    assert.equal(zoneSuivanteDuPlanning(fini, null, semaine(), [], MERCREDI)?.zone.id, 'T1');
+    assert.deepEqual(zoneSuivanteDuPlanning(fini, moitie, semaine(), [], MERCREDI, SANS_DEUX_LIGNES), { ...moitie, duJour: false });
+    assert.equal(zoneSuivanteDuPlanning(fini, null, semaine(), [], MERCREDI, SANS_DEUX_LIGNES)?.zone.id, 'T1');
     const nuit = arrosage({ zone: 'B1n' });
-    assert.equal(zoneSuivanteDuPlanning(nuit, { zone: zone('B1s'), mm: 6, deplacer: true }, semaine(), [], MERCREDI)?.zone.id, 'T1', 'B1 nord a sa ligne ce soir : le planning du jour décide');
+    assert.equal(zoneSuivanteDuPlanning(nuit, { zone: zone('B1s'), mm: 6, deplacer: true }, semaine(), [], MERCREDI, SANS_DEUX_LIGNES)?.zone.id, 'T1', 'B1 nord a sa ligne ce soir : le planning du jour décide');
   });
 });
 

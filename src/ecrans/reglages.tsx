@@ -2,10 +2,11 @@
  * Les réglages (cahier des charges, § 6 ; maquette version 17) : la commune
  * de la météo ; mm/h et doses habituelles par matériel, « Deux lignes dans
  * un bloc », l'alarme de fin d'arrosage, surfaces des 31 zones ; « Proposer
- * les mm d'après la météo » ; l'état des données de l'appareil ; le fichier
- * de sauvegarde ; le compte (« Fermer la session »). Les autres rubriques de
- * la maquette (nouvelle semaine, alertes, programmateur, sauvegarde
- * automatique, exports tableur) arrivent avec leurs étapes.
+ * les mm d'après la météo » ; le programmateur du soir (§ 4.2 bis) ; l'état
+ * des données de l'appareil ; le fichier de sauvegarde ; le compte
+ * (« Fermer la session »). Les autres rubriques de la maquette (nouvelle
+ * semaine, alertes et rappel du soir, sauvegarde automatique, exports
+ * tableur) arrivent avec leurs étapes.
  */
 import { useId, useState } from 'preact/hooks';
 import { lireReglage, useMagasin } from '../donnees/contexte.ts';
@@ -18,6 +19,7 @@ import {
   cleDose,
   cleMmParHeure,
   cleSurface,
+  CLE_REPERE_DE_NUIT,
   estReglageValide,
   MATERIELS,
   messageDeRefus,
@@ -239,6 +241,23 @@ function CarteProposerMm() {
   );
 }
 
+/** « Programmateur du soir » (§ 4.2 bis, maquette) : le repère de durée de la nuit. Le rappel du soir arrive avec les notifications (étape 8, D-022). */
+function CarteProgrammateur() {
+  const champ = useChampNombre(CLE_REPERE_DE_NUIT);
+  const id = useId();
+  return (
+    <section class="bloc" aria-labelledby="titre-programmateur">
+      <h2 id="titre-programmateur">Programmateur du soir</h2>
+      <div class="champ">
+        <label for={id}>Me prévenir si la nuit dépasse (heures)</label>
+        <input id={id} class="champ-chiffre" {...champ.proprietes} />
+        {champ.message}
+      </div>
+      <p class="sous">Un simple repère, 6 h par défaut : l’avertissement est jaune et ne bloque rien.</p>
+    </section>
+  );
+}
+
 function CarteDonnees() {
   const magasin = useMagasin();
   // Ce que l'appli écrit seule (la pluie prévue gardée la veille) part aussi, sans être une saisie (D-021).
@@ -263,6 +282,7 @@ export function EcranReglages() {
       <CarteMateriel />
       <CarteDeuxLignes />
       <CarteAlarme />
+      <CarteProgrammateur />
       <CarteSurfaces />
       <CarteDonnees />
       <CarteFichiers />

@@ -1,26 +1,30 @@
 /**
  * Aujourd'hui, en tête de « Toute la semaine » (cahier des charges, § 4.4,
- * § 4.2 point 1 et § 4.2 ter ; maquette version 17 ; D-025) : les zones
- * d'hier qui restent à faire, l'aspersion de nuit du soir, l'aspersion de
- * jour avec son « Démarrer », le goutte-à-goutte du jour (on coche ceux
- * qu'on branche ensemble, puis « Démarrer » les lance ensemble, un minuteur
- * par zone), et les arrosages du jour hors planning.
+ * § 4.2 point 1, § 4.2 bis et § 4.2 ter ; maquette version 17 ; D-025,
+ * D-026) : « Cette nuit : fait ? », les zones d'hier qui restent à faire,
+ * « Ce soir, au programmateur », l'aspersion de jour avec son « Démarrer »,
+ * le goutte-à-goutte du jour (on coche ceux qu'on branche ensemble, puis
+ * « Démarrer » les lance ensemble, un minuteur par zone), et les arrosages
+ * du jour hors planning. Et, en tête de la page Météo, la ligne qui résume
+ * la journée et mène à la Semaine.
  */
 import { useId, useState } from 'preact/hooks';
 import { arrosagesGardes, lecteurDesReglages } from '../donnees/arrosages.ts';
-import { cocher } from '../donnees/cases.ts';
+import { cocher, journeeGardee } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { Icone } from '../icones.tsx';
 import { arrosagesEnCours, ecrireMmDArrosage, preparerDepart, type ArrosageRange } from '../metier/arrosages.ts';
 import { ecrireJourEtDate } from '../metier/calendrier.ts';
-import { estFaite, estLigneDeNuit, lignesEnRetard, mmADemarrer, type LigneEtEtat } from '../metier/cases.ts';
-import { ecrireHeure } from '../metier/dates.ts';
+import { estFaite, mmADemarrer, resumeDuJour, type Journee, type LigneEtEtat } from '../metier/cases.ts';
+import { ecrireHeure, jourEnChiffres } from '../metier/dates.ts';
 import { dureeEnMinutes, ecrireDuree } from '../metier/duree.ts';
-import { INCONNU } from '../metier/nombres.ts';
+import { INCONNU, pluriel } from '../metier/nombres.ts';
 import { mmParHeureDe } from '../metier/reglages.ts';
 import { MILLISECONDES_PAR_MINUTE } from '../metier/temps.ts';
+import { ADRESSES } from '../navigation.ts';
 import { useDemarrer, type DepartPret } from './arrosage.tsx';
 import { LigneACocher, LigneHorsPlanning, type Instant } from './cases.tsx';
+import { CarteDuSoir, CarteNuitDerniere } from './programmateur.tsx';
 
 /** Les lignes pas encore faites d'abord (maquette). */
 const pasFaitesDAbord = (lignes: readonly LigneEtEtat[]) => [...lignes.filter((l) => !estFaite(l.etat)), ...lignes.filter((l) => estFaite(l.etat))];
@@ -46,22 +50,7 @@ function CarteEnRetard({ lignes, instant }: { lignes: readonly LigneEtEtat[]; in
   );
 }
 
-/** L'aspersion de nuit du jour, au programmateur : pas de minuteur ni d'alarme (§ 4.2 bis). */
-function CarteDuSoir({ lignes, instant }: { lignes: readonly LigneEtEtat[]; instant: Instant }) {
-  const id = useId();
-  return (
-    <section class="bloc" aria-labelledby={id}>
-      <h3 id={id} class="titre-avec-icone">
-        <Icone nom="lune" />
-        Ce soir, au programmateur
-      </h3>
-      <p class="sous">Pas de minuteur ni d’alarme : réglez le programmateur, puis cochez chaque ligne une fois arrosée.</p>
-      <ListeDeLignes lignes={pasFaitesDAbord(lignes)} instant={instant} />
-    </section>
-  );
-}
-
-/** L'aspersion de jour : les tunnels, chacun avec son « Démarrer » (§ 4.2 point 1). */
+/** L'aspersion de jour : les tunnels, et les blocs passés « de jour cette fois », chacun avec son « Démarrer » (§ 4.2 point 1, § 4.2 bis). */
 function CarteAspersionDeJour({ lignes, instant }: { lignes: readonly LigneEtEtat[]; instant: Instant }) {
   const id = useId();
   return (
@@ -71,7 +60,7 @@ function CarteAspersionDeJour({ lignes, instant }: { lignes: readonly LigneEtEta
         Aspersion de jour
       </h3>
       {lignes.length === 0 ? <p class="sous">Aucune aspersion de jour aujourd’hui.</p> : <ListeDeLignes lignes={pasFaitesDAbord(lignes)} instant={instant} demarrable />}
-      <p class="sous">Tunnels T1 à T4 : toujours de jour.</p>
+      <p class="sous">Tunnels T1 à T4 : toujours de jour. Une ligne de bloc passée « de jour cette fois » arrive ici.</p>
     </section>
   );
 }
@@ -211,7 +200,7 @@ function CarteGoutteAGoutte({ lignes, instant }: { lignes: readonly LigneEtEtat[
 }
 
 /** Les arrosages du jour au minuteur qui n'ont pas de ligne aujourd'hui (§ 4.4, « hors planning »). */
-export function CarteHorsPlanning({ arrosages, maintenant }: { arrosages: readonly ArrosageRange[]; maintenant: number }) {
+function CarteHorsPlanning({ arrosages, maintenant }: { arrosages: readonly ArrosageRange[]; maintenant: number }) {
   const id = useId();
   return (
     <section class="bloc sur-deux-colonnes" aria-labelledby={id}>
@@ -225,31 +214,68 @@ export function CarteHorsPlanning({ arrosages, maintenant }: { arrosages: readon
   );
 }
 
-/** Aujourd'hui : les cartes du jour, dans l'ordre de la maquette. */
+/**
+ * Aujourd'hui : les cartes du jour, dans l'ordre de la maquette. Une
+ * semaine sans planning (`semaineVide`) ne montre que ce qui vient d'avant
+ * elle : la question de la nuit dernière, la liste du soir des lignes
+ * renvoyées, et les arrosages hors planning.
+ */
 export function CartesDuJour({
-  semaine,
+  journee,
   horsPlanning,
   instant,
   aujourdHui,
+  semaineVide = false,
 }: {
-  semaine: readonly LigneEtEtat[];
+  journee: Journee;
   horsPlanning: readonly ArrosageRange[];
   instant: Instant;
   aujourdHui: string;
+  semaineVide?: boolean;
 }) {
-  const duJour = semaine.filter((l) => l.ligne.jour === aujourdHui);
-  const enRetard = lignesEnRetard(semaine, aujourdHui);
-  const deNuit = duJour.filter((l) => estLigneDeNuit(l.ligne));
+  const { aConfirmer, enRetard, soir, aspersionDeJour, goutteAGoutte } = journee;
   return (
     <>
       <h2 class="titre-section">{`Aujourd’hui, ${ecrireJourEtDate(aujourdHui)}`}</h2>
       <div class="cartes-du-jour">
+        {aConfirmer.length > 0 && <CarteNuitDerniere lignes={aConfirmer} aujourdHui={aujourdHui} />}
         {enRetard.length > 0 && <CarteEnRetard lignes={enRetard} instant={instant} />}
-        {deNuit.length > 0 && <CarteDuSoir lignes={deNuit} instant={instant} />}
-        <CarteAspersionDeJour lignes={duJour.filter((l) => l.ligne.facon === 'aspersion' && !estLigneDeNuit(l.ligne))} instant={instant} />
-        <CarteGoutteAGoutte lignes={duJour.filter((l) => l.ligne.facon === 'goutte-a-goutte')} instant={instant} />
+        {(!semaineVide || soir.length > 0) && <CarteDuSoir lignes={soir} aujourdHui={aujourdHui} />}
+        {!semaineVide && <CarteAspersionDeJour lignes={aspersionDeJour} instant={instant} />}
+        {!semaineVide && <CarteGoutteAGoutte lignes={goutteAGoutte} instant={instant} />}
         {horsPlanning.length > 0 && <CarteHorsPlanning arrosages={horsPlanning} maintenant={instant.maintenant} />}
       </div>
     </>
+  );
+}
+
+/** Vrai si une semaine sans planning a quand même quelque chose aujourd'hui : la nuit dernière, ce soir, ou un arrosage hors planning. */
+export const aQuelqueChoseAujourdHui = (journee: Journee, horsPlanning: readonly ArrosageRange[]): boolean =>
+  journee.aConfirmer.length > 0 || journee.soir.length > 0 || horsPlanning.length > 0;
+
+/**
+ * En tête de la page Météo (maquette) : « Aujourd'hui : 5 zones à arroser »,
+ * « dont 3 ce soir au programmateur. », « Nuit dernière à confirmer. »,
+ * « Voir la Semaine ». Ou « Rien à arroser aujourd'hui ».
+ */
+export function LienDuJour({ maintenant, aller }: { maintenant: Date; aller: () => void }) {
+  const magasin = useMagasin();
+  const { aArroser, ceSoir, nuitAConfirmer } = resumeDuJour(journeeGardee(magasin, jourEnChiffres(maintenant), maintenant.getTime()));
+  return (
+    <a
+      class="lien-du-jour"
+      href={ADRESSES.semaine}
+      onClick={(evenement) => {
+        evenement.preventDefault();
+        aller();
+      }}
+    >
+      <Icone nom="goutte" />
+      <span class="pile-serree etire">
+        <b>{aArroser > 0 ? `Aujourd’hui : ${pluriel(aArroser, 'zone', 'zones')} à arroser` : 'Rien à arroser aujourd’hui'}</b>
+        <span>{`${ceSoir > 0 ? `dont ${ceSoir} ce soir au programmateur. ` : ''}${nuitAConfirmer ? 'Nuit dernière à confirmer. ' : ''}Voir la Semaine`}</span>
+      </span>
+      <Icone nom="ouvrir" />
+    </a>
   );
 }

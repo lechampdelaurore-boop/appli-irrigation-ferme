@@ -2001,6 +2001,42 @@ body:has(.feuille[open]) {
   align-items: center;
 }
 
+/* Le soir au programmateur (§ 4.2 bis ; maquette) : les vannes numérotées, la question du matin encadrée */
+.numero-de-vanne {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--ok-ink);
+  font: 700 1rem/1 var(--f-ui);
+}
+
+.bloc.nuit-derniere {
+  border: 2px solid var(--anth);
+}
+
+/* En tête de la page Météo : ce qu'il y a à arroser aujourd'hui, vers la Semaine (maquette) */
+.lien-du-jour {
+  display: flex;
+  gap: var(--e3);
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: var(--green);
+  color: var(--sur-green);
+  font: 700 1.125rem/1.25 var(--f-ui);
+  text-decoration: none;
+}
+
+.lien-du-jour span span {
+  display: block;
+  font: 400 1rem/1.3 var(--f-ui);
+}
+
 .bloc h4 {
   margin: var(--e1) 0 0;
   font: 700 1rem/1.25 var(--f-ui);

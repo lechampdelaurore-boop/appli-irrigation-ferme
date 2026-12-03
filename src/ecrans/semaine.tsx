@@ -13,19 +13,19 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { arrosagesGardes } from '../donnees/arrosages.ts';
-import { lignesDeLaSemaine } from '../donnees/cases.ts';
+import { journeeGardee, lignesDeLaSemaine } from '../donnees/cases.ts';
 import { useMagasin } from '../donnees/contexte.ts';
 import { planningGarde } from '../donnees/planning.ts';
 import { Icone } from '../icones.tsx';
 import { nomDeLaFacon, type ArrosageRange } from '../metier/arrosages.ts';
 import { ajouterJours, ecrireJourEtDate, JOURS_PAR_SEMAINE, lundiDe } from '../metier/calendrier.ts';
-import { compteDeLaSemaine, estFaite, horsPlanning, lignesEnRetard, type LigneEtEtat } from '../metier/cases.ts';
+import { compteDeLaSemaine, estFaite, horsPlanning, lignesEnRetard, type Journee, type LigneEtEtat } from '../metier/cases.ts';
 import { capitale, jourEnChiffres } from '../metier/dates.ts';
 import { pluriel } from '../metier/nombres.ts';
 import { aDesJours, joursDeLaSemaine, zonesSansJour, type PlanningDeLaSemaine } from '../metier/planning.ts';
 import { ecrireDuAu } from '../metier/pluie.ts';
 import type { Facon } from '../metier/reglages.ts';
-import { CarteHorsPlanning, CartesDuJour } from './aujourdhui.tsx';
+import { aQuelqueChoseAujourdHui, CartesDuJour } from './aujourdhui.tsx';
 import { instantDe, LigneACocher, LigneHorsPlanning, TuileACocher, type Instant } from './cases.tsx';
 import { ListeDuPlanning, type Moment } from './planning.tsx';
 import { useTicTac } from './temps-qui-passe.ts';
@@ -121,11 +121,16 @@ function LesJours({ jours, aujourdHui, instant, courante }: { jours: readonly Jo
   );
 }
 
-/** « Toute la semaine » (§ 4.3, § 4.4) : la liste de tout ce qui est arrosé, par jour, avec les cases du « fait ». */
+/**
+ * « Toute la semaine » (§ 4.3, § 4.4) : la liste de tout ce qui est arrosé,
+ * par jour, avec les cases du « fait ». Cette semaine (`journee`) s'ouvre
+ * sur les cartes d'aujourd'hui.
+ */
 function TouteLaSemaine({
   lundi,
   planning,
   semaine,
+  journee,
   tous,
   instant,
   aujourdHui,
@@ -134,6 +139,7 @@ function TouteLaSemaine({
   lundi: string;
   planning: PlanningDeLaSemaine;
   semaine: readonly LigneEtEtat[];
+  journee: Journee | null;
   tous: readonly ArrosageRange[];
   instant: Instant;
   aujourdHui: string;
@@ -181,11 +187,13 @@ function TouteLaSemaine({
             <h2>Semaine vide</h2>
             <p class="sous">Aucune zone n’est prévue. Cochez des zones dans Aspersion ou Goutte-à-goutte, puis touchez leurs jours.</p>
           </section>
-          {duJour && duJour.hors.length > 0 && <CarteHorsPlanning arrosages={duJour.hors} maintenant={instant.maintenant} />}
+          {duJour && journee && aQuelqueChoseAujourdHui(journee, duJour.hors) && (
+            <CartesDuJour journee={journee} horsPlanning={duJour.hors} instant={instant} aujourdHui={aujourdHui} semaineVide />
+          )}
         </>
       ) : (
         <>
-          {duJour && <CartesDuJour semaine={semaine} horsPlanning={duJour.hors} instant={instant} aujourdHui={aujourdHui} />}
+          {duJour && journee && <CartesDuJour journee={journee} horsPlanning={duJour.hors} instant={instant} aujourdHui={aujourdHui} />}
           <LesJours jours={jours} aujourdHui={aujourdHui} instant={instant} courante={duJour !== undefined} />
         </>
       )}
@@ -219,6 +227,7 @@ export function EcranSemaine() {
   const tous = arrosagesGardes(magasin);
   const instant = instantDe(tous, maintenant);
   const semaine = lignesDeLaSemaine(magasin, lundi, maintenant);
+  const journee = moment === 'courante' ? journeeGardee(magasin, aujourdHui, maintenant) : null;
   // Une ligne en cours se coche seule à la fin de son minuteur : l'écran suit.
   useTicTac(instant.tournent.size > 0);
 
@@ -246,7 +255,16 @@ export function EcranSemaine() {
       </div>
       <CompteDeLaSemaine semaine={semaine} aujourdHui={aujourdHui} courante={moment === 'courante'} />
       {vue === 'toute-la-semaine' ? (
-        <TouteLaSemaine lundi={lundi} planning={planning} semaine={semaine} tous={tous} instant={instant} aujourdHui={aujourdHui} choisirListe={setVue} />
+        <TouteLaSemaine
+          lundi={lundi}
+          planning={planning}
+          semaine={semaine}
+          journee={journee}
+          tous={tous}
+          instant={instant}
+          aujourdHui={aujourdHui}
+          choisirListe={setVue}
+        />
       ) : (
         <ListeDuPlanning key={`${lundi}.${vue}`} facon={vue} lundi={lundi} planning={planning} moment={moment} aujourdHui={aujourdHui} />
       )}
