@@ -27,7 +27,7 @@ porteur ; tout écart se demande avant de commencer.
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035), en ligne le 3 décembre 2026 à 21 h 48, inopérantes tant que le serveur refusait toute demande (corrigé par #29, D-036) ; rappel du soir « Pensez au programmateur ce soir », une fois par soir à l'heure choisie quand des vannes sont à régler, et pastille « notification envoyée » des bandeaux (#31, D-039, en ligne le 3 décembre 2026 à 23 h 07) ; code de l'étape fini ; reste l'essai sur le téléphone de François (ses deux secrets sont saisis depuis le 4 décembre 2026) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | 🟡 commencée le 4 décembre 2026 sur l'ordinateur de François (constats de l'assistant, en partie) : synchronisation (la commune saisie sur le téléphone est arrivée sur le serveur et l'ordinateur), compteurs, partage des mm entre les jours, aperçu de la semaine suivante, sauvegarde automatique, « Sauvegarder maintenant » et restauration, durées d'après les mm/h du porteur, page Météo et bandeaux de gel, notification d'essai sur l'ordinateur, exports, « moins d'un jour » (#35) conformes ; sécurité et vitesse en partie ; reste sur le téléphone, au premier arrosage ou au champ : minuteur, alarme, essai de 10 minutes, notifications du téléphone, lisibilité, sans réseau, double modification, comparaison avec le module | Sonnet 5.5 · Moyen (constats), jugement au porteur |
+| 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | 🟡 commencée le 4 décembre 2026 sur l'ordinateur de François (constats de l'assistant, en partie) : synchronisation (la commune saisie sur le téléphone est arrivée sur le serveur et l'ordinateur), compteurs, partage des mm entre les jours, aperçu de la semaine suivante, sauvegarde automatique, « Sauvegarder maintenant » et restauration, durées d'après les mm/h du porteur, page Météo et bandeaux de gel, notification d'essai sur l'ordinateur, exports, « moins d'un jour » (#35) conformes ; sécurité et vitesse en partie ; le soir du 4 décembre 2026, le porteur dit avoir fait sur son téléphone les essais du minuteur, de l'alarme, des notifications et de la lisibilité au soleil : « rien n'a gêné » (sa parole, sans chiffre ni détail ; constats du porteur, § 8 points 4, 5, 17 et 18 en partie) ; reste : essai de 10 minutes de l'alarme au champ (point 1), sans réseau et double modification (point 11), comparaison avec le module (points 3 et 9), mesures chiffrées de lisibilité, de sécurité et de vitesse sur le téléphone (points 16 et 18), notification réelle de gel, rappel du soir, bilan, import | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
 Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
 
@@ -657,6 +657,15 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   restauration sur le téléphone, bilan, minuteur, alarme et arrêt anticipé
   (il faut un vrai départ d'arrosage), goutte-à-goutte, sans réseau, double
   modification, comparaison avec le module, lisibilité, essai de 10 minutes.
+- **Sur le téléphone, le soir du 4 décembre 2026** : le porteur répond qu'il a
+  fait les essais du minuteur, de l'alarme, des notifications et de la
+  lisibilité au soleil et que « rien n'a gêné », que « ça a l'air de marcher
+  pas trop mal ». C'est sa parole, sans chiffre ni capture : le minuteur
+  d'un vrai arrosage, la durée de l'alarme (essai de 10 minutes, point 1), le
+  travail sans réseau, la double modification, la comparaison avec le module,
+  les contrastes et tailles mesurés, la vitesse sur le téléphone ne sont pas
+  mesurés. À reprendre à la recette finale ou à relever par le porteur s'il
+  le souhaite.
 
 ## 4. Points ouverts
 
@@ -672,11 +681,9 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   3 décembre 2026, l'Horloge gardée (D-037). Restent l'essai de
   10 minutes, au champ, et la clé stable de la version signée.
 - Connexion par code vue du serveur (D-036) : les deux secrets du Worker
-  sont saisis par François le 4 décembre 2026. Reste à vérifier que la
-  commune choisie sur le téléphone arrive sur l'ordinateur : le
-  4 décembre au matin, le serveur n'avait encore aucune commune (celle
-  choisie le 3 décembre, quand le serveur refusait tout, n'est pas
-  arrivée) ; à revoir quand le téléphone aura ouvert l'appli.
+  sont saisis par François le 4 décembre 2026. La commune choisie sur le
+  téléphone est arrivée sur le serveur et sur l'ordinateur dès que le
+  téléphone a ouvert l'appli (constaté le 4 décembre 2026 à 9 h 47) : vérifié.
 - Les jobs de la passerelle ne tournent que si elle change : ne pas les
   ajouter aux contrôles obligatoires de `main`.
 - Le compte Cloudflare est au plafond gratuit des tâches planifiées (5 sur
