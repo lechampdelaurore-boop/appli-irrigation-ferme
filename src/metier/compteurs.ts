@@ -168,9 +168,14 @@ export function ecrireM3(m3: number | null): string {
   return ecrireNombre(m3, DECIMALES_M3, DECIMALES_M3);
 }
 
-/** « 7 jours », « 1 jour », « 3,5 jours », « 0,5 jour » */
+/**
+ * « 7 jours », « 1 jour », « 3,5 jours », « 0,5 jour » ; « moins d’un jour »
+ * quand l'écart s'arrondit à zéro (deux relevés à quelques minutes), jamais
+ * « 0 jour » (recette du 4 décembre 2026).
+ */
 export function ecrireJours(jours: number): string {
   const arrondi = Math.round(jours * 10 ** DECIMALES_JOURS) / 10 ** DECIMALES_JOURS;
+  if (arrondi === 0) return 'moins d’un jour';
   return `${ecrireNombre(arrondi, DECIMALES_JOURS)} ${arrondi >= PLURIEL_DES ? 'jours' : 'jour'}`;
 }
 

@@ -29,7 +29,8 @@ projet la met à jour.
   envoyée » (#31, D-039), puis la sauvegarde automatique (#32, D-040),
   puis deux parcours navigateur des minuteurs qui échouaient s'ils
   partaient juste avant minuit, corrigés (#33) ; puis, sans code, la
-  reprise du matériel, consignée (D-041).
+  reprise du matériel, consignée (#34, D-041) ; puis « moins d'un jour »
+  au lieu de « en 0 jour » entre deux relevés proches (#35).
   **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
@@ -71,9 +72,10 @@ projet la met à jour.
   10, constats de l'assistant dans le Chrome du porteur, en partie) :
   synchronisation, compteurs, partage des mm entre les jours, aperçu de la
   semaine suivante, sauvegarde automatique et « Sauvegarder maintenant »
-  conformes ; sécurité et vitesse en partie ; deux petits écarts (« en
-  0 jour » entre deux relevés proches ; sans commune, « Noter la pluie »
-  n'est pas joignable) ; le détail est dans `ROADMAP.md`, étape 10.
+  conformes ; sécurité et vitesse en partie ; deux petits écarts : « en
+  0 jour » entre deux relevés proches, corrigé (#35, « en moins d'un
+  jour »), et, sans commune, « Noter la pluie » n'est pas joignable ; le
+  détail est dans `ROADMAP.md`, étape 10.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
@@ -95,8 +97,9 @@ projet la met à jour.
   notifications (#28 ; 3 décembre, 21 h 48 heure de Paris), le correctif
   du serveur (#29 ; 22 h 23), le bouton des réglages (#30 ; 22 h 41) et
   le rappel du soir (#31 ; 23 h 07), la sauvegarde automatique (#32 ;
-  le 4 décembre à 0 h 16) et les deux parcours des minuteurs corrigés
-  (#33 ; 0 h 41), vérifiés job par job.
+  le 4 décembre à 0 h 16), les deux parcours des minuteurs corrigés
+  (#33 ; 0 h 41) et la reprise du matériel consignée (#34 ; 9 h 38),
+  vérifiés job par job.
 - **En ligne, le serveur refusait toute demande de l'appli** (constaté à
   l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
   ordinateur : « acces-absent ») : la commune choisie sur le téléphone
@@ -647,10 +650,16 @@ projet la met à jour.
   La PR #34 (registres seuls : la reprise du matériel, D-041, et les
   constats du 4 décembre) ne change aucun code : **aucun contrôle
   rejoué** en local ; les trois jobs de la CI tournent.
+  La PR #35 ne change qu'une phrase de l'onglet Compteurs : elle rejoue
+  en local les mêmes contrôles (tests : 620, dont 1 nouveau, et celui des
+  jours étendu aux écarts qui s'arrondissent à zéro ; parcours navigateur :
+  214 réussis, 12 sautés ; poids : 85,4 Ko hors polices), sauf Lighthouse
+  (aucune page ne change de poids ; le job « Vitesse » le rejoue).
 - **Non vérifié à ce jour** : le site en ligne ailleurs que dans le Chrome
   de l'ordinateur du porteur (son adresse est injoignable depuis la
   machine de l'assistant ; constats du 4 décembre dans `ROADMAP.md`,
-  étape 10) ; le squelette sur le
+  étape 10 ; « en moins d'un jour », #35, pas encore revu en ligne) ; le
+  squelette sur le
   téléphone du porteur, dont l'ouverture sans réseau, l'arrivée
   d'une nouvelle version, et l'export et l'import d'un fichier
   (téléchargement et choix du fichier sous Android) ; « Fermer la session »
@@ -773,14 +782,14 @@ projet la met à jour.
 | Registres (cinq fichiers) | ✅ posés (#1) |
 | Contrat de l'appli (version 3) | ✅ rangé dans `docs/contrat-appli-simplifiee.md` (D-034), avec la liste des écarts constatés ; texte non réécrit |
 | Squelette de l'appli (étape 3) | 🟡 cadre, réglages, 31 zones, copie dans l'appareil (#5) ; serveur et synchronisation préparés (#6), base déclarée pour le premier déploiement (#25) et créée par lui (D-033) ; ouverture sans réseau (#7) ; export et import d'un fichier (#8) ; « Fermer la session » (#9) ; code de l'étape fini ; en ligne, le serveur refusait toute demande : jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; sauvegarde automatique dans la base de la ferme, 8 copies, « Sauvegarder maintenant », « Restaurer cette copie » (#32, D-040, en ligne le 4 décembre à 0 h 16, vérifiée sur l'ordinateur) ; reprise du matériel faite le 4 décembre, mm/h saisis dans l'appli en ligne, hors du dépôt (D-041) ; essai sur le téléphone à faire |
-| Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; code fini, essai sur le téléphone à faire |
+| Compteurs (étape 4) | 🟡 relevés, contrôles dans les deux sens, compteur remplacé, historique, modification et suppression (#10) ; graphique de consommation et totaux (#11) ; « moins d'un jour » au lieu de « en 0 jour » entre deux relevés proches (#35) ; code fini, essai sur le téléphone à faire |
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
 | Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; code fini, essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de huit autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16) et de #33 (0 h 41) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de neuf autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16), de #33 (0 h 41) et de #34 (9 h 38) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -842,4 +851,6 @@ projet la met à jour.
   Recette sur l'ordinateur, en partie (étape 10). Reprise du matériel :
   l'écran « Matériel » du module lu dans son Chrome, le tableau de
   correspondance validé par lui, chiffre par chiffre, les mm/h saisis
-  dans l'appli en ligne (D-041).
+  dans l'appli en ligne (D-041), consignés (#34), en ligne à 9 h 38.
+  Puis « en moins d'un jour » au lieu de « en 0 jour » entre deux
+  relevés à quelques minutes, écart vu à la recette (#35).

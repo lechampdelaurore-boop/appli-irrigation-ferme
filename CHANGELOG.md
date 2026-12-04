@@ -249,6 +249,13 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **« En moins d'un jour » au lieu de « en 0 jour »** (#35) : entre deux
+  relevés d'un compteur à quelques minutes d'intervalle, le détail du
+  relevé et la carte du compteur disaient « en 0 jour ». Ils disent
+  désormais « en moins d'un jour » ; les autres durées ne changent pas
+  (« 0,5 jour », « 2 jours »), et la moyenne reste « — » sous un jour
+  d'écart. Trouvé à la recette sur l'ordinateur du porteur, le 4 décembre
+  2026 au matin.
 - **Deux parcours navigateur des minuteurs ne dépendent plus de l'heure**
   (#33) : « Arrêter plus tôt » et la fin qui sonne avant la zone suivante
   échouaient s'ils partaient entre 23 h 26 (ou 23 h 50) et minuit : leur
