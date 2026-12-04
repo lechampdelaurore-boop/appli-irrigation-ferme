@@ -2033,3 +2033,69 @@ lui**.
   restauration par l'appli branchée sur le serveur de test) et par les
   parcours navigateur, avec le serveur local et sa vraie base (moteur
   local de Cloudflare).
+
+## D-041 — Reprise du matériel : six mm/h lus dans le module, validés par le porteur chiffre par chiffre (celui du goutte-à-goutte corrigé par lui), saisis comme données de la ferme dans l'appli en ligne ; aucun chiffre dans le dépôt
+
+Prise le 4 décembre 2026 par le porteur (les chiffres) et par l'assistant
+(la manière de faire), dans le fil de l'étape 8 et de la reprise du
+matériel (PR #34), sur le « vas-y » du porteur du 3 décembre 2026 à
+21 h 20 (relayé par le coordinateur : matériel et réglages à l'identique
+de sa ferme) et sur son choix du 4 décembre à 9 h 05 : lire le module
+dans son Chrome.
+
+- **Lecture du module** : le 4 décembre vers 9 h 10, dans le Chrome du
+  porteur, dans un onglet ouvert puis refermé par l'assistant ; écran
+  « Matériel et placement », saison 2026, en lecture seule. Rien n'a
+  changé dans le module : aucun export créé, aucun commit (contrat § 3).
+  Ses réglages sont ceux de l'inventaire du 6 novembre 2026.
+- **Tableau de correspondance** (contrat § 3), en six lignes, comme le
+  contrat les prévoit : l'aspersion des blocs B et BF (27 zones), avec
+  les rampes de plein champ, toutes réglées pareil, dont seul le réglage
+  « minimal » est repris ; l'aspersion de chaque tunnel, T1 à T4, avec
+  sa rampe de serre et son réglage « Standard », le même mm/h partout ;
+  le goutte-à-goutte (les 31 zones), avec les fiches de goutte-à-goutte,
+  toutes réglées pareil. Non repris : les deux autres réglages des rampes
+  (« max » et « 5 planches »), des fiches archivées qui ne décrivent
+  aucun matériel réel, et les doses habituelles (le module n'en a pas).
+- **Le mm/h du réglage minimal vaut pour une moitié de bloc** (point à
+  vérifier du contrat § 3) : la rampe, posée au milieu d'une moitié, en
+  arrose les 5 planches et déborde d'une planche sur l'autre moitié. Vu
+  sur le plan 2026 d'un bloc arrosé ainsi, au nord puis au sud.
+- **Écart au contrat** : il prévoyait, quand les planches d'une zone
+  n'ont pas le même mm/h, de prendre « la planche de référence du
+  module » et d'afficher l'écart pour que le porteur décide. Le module
+  n'en garde pas : la planche de référence se choisit à chaque arrosage.
+  L'écart entre planches a donc été montré au porteur, avec trois
+  chiffres possibles ; **il a choisi la moyenne des 5 planches d'une
+  moitié de bloc, arrondie au mm/h entier** (question 1 sur 3, le
+  4 décembre à 9 h 20) : la zone reçoit la dose en moyenne, les planches
+  proches de la rampe un peu plus, la cinquième moins. Conséquence pour la
+  recette (contrat § 8, point 3) : pour les blocs, la durée de l'appli ne
+  peut pas être celle du module, qui la calcule sur une seule planche ;
+  elle se vérifie par le calcul (mm ÷ mm/h). Le contrat n'est pas
+  réécrit ; l'écart s'ajoute à ceux de D-034.
+- **Tunnels** : le chiffre du module, tel quel (question 2 sur 3, le
+  4 décembre à 9 h 20). L'écart relevé le 6 novembre (les serres un peu
+  plus fortes d'après le calcul) reste ouvert, au porteur.
+- **Goutte-à-goutte : un écart au module, choisi par le porteur**
+  (question 3 sur 3, le 4 décembre à 9 h 25) : il prend le chiffre
+  calculé le 6 novembre d'après les gaines posées sur chaque planche,
+  arrondi au mm/h entier, plutôt que celui du module, plus faible de près
+  de moitié. Le module garde le sien : il n'est pas touché, et après la
+  reprise l'appli et le module se modifient séparément (contrat § 3).
+  Conséquence pour la recette (contrat § 8, points 2 et 3) : pour le
+  goutte-à-goutte, le mm/h et les durées diffèrent du module, par choix
+  du porteur. Chaque chiffre reste modifiable dans les réglages.
+- **Où sont les chiffres** : saisis par l'assistant le 4 décembre, de
+  9 h 22 à 9 h 26, dans les réglages de l'appli en ligne, dans le Chrome
+  du porteur, puis envoyés au serveur (« À jour avec le serveur ») et
+  relus sur lui, les six, à 9 h 26 : ce sont des données de la ferme,
+  qui suivent la synchronisation (D-014) et la sauvegarde automatique
+  (D-040). **Aucun chiffre n'entre dans le dépôt**
+  (AGENTS.md, Sécurité : les données réelles de la ferme n'y entrent que
+  par décision du porteur) ; le tableau complet est dans un document du
+  projet, hors du dépôt. Le code ne change pas : une ferme neuve garde ses
+  mm/h inconnus (« — ») jusqu'à leur saisie. L'écart 5 de D-034 est levé.
+- **Non vérifié** : un arrosage réel de l'été 2026 en réglage minimal
+  (l'historique du module n'en a aucun pour la saison 2026) ; l'arrivée
+  des chiffres sur le téléphone du porteur.
