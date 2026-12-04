@@ -71,8 +71,9 @@ projet la met à jour.
   10, constats de l'assistant dans le Chrome du porteur, en partie) :
   synchronisation, compteurs, partage des mm entre les jours, aperçu de la
   semaine suivante, sauvegarde automatique et « Sauvegarder maintenant »
-  conformes ; sécurité et vitesse en partie ; un petit écart (« en 0 jour »
-  entre deux relevés proches) ; le détail est dans `ROADMAP.md`, étape 10.
+  conformes ; sécurité et vitesse en partie ; deux petits écarts (« en
+  0 jour » entre deux relevés proches ; sans commune, « Noter la pluie »
+  n'est pas joignable) ; le détail est dans `ROADMAP.md`, étape 10.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
