@@ -249,6 +249,14 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **« Ne plus les recevoir ici » n'est plus défait par l'ouverture de
+  l'appli** (#39) : à chaque ouverture, l'appli rappelle au serveur
+  l'abonnement de l'appareil aux notifications. Touché pendant ce rappel,
+  « Ne plus les recevoir ici » pouvait arriver au serveur avant lui, et le
+  serveur réabonnait l'appareil juste après l'avoir oublié. L'oubli attend
+  désormais la fin du rappel. Trouvé par un parcours navigateur qui
+  échouait parfois (PR #38, le 4 décembre 2026 au soir), désormais rejoué
+  exprès dans ce cas.
 - **« En moins d'un jour » au lieu de « en 0 jour »** (#35) : entre deux
   relevés d'un compteur à quelques minutes d'intervalle, le détail du
   relevé et la carte du compteur disaient « en 0 jour ». Ils disent

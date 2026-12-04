@@ -129,6 +129,8 @@ async function reveil(request: APIRequestContext, info: TestInfo): Promise<numbe
 }
 
 const CINQ_MINUTES = 5 * MILLISECONDES_PAR_MINUTE;
+/** Au plus, le temps que le rappel de l'abonnement est retenu, à l'ouverture, en attendant « Ne plus les recevoir ici ». */
+const RETENUE_DU_RAPPEL_MS = 2000;
 
 /** Les réglages tels que le serveur les a reçus de l'appli. */
 async function reglagesSurLeServeur(request: APIRequestContext, info: TestInfo): Promise<Record<string, unknown>> {
@@ -214,11 +216,19 @@ test('recevoir les notifications ici : l’essai, puis les alertes de la veille 
     expect(await veiller(request, info, new Date('2026-12-01T15:05:00+01:00'), openMeteo)).toEqual({ etat: 'fait', notifiees: [] });
     expect(services.recus).toHaveLength(5);
 
-    // « Ne plus les recevoir ici » : le serveur oublie l'appareil.
+    // « Ne plus les recevoir ici », touché dès l'ouverture : le serveur oublie l'appareil, même si le rappel de
+    // l'abonnement, parti à l'ouverture, tarde. Ce rappel est retenu jusqu'à l'oubli, ou au plus quelques secondes.
+    const oubliFait = page.waitForEvent('requestfinished', { predicate: (requete) => requete.url().endsWith('/api/notifications/desabonnement') });
+    await page.route('**/api/notifications/abonnement', async (route) => {
+      await Promise.race([oubliFait, new Promise((fini) => setTimeout(fini, RETENUE_DU_RAPPEL_MS))]);
+      await route.continue();
+    });
+    const rappelFait = page.waitForEvent('requestfinished', { predicate: (requete) => requete.url().endsWith('/api/notifications/abonnement') });
     await page.goto('/reglages');
     await bloc.getByRole('button', { name: 'Ne plus les recevoir ici' }).click();
     await expect(bloc.getByRole('status')).toHaveText('Cet appareil ne recevra plus les notifications. Les bandeaux restent visibles dans l’appli.');
     await expect(bloc.getByRole('button', { name: `Recevoir les notifications sur ${ici}` })).toBeVisible();
+    await rappelFait;
     const oubli = await request.post('/api/notifications/essai', { headers: { 'X-Essai-Ferme': fermeDEssai(info) }, data: { adresse: `${services.adresse}/push/appareil-1` } });
     expect(await oubli.json()).toEqual({ envoyee: false });
     // Sans appareil abonné, le réveil qui sonne ne se repose plus.
