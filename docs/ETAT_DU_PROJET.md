@@ -79,7 +79,11 @@ projet la met à jour.
   notification d'essai sur l'ordinateur, exports et restauration, « moins
   d'un jour » vérifié en ligne) est conforme ; le minuteur, l'alarme et
   le reste du téléphone restent à jouer ; le détail est dans
-  `ROADMAP.md`, étape 10.
+  `ROADMAP.md`, étape 10. **Le soir du 4 décembre, le porteur dit avoir fait
+  sur son téléphone les essais du minuteur, de l'alarme, des notifications et
+  de la lisibilité au soleil : « rien n'a gêné »** (sa parole, sans chiffre) ;
+  restent l'essai de 10 minutes au champ, le travail sans réseau, la
+  double modification, la comparaison avec le module et les mesures chiffrées.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
