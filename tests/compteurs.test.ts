@@ -200,9 +200,16 @@ describe('volume, jours et moyenne depuis le relevé précédent', () => {
 
   it('écrit les jours comme on les dit', () => {
     assert.deepEqual(
-      [0, 0.02, 0.5, 1, 1.5, 1.96, 2, 3.5, 7, 13.993, 14].map(ecrireJours),
-      ['0 jour', '0 jour', '0,5 jour', '1 jour', '1,5 jour', '2 jours', '2 jours', '3,5 jours', '7 jours', '14 jours', '14 jours'],
+      [0, 0.02, 0.04, 0.05, 0.5, 1, 1.5, 1.96, 2, 3.5, 7, 13.993, 14].map(ecrireJours),
+      ['moins d’un jour', 'moins d’un jour', 'moins d’un jour', '0,1 jour', '0,5 jour', '1 jour', '1,5 jour', '2 jours', '2 jours', '3,5 jours', '7 jours', '14 jours', '14 jours'],
     );
+  });
+
+  it('deux relevés à quelques minutes : « en moins d’un jour », jamais « en 0 jour »', () => {
+    const [, cinqMinutesApres] = calculerReleves([range('a', { dateHeure: '2026-07-06T07:50', indexM3: 10 }), range('b', { dateHeure: '2026-07-06T07:55', indexM3: 10.005 })]);
+    assert.ok(cinqMinutesApres);
+    assert.equal(cinqMinutesApres.moyenneM3ParJour, null);
+    assert.equal(ecrireLeVolume(cinqMinutesApres), '0,005 m³ en moins d’un jour · — par jour');
   });
 
   it('compteur remplacé : l’ancien jusqu’à son dernier index, puis le nouveau depuis zéro', () => {
