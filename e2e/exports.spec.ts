@@ -1,6 +1,6 @@
 import type { APIRequestContext, TestInfo } from '@playwright/test';
 import { EXEMPLEVILLE, MAINTENANT, simulerOpenMeteo } from './open-meteo.ts';
-import { debordement, expect, ouvrir, surTelephone, test } from './outils.ts';
+import { attendreLaCopieDeLaSemaine, debordement, expect, ouvrir, surTelephone, test } from './outils.ts';
 import { feuille, feuilleLisible, lignesDuFichier, surLeServeur as poser, telecharger, type Donnee } from './tableur.ts';
 
 /**
@@ -48,6 +48,8 @@ test('les arrosages faits, depuis les réglages : la saison en cours, le début 
   await surLeServeur(request, info);
   await simulerOpenMeteo(page);
   const { erreurs } = await ouvrir(page, '/reglages', 'Réglages');
+  // Les données sont sur le serveur : le premier échange en fait la copie de la semaine, plus haut.
+  await attendreLaCopieDeLaSemaine(page);
   const carte = page.getByRole('region', { name: 'Fichiers et tableurs' });
   await expect(carte.getByRole('button', { name: 'Exporter les relevés de compteurs' })).toBeVisible();
   await carte.getByRole('button', { name: 'Exporter les arrosages faits' }).click();
@@ -56,7 +58,7 @@ test('les arrosages faits, depuis les réglages : la saison en cours, le début 
   await expect(feuille(page).getByLabel('Du')).toHaveValue('2026-04-01');
   await expect(feuille(page).getByLabel('Au')).toHaveValue('2026-12-01');
   const apercu = feuille(page).locator('pre');
-  // Les données arrivent du serveur : la feuille se met à jour.
+  // Les données, arrivées du serveur, sont comptées.
   await expect(feuille(page)).toContainText('Le fichier « arrosages-2026-04-01-au-2026-12-01.csv » compte 3 arrosages.');
   await expect(apercu).toHaveText(
     [
@@ -86,6 +88,7 @@ test('la période se choisit : un jour, des dates dans l’autre sens, une date 
   await surLeServeur(request, info);
   await simulerOpenMeteo(page);
   await ouvrir(page, '/reglages', 'Réglages');
+  await attendreLaCopieDeLaSemaine(page);
   await page.getByRole('button', { name: 'Exporter les arrosages faits' }).click();
   await expect(feuille(page)).toContainText('compte 3 arrosages');
 

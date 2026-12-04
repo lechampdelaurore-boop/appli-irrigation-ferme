@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, ouvrir, saisir, test } from './outils.ts';
+import { attendreLaCopieDeLaSemaine, expect, ouvrir, saisir, test } from './outils.ts';
 
 /**
  * Le fichier de sauvegarde (cahier des charges, § 4.9 et § 7 quater ;
@@ -87,6 +87,10 @@ test('sans réseau, l’import attend le retour du réseau, puis se fait', async
   await ouvrir(page, '/reglages', 'Réglages');
   await saisir(page, MM_H_BLOCS, '7');
   await expect(page.getByText('Aucune saisie en attente d’envoi.')).toBeVisible();
+  // L'échange suivant trouve des données à copier : la copie de la semaine se fait ici, et non au retour du
+  // réseau, pendant le clic sur « Importer un fichier de données », que la carte des copies déplacerait.
+  await page.getByRole('button', { name: 'Envoyer maintenant' }).click();
+  await attendreLaCopieDeLaSemaine(page);
   const fichier = {
     name: 'sauvegarde.json',
     mimeType: 'application/json',
@@ -95,12 +99,16 @@ test('sans réseau, l’import attend le retour du réseau, puis se fait', async
   const confirmation = page.getByRole('alert').filter({ hasText: 'Remplacer toutes les données de l’appli par celles de ce fichier ?' });
 
   await context.setOffline(true);
+  // L'état de la synchronisation, plus haut, change de longueur : il est écrit avant le clic.
+  await expect(page.getByText('Hors réseau : vos saisies partiront au retour du réseau.')).toBeVisible();
   await importer(page, fichier);
   await confirmation.getByRole('button', { name: 'Remplacer' }).click();
   await expect(page.getByText('Hors réseau : l’import attend le retour du réseau, pour remplacer aussi ce que l’autre appareil a noté. Rien n’a été changé.')).toBeVisible();
   await expect(page.getByRole('textbox', { name: MM_H_BLOCS })).toHaveValue('7');
 
   await context.setOffline(false);
+  // Le retour du réseau relance l'échange de lui-même : il finit avant le clic.
+  await expect(page.getByText('À jour avec le serveur.')).toBeVisible();
   await importer(page, fichier);
   await confirmation.getByRole('button', { name: 'Remplacer' }).click();
   await expect(page.getByText('C’est fait : les données de l’appli sont celles du fichier.')).toBeVisible();
