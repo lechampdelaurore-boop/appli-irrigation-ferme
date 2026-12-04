@@ -74,8 +74,12 @@ projet la met à jour.
   semaine suivante, sauvegarde automatique et « Sauvegarder maintenant »
   conformes ; sécurité et vitesse en partie ; deux petits écarts : « en
   0 jour » entre deux relevés proches, corrigé (#35, « en moins d'un
-  jour »), et, sans commune, « Noter la pluie » n'est pas joignable ; le
-  détail est dans `ROADMAP.md`, étape 10.
+  jour »), et, sans commune, « Noter la pluie » n'est pas joignable. La
+  suite du matin (commune arrivée du téléphone, durées, page Météo,
+  notification d'essai sur l'ordinateur, exports et restauration, « moins
+  d'un jour » vérifié en ligne) est conforme ; le minuteur, l'alarme et
+  le reste du téléphone restent à jouer ; le détail est dans
+  `ROADMAP.md`, étape 10.
 - **L'appli est en ligne depuis le 3 décembre 2026 à 20 h 42** : le
   porteur a posé son jeton et les variables de dépôt, et le premier
   déploiement a réussi à la fusion de #25 (D-033). Cloudflare a créé la
@@ -853,4 +857,5 @@ projet la met à jour.
   correspondance validé par lui, chiffre par chiffre, les mm/h saisis
   dans l'appli en ligne (D-041), consignés (#34), en ligne à 9 h 38.
   Puis « en moins d'un jour » au lieu de « en 0 jour » entre deux
-  relevés à quelques minutes, écart vu à la recette (#35).
+  relevés à quelques minutes, écart vu à la recette (#35). #35 en ligne à 9 h 56. La recette sur l'ordinateur continue le
+  matin (voir la roadmap, étape 10).
