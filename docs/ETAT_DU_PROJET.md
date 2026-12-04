@@ -30,7 +30,9 @@ projet la met à jour.
   puis deux parcours navigateur des minuteurs qui échouaient s'ils
   partaient juste avant minuit, corrigés (#33) ; puis, sans code, la
   reprise du matériel, consignée (#34, D-041) ; puis « moins d'un jour »
-  au lieu de « en 0 jour » entre deux relevés proches (#35).
+  au lieu de « en 0 jour » entre deux relevés proches (#35) ; puis
+  « Ne plus les recevoir ici » qui n'est plus défait par le rappel de
+  l'abonnement parti à l'ouverture (#39).
   **Aucun secret.**
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
@@ -106,8 +108,15 @@ projet la met à jour.
   du serveur (#29 ; 22 h 23), le bouton des réglages (#30 ; 22 h 41) et
   le rappel du soir (#31 ; 23 h 07), la sauvegarde automatique (#32 ;
   le 4 décembre à 0 h 16), les deux parcours des minuteurs corrigés
-  (#33 ; 0 h 41) et la reprise du matériel consignée (#34 ; 9 h 38),
-  vérifiés job par job.
+  (#33 ; 0 h 41), la reprise du matériel consignée (#34 ; 9 h 38),
+  « en moins d'un jour » (#35 ; 9 h 56) et la suite de la recette sur
+  l'ordinateur consignée (#36 ; 10 h 08), vérifiés job par job. Après la
+  fusion de #38 (registres seuls, le 4 décembre à 20 h 30), le parcours
+  navigateur « sans réseau, l'import attend le retour du réseau » a
+  échoué sur `main`, une fois sur l'ordinateur (le bouton « Importer un
+  fichier de données » n'a pas ouvert le choix du fichier), et le
+  déploiement a été sauté : l'appli en ligne est celle de #36, #38 ne
+  changeant aucun fichier de l'appli.
 - **En ligne, le serveur refusait toute demande de l'appli** (constaté à
   l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
   ordinateur : « acces-absent ») : la commune choisie sur le téléphone
@@ -663,6 +672,15 @@ projet la met à jour.
   jours étendu aux écarts qui s'arrondissent à zéro ; parcours navigateur :
   214 réussis, 12 sautés ; poids : 85,4 Ko hors polices), sauf Lighthouse
   (aucune page ne change de poids ; le job « Vitesse » le rejoue).
+  La PR #39 corrige l'appli et le parcours des notifications : elle
+  rejoue en local les mêmes contrôles (tests : 621, dont 1 nouveau, qui
+  échoue sans la correction ; parcours navigateur : 214 réussis, 12
+  sautés ; poids : 85,4 Ko hors polices), sauf Lighthouse (aucune page ne
+  change de poids ; le job « Vitesse » le rejoue). Le parcours
+  « recevoir les notifications ici » retient exprès le rappel de
+  l'abonnement jusqu'après « Ne plus les recevoir ici » : sans la
+  correction, il échoue comme en CI (`{ envoyee: true }`) ; avec, il
+  réussit sur les deux appareils.
 - **Non vérifié à ce jour** : le site en ligne ailleurs que dans le Chrome
   de l'ordinateur du porteur (son adresse est injoignable depuis la
   machine de l'assistant ; constats du 4 décembre dans `ROADMAP.md`,
@@ -794,10 +812,10 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; code fini, essai sur le téléphone à faire |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; « Ne plus les recevoir ici » sûr même dès l'ouverture (#39) ; code fini, essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de neuf autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16), de #33 (0 h 41) et de #34 (9 h 38) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de onze autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16), de #33 (0 h 41), de #34 (9 h 38), de #35 (9 h 56) et de #36 (10 h 08) ; sauté à la fusion de #38 (registres seuls), un parcours navigateur ayant échoué sur `main` ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -862,4 +880,9 @@ projet la met à jour.
   dans l'appli en ligne (D-041), consignés (#34), en ligne à 9 h 38.
   Puis « en moins d'un jour » au lieu de « en 0 jour » entre deux
   relevés à quelques minutes, écart vu à la recette (#35). #35 en ligne à 9 h 56. La recette sur l'ordinateur continue le
-  matin (voir la roadmap, étape 10).
+  matin (voir la roadmap, étape 10). Le soir, le parcours des
+  notifications échoue sur la PR #38 : une course entre le rappel de
+  l'abonnement, parti à l'ouverture, et « Ne plus les recevoir ici »,
+  qui pouvait laisser le serveur réabonner l'appareil ; corrigée dans
+  l'appli (#39). Après la fusion de #38, un autre parcours, l'import
+  sans réseau, échoue une fois sur `main` : déploiement sauté.

@@ -173,6 +173,49 @@ describe('« Ne plus les recevoir ici », et l’appareil retrouvé par le serve
     assert.equal(a.etat.abonnement, null);
   });
 
+  it('« Ne plus les recevoir ici » tout de suite à l’ouverture : le rappel de l’abonnement passe d’abord, et le serveur oublie bien l’appareil', async () => {
+    const a = appareil();
+    await a.notifications.allumer();
+    const adresse = a.etat.abonnement!.endpoint;
+    // À l'ouverture suivante, le rappel de l'abonnement tarde à arriver au serveur.
+    const vrai = transportDesNotifications(a.serveur.recuperer);
+    const ordre: string[] = [];
+    let rappelParti: () => void = () => undefined;
+    const parti = new Promise<void>((fini) => {
+      rappelParti = fini;
+    });
+    let laisserPasser: () => void = () => undefined;
+    const retenu = new Promise<void>((fini) => {
+      laisserPasser = fini;
+    });
+    const transport: TransportDesNotifications = {
+      ...vrai,
+      abonner: async (abonnement) => {
+        rappelParti();
+        await retenu;
+        ordre.push('abonner');
+        return vrai.abonner(abonnement);
+      },
+      desabonner: (adresseOubliee) => {
+        ordre.push('desabonner');
+        return vrai.desabonner(adresseOubliee);
+      },
+    };
+    const ouverture = new Notifications(fauxNavigateur({}, a.etat).navigateur, transport);
+    const verification = ouverture.verifier();
+    await parti;
+    const extinction = ouverture.eteindre();
+    await new Promise((fini) => setImmediate(fini));
+    assert.deepEqual(ordre, [], 'l’oubli attend le rappel parti avant lui');
+    laisserPasser();
+    await Promise.all([verification, extinction]);
+    assert.deepEqual(ordre, ['abonner', 'desabonner']);
+    assert.equal(ouverture.etat, 'eteintes');
+    assert.equal(a.etat.abonnement, null);
+    const essai = await a.serveur.recuperer('/api/notifications/essai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adresse }) });
+    assert.deepEqual(await essai.json(), { envoyee: false });
+  });
+
   it('à l’ouverture de l’appli, l’abonnement est rappelé au serveur, qui a pu le perdre', async () => {
     const a = appareil();
     await a.notifications.allumer();

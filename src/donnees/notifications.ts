@@ -127,6 +127,8 @@ export class Notifications {
   #rappele = false;
   #envoyees: ReadonlySet<string> = new Set();
   #relecture: Promise<void> | null = null;
+  /** Le rappel de l'abonnement au serveur, parti à l'ouverture, tant qu'il n'a pas fini. */
+  #rappel: Promise<void> | null = null;
 
   constructor(navigateur: Navigateur, transport: TransportDesNotifications) {
     this.#navigateur = navigateur;
@@ -203,12 +205,20 @@ export class Notifications {
     const autorisation = this.#navigateur.autorisation();
     const gestionnaire = autorisation === null ? null : await this.#navigateur.abonnements(false);
     if (autorisation === null || !gestionnaire) return this.#changer('impossible');
-    let abonnement = await gestionnaire.getSubscription();
+    const abonnement = await gestionnaire.getSubscription();
     if (autorisation === 'denied') return this.#changer('bloquees');
     if (!abonnement) return this.#changer('eteintes');
     this.#changer('allumees');
     if (this.#rappele || autorisation !== 'granted') return;
     this.#rappele = true;
+    this.#rappel = this.#rappeler(gestionnaire, abonnement).finally(() => {
+      this.#rappel = null;
+    });
+    await this.#rappel;
+  }
+
+  /** Rappelle l'abonnement au serveur, qui a pu l'oublier ; le refait d'abord si la clé de l'appli a changé. */
+  async #rappeler(gestionnaire: GestionnaireDAbonnements, abonnement: AbonnementDuNavigateur): Promise<void> {
     try {
       const cle = lireLaCle(await this.#transport.cle());
       if (cleDe(abonnement) !== cle) {
@@ -280,9 +290,15 @@ export class Notifications {
     });
   }
 
-  /** « Ne plus les recevoir ici » : marche aussi sans réseau, le serveur oubliera l'appareil à son prochain envoi refusé. */
+  /**
+   * « Ne plus les recevoir ici » : marche aussi sans réseau, le serveur
+   * oubliera l'appareil à son prochain envoi refusé. Le rappel de
+   * l'ouverture, s'il est en route, passe d'abord : arrivé après l'oubli, il
+   * referait l'abonnement que le serveur vient d'oublier.
+   */
   eteindre(): Promise<void> {
     return this.#geste(async () => {
+      await this.#rappel;
       const abonnement = await (await this.#navigateur.abonnements(false))?.getSubscription();
       if (abonnement) {
         await this.#transport.desabonner(abonnement.endpoint).catch(() => undefined);
