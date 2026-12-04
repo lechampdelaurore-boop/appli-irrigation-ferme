@@ -622,12 +622,12 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   jour »). Sans commune, la page Météo ne montre que « Choisissez d'abord
   votre commune » : conforme au contrat, mais « Noter la pluie » n'est
   alors pas joignable. Une ligne de semaine sans contenu reste sur le
-  serveur après les essais, sans effet visible. **Non joués** : la météo, la pluie et
-  les alertes (aucune commune sur le serveur), les durées, le minuteur et
-  l'alarme (aucun mm/h ce matin-là, saisis ensuite par la reprise du
-  matériel, D-041), les notifications, les exports, l'import et la
-  restauration, le bilan, le rappel d'export, le travail sans réseau et la
-  double modification, la lisibilité, l'essai de 10 minutes.
+  serveur après les essais, sans effet visible. **Non joués** : la météo,
+  la pluie et les alertes (aucune commune sur le serveur), les durées, le
+  minuteur et l'alarme (aucun mm/h ce matin-là, saisis ensuite par la
+  reprise du matériel, D-041), les notifications, les exports, l'import et
+  la restauration, le bilan, le rappel d'export, le travail sans réseau et
+  la double modification, la lisibilité, l'essai de 10 minutes.
 
 ## 4. Points ouverts
 
