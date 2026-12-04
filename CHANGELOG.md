@@ -249,6 +249,15 @@ source détaillée commit par commit.
 
 ### Corrigé
 
+- **Le parcours navigateur de l'import sans réseau ne perd plus son
+  clic** (#40) : au retour du réseau, la copie de la semaine arrive et la
+  carte « Sauvegarde automatique » grandit, juste au-dessus du bouton
+  « Importer un fichier de données ». Quand cela tombait entre l'appui et
+  le relâchement du clic, le bouton s'était déplacé et le clic ne lui
+  arrivait pas : le parcours échouait (une fois sur `main`, le 4 décembre
+  2026 à 20 h 33, après #38). Il attend désormais que la page ne bouge
+  plus avant de cliquer, comme les deux parcours des exports depuis les
+  réglages, exposés à la même cause. L'appli ne change pas.
 - **« Ne plus les recevoir ici » n'est plus défait par l'ouverture de
   l'appli** (#39) : à chaque ouverture, l'appli rappelle au serveur
   l'abonnement de l'appareil aux notifications. Touché pendant ce rappel,

@@ -100,6 +100,19 @@ export async function saisir(page: Page, nom: string, valeur: string): Promise<v
   await champ.press('Tab');
 }
 
+/**
+ * Attend que les réglages ne bougent plus après un échange qui a trouvé des
+ * données à copier : l'échange fini, et la copie de la semaine affichée
+ * dans la carte « Sauvegarde automatique » (D-040), qui grandit alors. Un
+ * clic plus bas qui tomberait à ce moment-là se perdrait : le bouton se
+ * déplace entre l'appui et le relâchement, et le clic ne lui arrive pas.
+ */
+export async function attendreLaCopieDeLaSemaine(page: Page): Promise<void> {
+  const carte = page.locator('section', { has: page.getByRole('heading', { level: 2, name: 'Sauvegarde automatique' }) });
+  await expect(carte.getByText(/^Dernière copie : /)).toBeVisible();
+  await expect(page.getByText('À jour avec le serveur.')).toBeVisible();
+}
+
 /** Une ligne telle que gardée dans la base de l'appareil (IndexedDB). */
 type LigneGardee = { valeur: unknown; efface: boolean };
 
