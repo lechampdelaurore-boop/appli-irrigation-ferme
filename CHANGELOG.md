@@ -230,6 +230,12 @@ source détaillée commit par commit.
   copie, « Sauvegarder maintenant », et « Les N copies gardées », chacune
   avec « Restaurer cette copie », qui remplace toutes les données, après
   confirmation, sur les deux appareils, comme l'import d'un fichier.
+- **Reprise du matériel** (#34, D-041) : les mm/h de l'aspersion des
+  blocs B et BF, de chaque tunnel et du goutte-à-goutte, lus dans l'écran
+  « Matériel » du module et validés par le porteur chiffre par chiffre
+  (celui du goutte-à-goutte corrigé par lui, d'après les gaines posées),
+  sont saisis dans les réglages de l'appli en ligne. Ce sont des données
+  de la ferme, gardées hors du dépôt ; le code ne change pas.
 
 ### Modifié
 
@@ -258,7 +264,8 @@ source détaillée commit par commit.
   code. Il vérifie désormais lui-même le jeton de Cloudflare Access, avec
   deux secrets que le porteur saisit dans les réglages du Worker ; d'ici
   là, l'appli dit toujours « pas encore en service ». Trouvé à l'essai du
-  porteur, le 3 décembre 2026 au soir.
+  porteur, le 3 décembre 2026 au soir. Les deux secrets sont saisis par
+  le porteur le 4 décembre : vérifié en ligne le même matin (#34).
 - **L'aspersion d'un tunnel ou d'un bloc fleurs démarre** (#17) : choisir
   T1 à T4 ou un bloc fleurs à l'aspersion dans « Irriguer maintenant »
   cassait l'écran, et rien ne démarrait : l'appli lisait le réglage « Deux
