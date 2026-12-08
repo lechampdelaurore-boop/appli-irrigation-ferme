@@ -25,7 +25,7 @@ porteur ; tout écart se demande avant de commencer.
 | 5 · Météo, pluie, historique | Météo, ET0, vent, déficit, « Noter la pluie », historique des précipitations | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo : aujourd'hui, 7 prochains et 7 derniers jours, ET0, vent, déficit (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code de l'étape fini ; reste l'essai sur le téléphone de François et la comparaison avec le module, une fois l'appli en ligne | Opus 5.5 · Max |
 | 6 · Minuteur et alarme | « Irriguer maintenant », minuteurs multiples, alarme via la passerelle (le soir au programmateur passe à l'étape 7, D-022) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14 ; départ des tunnels et des blocs fleurs à l'aspersion corrigé par #17) ; alarme par la passerelle : réglage de ce qui sonne (l'Horloge par défaut), appel au départ et à l'arrêt plus tôt, page de secours, essai depuis les réglages (#15) ; code de l'étape fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François le 3 décembre 2026, l'Horloge gardée (D-037) ; reste un vrai départ d'arrosage, au premier arrosage | Opus 5.5 · Max |
 | 7 · Planning de la semaine | Deux étapes, totaux et parts, cases, semaine suivante, reprise automatique, option météo, le soir au programmateur (D-022) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16, D-024) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur et minuteur relié au planning (#18, D-025) ; « Ce soir, au programmateur » (vannes dans l'ordre, durées, total de la nuit, avertissements doux), « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit dans les réglages et ligne du jour sur la page Météo (#19, D-026) ; semaine suivante (« Tout remettre », « Remplacer » ou « Ajouter », « Annuler », échange nord/sud des blocs, « Ligne au nord »), reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20, D-027) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
-| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035), en ligne le 3 décembre 2026 à 21 h 48, inopérantes tant que le serveur refusait toute demande (corrigé par #29, D-036) ; rappel du soir « Pensez au programmateur ce soir », une fois par soir à l'heure choisie quand des vannes sont à régler, et pastille « notification envoyée » des bandeaux (#31, D-039, en ligne le 3 décembre 2026 à 23 h 07) ; « Ne plus les recevoir ici » sûr même touché dès l'ouverture (#39, en ligne le 4 décembre 2026 à 20 h 48) ; code de l'étape fini ; reste l'essai sur le téléphone de François (ses deux secrets sont saisis depuis le 4 décembre 2026) | Opus 5.5 · Max |
+| 8 · Alertes météo | Gel des cultures, purge, rafales, Worker de notification, rappel du programmateur (D-022), orage (D-042) | 🟡 dans l'appli, sans le Worker (« vas-y » du porteur du 3 décembre 2026) : bandeau rouge à 3 jours et jaune jusqu'à 7 sur la page Météo, gel des cultures cochées (51 cultures du module, microclimat), rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24, D-031) ; sur le « vas-y » du porteur du 3 décembre 2026 (20 h 16) : notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes (pas de tâche planifiée : 5 sur 5 sur le compte, avec le module), « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28, D-035), en ligne le 3 décembre 2026 à 21 h 48, inopérantes tant que le serveur refusait toute demande (corrigé par #29, D-036) ; rappel du soir « Pensez au programmateur ce soir », une fois par soir à l'heure choisie quand des vannes sont à régler, et pastille « notification envoyée » des bandeaux (#31, D-039, en ligne le 3 décembre 2026 à 23 h 07) ; « Ne plus les recevoir ici » sûr même touché dès l'ouverture (#39, en ligne le 4 décembre 2026 à 20 h 48) ; à la demande du porteur du 8 décembre 2026, l'alerte orage : une ligne dans les bandeaux quand la prévision annonce un orage, qui dit de débrancher la pompe d'irrigation et de couper le disjoncteur de la pompe du forage, notifiée comme les autres, interrupteur allumé au départ (#41, D-042) ; code de l'étape fini ; reste l'essai sur le téléphone de François (ses deux secrets sont saisis depuis le 4 décembre 2026) | Opus 5.5 · Max |
 | 9 · Exports et bilan | Exports CSV, bilan de saison, rappel d'export (une fois par mois, D-028) ; import fait à l'étape 3 (#8) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix, la saison en cours au départ (#21, D-028) ; bilan de saison, mm et m³ estimés par zone et par façon, m³ lus aux compteurs, et son export (#22, D-029) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine, commun aux deux appareils (#23, D-030) ; code de l'étape fini ; reste l'essai sur le téléphone de François, une fois l'appli en ligne | Opus 5.5 · Max |
 | 10 · Recette finale | Les 18 points du contrat § 8, sur la version déployée et le téléphone du porteur | 🟡 commencée le 4 décembre 2026 sur l'ordinateur de François (constats de l'assistant, en partie) : synchronisation (la commune saisie sur le téléphone est arrivée sur le serveur et l'ordinateur), compteurs, partage des mm entre les jours, aperçu de la semaine suivante, sauvegarde automatique, « Sauvegarder maintenant » et restauration, durées d'après les mm/h du porteur, page Météo et bandeaux de gel, notification d'essai sur l'ordinateur, exports, « moins d'un jour » (#35) conformes ; sécurité et vitesse en partie ; le soir du 4 décembre 2026, le porteur dit avoir fait sur son téléphone les essais du minuteur, de l'alarme, des notifications et de la lisibilité au soleil : « rien n'a gêné » (sa parole, sans chiffre ni détail ; constats du porteur, § 8 points 4, 5, 17 et 18 en partie) ; reste : essai de 10 minutes de l'alarme au champ (point 1), sans réseau et double modification (point 11), comparaison avec le module (points 3 et 9), mesures chiffrées de lisibilité, de sécurité et de vitesse sur le téléphone (points 16 et 18), notification réelle de gel, rappel du soir, bilan, import | Sonnet 5.5 · Moyen (constats), jugement au porteur |
 
@@ -108,7 +108,8 @@ Registres, contrats et recherche entre les étapes : Sonnet 5.5 · Moyen.
    envoyée » (D-039), en ligne le 3 décembre 2026 à 23 h 07. Puis une
    correction (#39) : « Ne plus les recevoir ici », touché dès
    l'ouverture, n'est plus défait par le rappel de l'abonnement, en ligne
-   le 4 décembre 2026 à 20 h 48. Code de
+   le 4 décembre 2026 à 20 h 48. Puis, à la demande du porteur du
+   8 décembre 2026, l'alerte orage (#41, D-042). Code de
    l'étape fini ; reste l'essai sur le téléphone de François : ses deux
    secrets sont saisis depuis le 4 décembre 2026 (D-036).
 8. **Étape 9** (exports et bilan), commencée le 3 décembre 2026 sans
@@ -486,7 +487,7 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
 - **Reste** : l'essai sur le téléphone de François, une fois l'appli en
   ligne.
 
-### Étape 8 — Alertes météo 🟡 code fini (#24, #28, #31), essai sur le téléphone à faire
+### Étape 8 — Alertes météo 🟡 code fini (#24, #28, #31, #41), essai sur le téléphone à faire
 
 - Contrat § 4.7 : gel des cultures cochées, rappel de purge dès 5 °C, rafales
   (éteintes tant que le seuil n'est pas réglé), notification dès que le seuil
@@ -556,10 +557,21 @@ et les contrats peuvent avancer à côté, sans code et sans conflit de fichiers
   oublié. « Ne plus les recevoir ici » attend désormais la fin du rappel
   (`src/donnees/notifications.ts`). En ligne le 4 décembre 2026 à
   20 h 48.
+- **Fait (#41, D-042)**, à la demande du porteur du 8 décembre 2026
+  (écart voulu au contrat § 4.7, « rien d'autre en version 1 ») :
+  l'alerte orage. Quand le temps annoncé d'un jour est un orage (codes
+  95, 96 et 99 d'Open-Meteo, « Orage » ou « Orage avec grêle » sur la
+  page Météo), une ligne, la première de son jour : « Orage annoncé
+  demain. Débranchez la pompe d’irrigation et coupez le disjoncteur de
+  la pompe du forage au tableau électrique. » En rouge et notifiée une
+  fois par jour visé dans les 3 jours, en jaune du 4e au 7e jour, comme
+  les autres alertes. Dans la rubrique « Alertes météo » des réglages,
+  sous-rubrique « Orage » : un interrupteur, allumé au départ. Les
+  règles sont dans `src/metier/alertes.ts`. Version des règles 11.
 - **Code de l'étape fini.** **Reste** : l'essai sur le téléphone de
   François, ses deux secrets saisis depuis le 4 décembre 2026 (D-036) :
-  allumer les notifications, l'essai, une vraie alerte, puis le rappel
-  du soir s'il le veut.
+  allumer les notifications, l'essai, une vraie alerte (dont un orage
+  annoncé, D-042), puis le rappel du soir s'il le veut.
 
 ### Étape 9 — Exports et bilan 🟡 code fini (#21, #22, #23), essai sur le téléphone à faire
 

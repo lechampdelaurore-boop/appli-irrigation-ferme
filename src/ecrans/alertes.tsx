@@ -5,8 +5,9 @@
  * envoyée » quand le serveur les a toutes notifiées (D-039), et le bandeau
  * jaune « À surveiller » (du 4e au 7e jour) ; dans la carte d'aujourd'hui,
  * « Alerte aujourd'hui ». Chaque ligne ouvre le réglage de son alerte ;
- * celle de la purge a son bouton « Purgé ». Rien d'autre ne change : ce
- * sont des informations.
+ * celle de la purge a son bouton « Purgé ». L'orage y a sa ligne, la
+ * première de son jour (D-042). Rien d'autre ne change : ce sont des
+ * informations.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { alertesDeLaLecture, noterLaPurge, type AlertesDuJour } from '../donnees/alertes.ts';

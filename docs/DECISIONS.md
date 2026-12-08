@@ -2099,3 +2099,49 @@ dans son Chrome.
 - **Non vérifié** : un arrosage réel de l'été 2026 en réglage minimal
   (l'historique du module n'en a aucun pour la saison 2026) ; l'arrivée
   des chiffres sur le téléphone du porteur.
+
+## D-042 — Alerte orage : quand la prévision annonce un orage, un bandeau qui dit de débrancher la pompe d'irrigation et de couper le disjoncteur de la pompe du forage
+
+Demande du porteur, le 8 décembre 2026 à 18 h 09 (heure de Paris),
+dictée : « S'ils annoncent de l'orage, je veux un bandeau qui me
+l'annonce et qui me dise de mettre […] mes matériels électriques en
+sécurité. Donc […] débrancher la pompe d'irrigation et […] couper le
+disjoncteur de la pompe du forage au tableau électrique. Voilà, un truc
+simple, clair et concis. » Mise en œuvre par l'assistant (PR #41), en
+Opus 5.5 · Max, réglage accepté par le porteur le même soir (D-009).
+
+- **Quand elle part** : un jour de l'horizon dont le temps annoncé est un
+  orage, d'après le chiffre `weather_code` qu'Open-Meteo donne pour le
+  jour et que l'appareil lit déjà (D-020) : 95, « Orage », ou 96 et 99,
+  « Orage avec grêle ». C'est, d'après la documentation d'Open-Meteo, « le
+  temps le plus fort du jour » : un orage à n'importe quelle heure compte.
+  La page Météo écrit déjà ces mots pour ce jour-là : la règle reste en un
+  seul endroit (`cielDu`, `src/metier/meteo.ts`). Aucun seuil inventé ;
+  temps inconnu : rien.
+- **Comme les autres alertes** (§ 4.7, D-031, D-035) : aujourd'hui et les
+  3 jours suivants, une ligne dans le bandeau rouge « Alerte météo » de la
+  page Météo et une notification, même appli fermée, une seule fois par
+  jour visé, hors heures de silence ; du 4e au 7e jour, une ligne dans le
+  bandeau jaune « À surveiller », sans notification ; le jour même, dans
+  « Alerte aujourd'hui » de la carte du jour. Pas de nouvelle
+  notification quand un orage annoncé devient « avec grêle » : la
+  consigne ne change pas (choix de l'assistant).
+- **Ce qu'elle dit**, en une ligne, la même dans la notification :
+  « Orage annoncé demain. Débranchez la pompe d’irrigation et coupez le
+  disjoncteur de la pompe du forage au tableau électrique. »
+  (« Orage avec grêle annoncé jeudi 10. … » pour 96 et 99). Le texte
+  nomme le matériel de la ferme, la seule de l'appli (D-001) ; il ne se
+  règle pas.
+- **Dans un même jour**, l'orage vient en premier, avant le gel, les
+  rafales et la purge : c'est la seule alerte qui demande d'agir tout de
+  suite sur du matériel électrique (choix de l'assistant).
+- **Réglage** : rubrique « Alertes météo », sous-rubrique « Orage », un
+  interrupteur, **allumé au départ** (la demande du porteur), commun aux
+  deux appareils ; la ligne du bandeau l'ouvre
+  (`/reglages#alertes-orage`). Version des règles 11.
+- **Écart** au contrat § 4.7 (« rien d'autre en version 1 ») et § 8,
+  point 17, voulu par le porteur ; le texte du contrat n'est pas réécrit
+  (D-034).
+- **Non vérifié** : un vrai orage annoncé, en ligne, sur le téléphone du
+  porteur (bandeau et notification) ; les codes 96 et 99, qu'Open-Meteo ne
+  donne qu'avec les modèles qui prévoient la grêle.

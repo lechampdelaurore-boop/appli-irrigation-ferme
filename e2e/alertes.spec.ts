@@ -1,5 +1,5 @@
 import type { APIRequestContext, Browser, Page, TestInfo } from '@playwright/test';
-import { EXEMPLEVILLE, MAINTENANT, simulerOpenMeteo } from './open-meteo.ts';
+import { EXEMPLEVILLE, MAINTENANT, PREVISIONS, simulerOpenMeteo } from './open-meteo.ts';
 import { ciblesTropPetites, debordement, expect, fermeDEssai, ligneGardee, ouvrir, test, textesTropPetits } from './outils.ts';
 import { surLeServeur, type Donnee } from './tableur.ts';
 
@@ -9,7 +9,8 @@ import { surLeServeur, type Donnee } from './tableur.ts';
  * (e2e/open-meteo.ts) : minimales −1,4 °C aujourd'hui, −0,6 mercredi 2,
  * +2 jeudi 3, +6,1 vendredi 4, +5,5 samedi 5, +3 dimanche 6, +1,2 lundi 7,
  * +0,8 mardi 8 ; rafales de 52,6 km/h vendredi 4 et 48 samedi 5. La
- * commune, notée sur l'ordinateur, est déjà sur le serveur.
+ * commune, notée sur l'ordinateur, est déjà sur le serveur. Aucun orage,
+ * sauf dans le parcours de l'orage (D-042).
  */
 
 test.beforeEach(async ({ page }) => {
@@ -27,9 +28,9 @@ const PURGE_DU_JOUR = 'Minimale annoncée : −1,4 °C aujourd’hui. Pensez à 
 const AUCUNE_CULTURE = 'Gel des cultures : aucune culture cochée, donc aucune alerte.';
 
 /** La page Météo, la prévision lue. */
-async function ouvrirLaMeteo(page: Page, request: APIRequestContext, info: TestInfo, donnees: readonly Donnee[] = []) {
+async function ouvrirLaMeteo(page: Page, request: APIRequestContext, info: TestInfo, donnees: readonly Donnee[] = [], previsions: unknown = PREVISIONS) {
   await surLeServeur(request, info, [COMMUNE, ...donnees]);
-  await simulerOpenMeteo(page);
+  await simulerOpenMeteo(page, previsions);
   const ouverte = await ouvrir(page);
   await expect(carteDuJour(page)).toBeVisible();
   return ouverte;
@@ -264,5 +265,52 @@ test('le seuil de la purge se règle, sous 0 compris ; l’interrupteur éteint 
   await expect(carteDuJour(page)).toBeVisible();
   await expect(rouge(page)).toHaveCount(0);
   await expect(carteDuJour(page)).not.toContainText('Alerte aujourd’hui');
+  expect(erreurs).toEqual([]);
+});
+
+/** La prévision simulée, avec un orage aujourd'hui et un orage avec grêle dimanche 6 (D-042). */
+function previsionsAvecOrages() {
+  const previsions = structuredClone(PREVISIONS);
+  const { time, weather_code: codes } = previsions.daily;
+  codes[time.indexOf('2026-12-01')] = 95;
+  codes[time.indexOf('2026-12-06')] = 99;
+  return previsions;
+}
+
+const ORAGE_DU_JOUR = 'Orage annoncé aujourd’hui. Débranchez la pompe d’irrigation et coupez le disjoncteur de la pompe du forage au tableau électrique. Régler';
+
+test('l’orage : en tête de son jour, il dit quoi faire et ouvre son réglage ; allumé au départ, l’interrupteur l’éteint', async ({ page, request }, info) => {
+  const { erreurs } = await ouvrirLaMeteo(page, request, info, [], previsionsAvecOrages());
+  await expect(lignes(rouge(page))).toHaveText([ORAGE_DU_JOUR, PURGE_DU_JOUR]);
+  await expect(lignes(carteDuJour(page))).toHaveText([ORAGE_DU_JOUR, PURGE_DU_JOUR]);
+  await expect(lignes(jaune(page))).toHaveText([
+    'Orage avec grêle annoncé dimanche 6. Débranchez la pompe d’irrigation et coupez le disjoncteur de la pompe du forage au tableau électrique. Régler',
+  ]);
+  expect(await textesTropPetits(page)).toEqual([]);
+  expect(await ciblesTropPetites(page)).toEqual([]);
+  expect(await debordement(page)).toBe(0);
+
+  // La ligne ouvre la rubrique de l'orage, en vue ; allumée au départ, sans rien noter.
+  await lignes(rouge(page)).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#alertes-orage');
+  const orage = page.getByRole('group', { name: 'Orage' });
+  await expect(orage).toBeFocused();
+  await expect(orage).toBeInViewport();
+  const interrupteur = orage.getByRole('switch', { name: 'Orage' });
+  await expect(interrupteur).toBeChecked();
+  await expect(orage).toContainText('Allumée. Quand la prévision annonce un orage : débrancher la pompe d’irrigation et couper le disjoncteur de la pompe du forage.');
+  expect(await ligneGardee(page, 'alertes.orage')).toBeNull();
+  expect(await textesTropPetits(page)).toEqual([]);
+  expect(await ciblesTropPetites(page)).toEqual([]);
+
+  // Éteinte : plus d'orage dans les bandeaux, le reste ne change pas.
+  await interrupteur.uncheck();
+  await expect(orage).toContainText('Éteinte. Aucune alerte d’orage.');
+  await expect.poll(() => ligneGardee(page, 'alertes.orage')).toMatchObject({ valeur: false });
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(lignes(rouge(page))).toHaveText([PURGE_DU_JOUR]);
+  await expect(lignes(carteDuJour(page))).toHaveText([PURGE_DU_JOUR]);
+  await expect(jaune(page)).toHaveCount(0);
   expect(erreurs).toEqual([]);
 });

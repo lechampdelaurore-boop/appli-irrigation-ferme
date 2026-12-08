@@ -236,6 +236,14 @@ source détaillée commit par commit.
   (celui du goutte-à-goutte corrigé par lui, d'après les gaines posées),
   sont saisis dans les réglages de l'appli en ligne. Ce sont des données
   de la ferme, gardées hors du dépôt ; le code ne change pas.
+- **Alerte orage** (#41, D-042), à la demande du porteur : quand la
+  prévision annonce un orage pour un jour (« Orage » ou « Orage avec
+  grêle » sur la page Météo), une ligne dans le bandeau, la première de
+  son jour : « Orage annoncé demain. Débranchez la pompe d’irrigation et
+  coupez le disjoncteur de la pompe du forage au tableau électrique. »
+  En rouge et notifiée une fois par jour visé dans les 3 jours, en jaune
+  du 4e au 7e jour, comme les autres alertes. Dans les réglages,
+  rubrique « Alertes météo », l'interrupteur « Orage », allumé au départ.
 
 ### Modifié
 

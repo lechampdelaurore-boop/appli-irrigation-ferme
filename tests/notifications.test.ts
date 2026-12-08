@@ -23,7 +23,7 @@ import {
   type ContenuDeNotification,
 } from '../src/metier/notifications.ts';
 import { CLE_SILENCE, CLE_SILENCE_A, CLE_SILENCE_DE, estReglageValide, heuresDeSilence } from '../src/metier/reglages.ts';
-import { MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
+import { MILLISECONDES_PAR_HEURE, MILLISECONDES_PAR_MINUTE } from '../src/metier/temps.ts';
 import type { Telecharger } from '../serveur/web-push.ts';
 import { ADRESSE, serveurDeTest } from './ferme-de-test.ts';
 import { dechiffrer, nouvelAppareil } from './notifications-de-test.ts';
@@ -35,6 +35,7 @@ assert.ok(TOMATE);
 const gel = (jour: string, tMinC: number, niveau: AlerteMeteo['niveau'] = 'alerte'): AlerteMeteo => ({ sorte: 'gel', jour, niveau, tMinC, cultures: [TOMATE!] });
 const rafales = (jour: string, rafalesKmH: number): AlerteMeteo => ({ sorte: 'rafales', jour, niveau: 'alerte', rafalesKmH, seuilKmH: 70 });
 const purge = (jour: string, tMinC: number): AlerteMeteo => ({ sorte: 'purge', jour, niveau: 'alerte', tMinC });
+const orage = (jour: string, code: number, niveau: AlerteMeteo['niveau'] = 'alerte'): AlerteMeteo => ({ sorte: 'orage', jour, niveau, code });
 
 describe('quelles alertes méritent une notification (§ 4.7)', () => {
   it('celles des 3 jours à venir jamais notifiées pour leur jour visé ; jamais « à surveiller »', () => {
@@ -53,8 +54,17 @@ describe('quelles alertes méritent une notification (§ 4.7)', () => {
     assert.deepEqual(reprises([gel('2026-12-03', 3), purge('2026-12-02', 8), rafales('2026-12-03', 60)]), [], 'plus doux : rien');
   });
 
+  it('un orage des 3 jours à venir, une seule fois par jour visé, même devenu « avec grêle » ; jamais « à surveiller » (D-042)', () => {
+    const alertes = [orage('2026-12-02', 95), orage('2026-12-06', 95, 'a-surveiller')];
+    assert.deepEqual(alertesANotifier(alertes, new Map()).map(cleDEnvoi), ['orage-2026-12-02']);
+    assert.deepEqual(alertesANotifier([orage('2026-12-02', 95)], new Map([['orage-2026-12-02', 95]])), []);
+    assert.deepEqual(alertesANotifier([orage('2026-12-02', 99)], new Map([['orage-2026-12-02', 95]])), [], 'la grêle ne change pas la consigne');
+    assert.deepEqual(alertesANotifier([orage('2026-12-02', 95)], new Map([['orage-2026-12-02', 99]])), [], 'sans la grêle non plus');
+    assert.deepEqual(alertesANotifier([orage('2026-12-03', 95)], new Map([['orage-2026-12-02', 95]])).map(cleDEnvoi), ['orage-2026-12-03'], 'un autre jour visé');
+  });
+
   it('sa clé d’envoi lui sert d’étiquette : un sujet que le service de notification accepte', () => {
-    for (const alerte of [gel('2026-12-31', -1), rafales('2026-12-31', 99), purge('2026-12-31', 1)]) assert.match(cleDEnvoi(alerte), ETIQUETTE);
+    for (const alerte of [gel('2026-12-31', -1), rafales('2026-12-31', 99), purge('2026-12-31', 1), orage('2026-12-31', 99)]) assert.match(cleDEnvoi(alerte), ETIQUETTE);
   });
 });
 
@@ -287,6 +297,41 @@ describe('le réveil de la base, vu des adresses des essais locaux', () => {
     for (const corps of [{}, { maintenant: MAINTENANT, openMeteo: 'https://api.open-meteo.com/v1/forecast' }]) {
       assert.deepEqual(await sonner(corps), [400, { erreur: 'requete' }], JSON.stringify(corps));
     }
+  });
+});
+
+describe('l’orage, de la prévision jusqu’à l’appareil (D-042)', () => {
+  it('la veille l’envoie une fois par jour visé, avec quoi faire, chiffré pour l’appareil ; éteint dans les réglages, plus rien', async () => {
+    const codes = { valeur: [3, 95, 3] };
+    const { recus, telecharger: service } = fauxService();
+    const telecharger: Telecharger = async (adresse, init) =>
+      new URL(adresse).pathname === '/previsions'
+        ? Response.json({ timezone: 'Europe/Paris', daily: { time: ['2026-12-01', '2026-12-02', '2026-12-03'], temperature_2m_min: [8, 9, 9], weather_code: codes.valeur } })
+        : service(adresse, init);
+    const essai = serveurDeTest({ horloge: () => MAINTENANT, ferme: { essai: true, telecharger } });
+    const entetes = { 'X-Essai-Ferme': 'parcours-1' };
+    const envoyer = async (lignes: unknown[]) => (await essai.serveur.repondre(poster('/api/synchro/envoyer', { lignes }, entetes), essai.env, ACCES)).status;
+    const reglage = (id: string, valeur: unknown, modifieLe = Date.UTC(2026, 10, 30)) => ({ collection: 'reglages', id, valeur, efface: false, modifieLe, appareil: APPAREIL, appareilNom: 'téléphone' });
+    assert.equal(await envoyer([reglage('meteo.commune', EXEMPLEVILLE)]), 200);
+    const { appareil, abonnement } = await abonnementDuNavigateur('http://127.0.0.1:9999/push/1');
+    assert.equal((await essai.serveur.repondre(poster('/api/notifications/abonnement', { abonnement }, entetes), essai.env, ACCES)).status, 200);
+    const veiller = async (maintenant: number) => lire(await essai.serveur.repondre(poster('/api/essai/veiller', { maintenant, openMeteo: 'http://127.0.0.1:9999/previsions' }, entetes), essai.env, ACCES));
+
+    assert.deepEqual(await veiller(MAINTENANT), [200, { etat: 'fait', notifiees: ['orage-2026-12-02'] }]);
+    assert.deepEqual(JSON.parse(await dechiffrer(recus[0]!.corps, appareil)), {
+      titre: 'Irrigation',
+      texte: 'Orage annoncé demain. Débranchez la pompe d’irrigation et coupez le disjoncteur de la pompe du forage au tableau électrique.',
+      etiquette: 'orage-2026-12-02',
+      adresse: '/',
+    });
+    // Deux heures plus tard, la prévision relue annonce de la grêle demain : la consigne est la même, rien ne repart.
+    codes.valeur = [3, 99, 3];
+    assert.deepEqual(await veiller(MAINTENANT + 2 * MILLISECONDES_PAR_HEURE), [200, { etat: 'fait', notifiees: [] }]);
+    // L'alerte éteinte dans les réglages : l'orage d'après-demain ne part pas.
+    assert.equal(await envoyer([reglage('alertes.orage', false, Date.UTC(2026, 11, 1))]), 200);
+    codes.valeur = [3, 99, 95];
+    assert.deepEqual(await veiller(MAINTENANT + 4 * MILLISECONDES_PAR_HEURE), [200, { etat: 'fait', notifiees: [] }]);
+    assert.equal(recus.length, 1);
   });
 });
 
