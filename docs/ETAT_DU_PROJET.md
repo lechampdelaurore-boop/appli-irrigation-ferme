@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 4 décembre 2026.
+Dernière mise à jour : 8 décembre 2026.
 
 Point d'entrée d'une reprise de travail : l'état **constaté** du dépôt, pas
 une intention. Le détail est dans `ROADMAP.md` et `DECISIONS.md`.
@@ -34,8 +34,18 @@ projet la met à jour.
   « Ne plus les recevoir ici » qui n'est plus défait par le rappel de
   l'abonnement parti à l'ouverture (#39) ; puis le parcours navigateur de
   l'import sans réseau, qui perdait parfois son clic, corrigé avec ceux
-  des exports (#40).
+  des exports (#40) ; puis l'alerte orage, demandée par le porteur le
+  8 décembre (#41, D-042).
   **Aucun secret.**
+- **L'alerte orage (8 décembre 2026, #41, D-042)**, à la demande du
+  porteur (18 h 09) : quand la prévision annonce un orage pour un jour,
+  une ligne dans le bandeau de la page Météo, la première de son jour :
+  « Orage annoncé demain. Débranchez la pompe d’irrigation et coupez le
+  disjoncteur de la pompe du forage au tableau électrique. » Comme les
+  autres alertes : rouge et notifiée dans les 3 jours, jaune du 4e au
+  7e jour ; interrupteur « Orage » dans « Alertes météo », allumé au
+  départ. Codée en Opus 5.5 · Max, réglage accepté par le porteur.
+  **Non vérifié** : un vrai orage annoncé, en ligne, sur son téléphone.
 - **Développement repris le 3 décembre 2026**, sur le « vas-y » du
   porteur, après un jour de pause (le 2 décembre, pour garder du
   forfait) : le code de l'étape 7 est fini avec la semaine suivante et
@@ -122,7 +132,9 @@ projet la met à jour.
   au-dessus du bouton, grandit pendant le clic ; le parcours est corrigé
   (#40), l'appli ne change pas. La correction de « Ne plus les recevoir
   ici » (#39) est en ligne depuis le 4 décembre à 20 h 48, vérifiée job
-  par job : l'appli en ligne est celle de #39.
+  par job ; le déploiement qui suit #40 est vert aussi (4 décembre,
+  21 h 15, vérifié job par job le 8 décembre), sans changer l'appli :
+  l'appli en ligne est celle de #39.
 - **En ligne, le serveur refusait toute demande de l'appli** (constaté à
   l'essai du porteur, le 3 décembre vers 21 h 55, dans le Chrome de son
   ordinateur : « acces-absent ») : la commune choisie sur le téléphone
@@ -696,6 +708,26 @@ projet la met à jour.
   perd son clic 3 fois sur 20 (comme en CI, « waiting for event
   "filechooser" ») et 5 fois sur 16 à un premier essai, les exports
   2 fois sur 12 à un premier essai ; corrigés, 0 échec sur 60.
+  La PR #41 (l'alerte orage, D-042) rejoue en local les mêmes contrôles :
+  lint, typage et knip sans erreur ; tests : 628, dont 7 nouveaux (les
+  codes de l'orage, l'horizon, l'interrupteur, le texte, la lecture
+  gardée, une seule notification par jour visé, et la veille du serveur
+  qui l'envoie, chiffrée pour l'appareil, sur une base SQLite en
+  mémoire) ; trois retouches volontaires de l'appli (sans la garde
+  d'une seule notification, sans le temps du jour lu, sans
+  l'interrupteur) font chacune échouer des tests nouveaux ; parcours
+  navigateur : 214 réussis,
+  12 sautés et 2 échoués, dont 2 nouveaux pour l'orage, réussis sur les
+  deux appareils. Les 2 échecs, l'affichage des notifications par le
+  service worker, échouent pareil sur `main` dans le conteneur de
+  l'assistant, dont le Chromium préinstallé n'est pas celui de la
+  version de Playwright du dépôt ; avec son autre Chromium, ils
+  réussissent (et ce sont alors les 6 parcours de la passerelle qui
+  échouent, pareil sur `main`) ; le job « Parcours navigateur » de la CI
+  les joue avec le bon navigateur. Poids : 85,7 Ko hors polices ; l'essai
+  à blanc du déploiement montre toujours la seule liaison de la base ;
+  Lighthouse mobile : performance 100, accessibilité 100, sur la page
+  d’accueil.
 - **Non vérifié à ce jour** : le site en ligne ailleurs que dans le Chrome
   de l'ordinateur du porteur (son adresse est injoignable depuis la
   machine de l'assistant ; constats du 4 décembre dans `ROADMAP.md`,
@@ -766,7 +798,11 @@ projet la met à jour.
   et « Sauvegarder maintenant » sont vérifiées le 4 décembre) : la copie
   de la semaine, « Sauvegarder maintenant » et « Restaurer cette
   copie » au doigt, avec deux appareils (les parcours navigateur les
-  jouent avec le serveur local et un seul appareil).
+  jouent avec le serveur local et un seul appareil) ; l'alerte orage
+  (#41, D-042) sur une vraie prévision d'orage, en ligne, sur le
+  téléphone du porteur (bandeau et notification ; les parcours la jouent
+  sur une prévision simulée), et les codes 96 et 99, qu'Open-Meteo ne
+  donne qu'avec les modèles qui prévoient la grêle.
 - **Actions de François**, détaillées pas à pas dans le guide
   `appli-simplifiee/socle/actions-du-matin.md` des fichiers du projet de
   travail : (1) le jeton et le premier déploiement : **faits le 3 décembre
@@ -827,10 +863,10 @@ projet la met à jour.
 | Météo (étape 5) | 🟡 commune dans les réglages, lecture d'Open-Meteo par l'appareil, page Météo (#12) ; « Noter la pluie », pluie prévue gardée la veille, historique des précipitations (#13) ; code fini, essai sur le téléphone à faire |
 | Minuteur et alarme (étape 6) | 🟡 « Irriguer maintenant », minuteurs multiples, arrêt plus tôt, fin qui sonne dans l'appli ouverte, zone suivante (#14) ; alarme par la passerelle : réglage de ce qui sonne, appel au départ et à l'arrêt plus tôt, page de secours, essai (#15) ; code fini ; « Essayer l'alarme dans 1 minute » réussi sur le téléphone de François, l'Horloge gardée (D-037) ; vrai départ à essayer |
 | Planning de la semaine (étape 7) | 🟡 les deux listes en deux étapes, totaux partagés entre les jours, parts à la main, « Régler d'un coup », « Toute la semaine », déficit de la semaine et option « Proposer les mm d'après la météo » (#16) ; cases « fait », cartes d'aujourd'hui, sept colonnes sur l'ordinateur, minuteur relié au planning (#18) ; « Ce soir, au programmateur », « Cette nuit : fait ? », « Faire de jour cette fois », repère de la nuit, ligne du jour sur la page Météo (#19) ; semaine suivante avec échange nord/sud, « Ligne au nord », reprise automatique en aperçu puis enregistrée, « Reprendre la dernière semaine remplie », réglage « Nouvelle semaine » (#20) ; code fini, essai sur le téléphone à faire |
-| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; « Ne plus les recevoir ici » sûr même dès l'ouverture (#39), en ligne depuis le 4 décembre à 20 h 48 ; code fini, essai sur le téléphone à faire |
+| Alertes météo (étape 8) | 🟡 dans l'appli : bandeaux rouge (3 jours) et jaune (jusqu'à 7) de la page Météo, gel des cultures cochées avec microclimat, rappel de purge avec « Purgé » et « Circuit remis en eau », rafales au seuil confirmé, rubrique « Alertes météo » des réglages (#24) ; notifications même appli fermée, veille du serveur au réveil de la base toutes les 5 minutes, « Recevoir les notifications » appareil par appareil, notification d'essai, heures de silence (#28), en ligne depuis le 3 décembre à 21 h 48, inopérantes tant que le serveur refusait toute demande (#29, D-036) ; rappel du soir « Pensez au programmateur ce soir » et pastille « notification envoyée » (#31, D-039) ; « Ne plus les recevoir ici » sûr même dès l'ouverture (#39), en ligne depuis le 4 décembre à 20 h 48 ; alerte orage, allumée au départ, qui dit de débrancher la pompe d'irrigation et de couper le disjoncteur de la pompe du forage (#41, D-042) ; code fini, essai sur le téléphone à faire |
 | Exports et bilan (étape 9) | 🟡 exports en tableur des arrosages faits, des relevés de compteurs et des précipitations, sur une période au choix (#21) ; bilan de saison : mm et m³ estimés par zone et par façon, m³ lus aux compteurs, trois périodes, et son export (#22) ; rappel d'export une fois par mois sur la page Météo, « Plus tard » pour une semaine (#23) ; code fini, essai sur le téléphone à faire |
 | Passerelle Android, prototype (#4) | ✅ construite, contrôlée et essayée sur un téléphone virtuel par la CI ; essayée sur le téléphone de François le 3 décembre 2026 (environ une minute, verrouillé, muet, « Ne pas déranger »), l'Horloge gardée (D-037) ; 🔶 essai de 10 minutes, au champ |
-| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de douze autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16), de #33 (0 h 41), de #34 (9 h 38), de #35 (9 h 56), de #36 (10 h 08) et de #39 (20 h 48) ; sauté à la fusion de #38 (registres seuls), un parcours navigateur instable ayant échoué sur `main` (corrigé par #40) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
+| Déploiement | ✅ premier déploiement réussi le 3 décembre 2026 à 20 h 42, à la fusion de #25 (D-033), suivi de treize autres verts, à la fusion de #26 (identifiant masqué dans son journal, vérifié), de #27, de #28 (21 h 48), de #29 (22 h 23), de #30 (22 h 41), de #31 (23 h 07), de #32 (4 décembre, 0 h 16), de #33 (0 h 41), de #34 (9 h 38), de #35 (9 h 56), de #36 (10 h 08), de #39 (20 h 48) et de #40 (21 h 15) ; sauté à la fusion de #38 (registres seuls), un parcours navigateur instable ayant échoué sur `main` (corrigé par #40) ; journal public filtré, erreur en annotation (#3, D-011) ; identifiant du compte lu dans un secret (#26, D-033) ; connexion par code (Access) posée par François et constatée à son essai ; jeton d'Access vérifié par le serveur (#29, D-036), deux secrets saisis par François le 4 décembre, l'appli échange avec le serveur ; secret de l'identifiant posé par François, non vérifié par l'assistant ; 🔶 contrôles obligatoires de `main` à poser (François) |
 | Maquette version 17 | ✅ validée ; hors dépôt (https://claude.ai/artifact/9s4avT6EHHVHarNNxuPwft) |
 | Logo piste A | ✅ choisi (D-006) et intégré par le socle |
 
@@ -904,4 +940,11 @@ projet la met à jour.
   ligne à 20 h 48. Cause de l'échec de l'import trouvée : au retour du
   réseau, la carte des copies grandit pendant le clic ; le parcours
   attend désormais que la page ne bouge plus, comme ceux des exports
-  (#40).
+  (#40), déploiement vert à 21 h 15, l'appli inchangée.
+- **8 décembre 2026** — à la demande du porteur (18 h 09), l'alerte
+  orage (#41, D-042) : une ligne dans les bandeaux de la page Météo quand
+  la prévision annonce un orage, qui dit de débrancher la pompe
+  d'irrigation et de couper le disjoncteur de la pompe du forage au
+  tableau électrique ; notifiée comme les autres alertes ; interrupteur
+  allumé au départ. Code en Opus 5.5 · Max, réglage accepté par le
+  porteur (D-009).

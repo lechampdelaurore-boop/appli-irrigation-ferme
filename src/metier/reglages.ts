@@ -128,6 +128,7 @@ export const CLE_MICROCLIMAT = 'alertes.microclimat';
 export const CLE_ALERTE_PURGE = 'alertes.purge';
 export const CLE_SEUIL_PURGE = 'alertes.purge-seuil';
 export const CLE_SEUIL_RAFALES = 'alertes.rafales-seuil';
+export const CLE_ALERTE_ORAGE = 'alertes.orage';
 /** Les heures de silence des notifications (§ 4.7, maquette) : facultatives, éteintes au départ, de 21 h à 6 h proposé. */
 export const CLE_SILENCE = 'notifications.silence';
 export const CLE_SILENCE_DE = 'notifications.silence-de';
@@ -184,6 +185,8 @@ export const REGLAGES: ReadonlyMap<string, Definition> = new Map<string, Definit
   [CLE_ALERTE_PURGE, { sorte: 'booleen', libelle: 'rappel de purge du circuit d’eau', defaut: true }],
   [CLE_SEUIL_PURGE, { sorte: 'nombre', libelle: 'seuil du rappel de purge', unite: '°C', min: SEUIL_PURGE_C.min, max: SEUIL_PURGE_C.max, defaut: SEUIL_PURGE_C.defaut, obligatoire: true }],
   [CLE_SEUIL_RAFALES, { sorte: 'nombre', libelle: 'seuil des rafales de vent', unite: 'km/h', max: RAFALES_KM_H.max, exemple: RAFALES_KM_H.exemple, defaut: null }],
+  // L'alerte d'orage : allumée au départ, à la demande du porteur (D-042).
+  [CLE_ALERTE_ORAGE, { sorte: 'booleen', libelle: 'alerte d’orage', defaut: true }],
   // Les heures de silence des notifications : éteintes au départ, « Pas d'heures de silence réglées d'office » (§ 4.7, D-035).
   [CLE_SILENCE, { sorte: 'booleen', libelle: 'heures de silence des notifications', defaut: false }],
   [CLE_SILENCE_DE, { sorte: 'heure', libelle: 'début des heures de silence', defaut: SILENCE_DE }],
@@ -283,6 +286,7 @@ export function reglagesDesAlertes(lire: (cle: string) => unknown): ReglagesDesA
     purge: valeurDuReglage(CLE_ALERTE_PURGE, lire) === true,
     seuilPurgeC: nombre(CLE_SEUIL_PURGE, SEUIL_PURGE_C.defaut),
     seuilRafalesKmH: typeof seuilRafales === 'number' ? seuilRafales : null,
+    orage: valeurDuReglage(CLE_ALERTE_ORAGE, lire) === true,
   };
 }
 

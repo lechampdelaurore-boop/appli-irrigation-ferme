@@ -111,8 +111,9 @@ export const COLLECTIONS_AUTOMATIQUES: ReadonlySet<string> = new Set([COLLECTION
  * la journée (étape 8, D-035).
  * Version 10 : le rappel du soir « Pensez au programmateur ce soir » et son
  * heure (étape 8, D-039).
+ * Version 11 : le réglage de l'alerte d'orage (D-042).
  */
-const VERSION_DES_REGLES = 10;
+const VERSION_DES_REGLES = 11;
 export const SIGNATURE_DES_REGLES = `${VERSION_DES_REGLES}:${COLLECTIONS_CONNUES.join(',')}`;
 
 /** Au plus autant de lignes par envoi et par réception : des échanges courts. */

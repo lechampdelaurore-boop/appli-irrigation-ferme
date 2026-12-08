@@ -1,9 +1,10 @@
 /**
  * Les alertes météo (cahier des charges, § 4.7 ; maquette version 17 ;
  * D-031) : le gel des cultures en place, le rappel de purge du circuit
- * d'eau et les rafales de vent, calculés sur la prévision que l'appareil lit
- * déjà (src/donnees/meteo.ts). Ce sont des informations, pas des alarmes :
- * rien ici ne change un chiffre de François (§ 7 ter, règle 11).
+ * d'eau, les rafales de vent et l'orage (D-042), calculés sur la
+ * prévision que l'appareil lit déjà (src/donnees/meteo.ts). Ce sont des
+ * informations, pas des alarmes : rien ici ne change un chiffre de François
+ * (§ 7 ter, règle 11).
  *
  * Aujourd'hui et les 3 jours suivants : une alerte, en rouge, et une
  * notification ; du 4e au 7e jour : « à surveiller », en jaune, sans
@@ -19,7 +20,7 @@
  * valident les lignes de la purge par les mêmes fonctions.
  */
 import { ajouterJours, ecrireJourEtNumero, estJour } from './calendrier.ts';
-import { arrondir } from './meteo.ts';
+import { arrondir, cielDu } from './meteo.ts';
 import { ecrireNombre } from './nombres.ts';
 
 /** Une culture du jeu commun du module : sa clé, son nom, et la température prévue dès laquelle la source situe les premiers dégâts. */
@@ -119,6 +120,12 @@ const JOURS_SANS_FROID_ENTRE_DEUX_EPISODES = 3;
 /** Le seuil des rafales : éteint tant que François n'en a pas confirmé un ; 60 km/h n'est qu'un exemple montré à l'écran. */
 export const RAFALES_KM_H = { max: 200, exemple: 60 } as const;
 
+/**
+ * Avant un orage, le matériel électrique de la ferme en sécurité, aux mots
+ * du porteur (D-042) : l'appli ne sert qu'à sa ferme (D-001).
+ */
+const MISE_EN_SECURITE_AVANT_L_ORAGE = 'Débranchez la pompe d’irrigation et coupez le disjoncteur de la pompe du forage au tableau électrique.';
+
 /** Aujourd'hui et les 3 jours suivants : une alerte (bandeau rouge). */
 const JOURS_D_ALERTE = 3;
 /** Jusqu'au 7e jour : « à surveiller » (bandeau jaune). */
@@ -126,8 +133,12 @@ const JOURS_A_SURVEILLER = 7;
 
 type Niveau = 'alerte' | 'a-surveiller';
 
-/** Ce que la prévision dit d'un jour, pour les alertes ; `null` : inconnu, rien ne se déclenche. */
-export type JourDePrevision = { jour: string; tMinC: number | null; rafalesKmH: number | null };
+/**
+ * Ce que la prévision dit d'un jour, pour les alertes ; `null` : inconnu,
+ * rien ne se déclenche. `code` : le temps du jour, en code de
+ * l'Organisation météorologique mondiale (src/metier/meteo.ts).
+ */
+export type JourDePrevision = { jour: string; tMinC: number | null; rafalesKmH: number | null; code: number | null };
 
 /** Les réglages de la rubrique « Alertes météo ». */
 export type ReglagesDesAlertes = {
@@ -139,12 +150,15 @@ export type ReglagesDesAlertes = {
   seuilPurgeC: number;
   /** `null` : alerte des rafales éteinte. */
   seuilRafalesKmH: number | null;
+  /** L'alerte d'orage (D-042). */
+  orage: boolean;
 };
 
 /** « Purgé » : touché le jour `le`, pour le froid annoncé le jour `jourVise`. */
 export type Purge = { le: string; jourVise: string };
 
 export type AlerteMeteo =
+  | { sorte: 'orage'; jour: string; niveau: Niveau; code: number }
   | { sorte: 'gel'; jour: string; niveau: Niveau; tMinC: number; cultures: readonly CultureGel[] }
   | { sorte: 'rafales'; jour: string; niveau: Niveau; rafalesKmH: number; seuilKmH: number }
   | { sorte: 'purge'; jour: string; niveau: Niveau; tMinC: number };
@@ -171,9 +185,15 @@ function dansLEpisodePurge(purge: Purge, jour: string, minimale: (jour: string) 
   return true;
 }
 
+/** Vrai quand le temps annoncé pour un jour est un orage, avec ou sans grêle : la page Météo l'écrit en mots (D-042). */
+function estOrage(code: number | null): code is number {
+  return cielDu(code)?.sorte === 'orage';
+}
+
 /**
  * Les alertes de la prévision, jour par jour (aujourd'hui, puis les 7
- * suivants), et dans un même jour : le gel, les rafales, puis la purge,
+ * suivants), et dans un même jour : l'orage (D-042), qui demande d'agir tout
+ * de suite sur le matériel électrique, puis le gel, les rafales et la purge,
  * comme la maquette. `jours` donne les jours connus de la lecture, passés
  * compris (pour l'épisode déjà purgé).
  */
@@ -186,6 +206,8 @@ export function alertesMeteo(entree: { aujourdHui: string; jours: readonly JourD
   for (const { jour, niveau } of horizon(aujourdHui)) {
     const tMinC = minimale(jour);
     const rafalesKmH = parJour.get(jour)?.rafalesKmH ?? null;
+    const code = parJour.get(jour)?.code ?? null;
+    if (reglages.orage && estOrage(code)) alertes.push({ sorte: 'orage', jour, niveau, code });
     if (reglages.gelCultures && tMinC !== null) {
       const cultures = CULTURES_GEL.filter((c) => reglages.cultures.has(c.cle) && tMinC <= seuilDAlerte(c, reglages.microclimatC));
       if (cultures.length > 0) alertes.push({ sorte: 'gel', jour, niveau, tMinC, cultures });
@@ -263,10 +285,16 @@ export function ecrireCultures(cultures: readonly CultureGel[]): string {
  * Le texte d'une alerte (§ 4.7, maquette) : « Gel jeudi 3 : −1 °C. Tomate et
  * aubergine à protéger. », « Risque de gel demain : minimale +2 °C. Tomate à
  * protéger. », « Rafales vendredi 4 : 72 km/h (votre seuil : 60 km/h). »,
- * « Minimale annoncée : +4 °C jeudi 3. Pensez à purger le circuit d’eau. »
+ * « Minimale annoncée : +4 °C jeudi 3. Pensez à purger le circuit d’eau. »,
+ * « Orage annoncé demain. Débranchez la pompe d’irrigation et coupez le
+ * disjoncteur de la pompe du forage au tableau électrique. » (D-042).
  */
 export function ecrireAlerte(alerte: AlerteMeteo, aujourdHui: string): string {
   const quand = ecrireJourDeLAlerte(alerte.jour, aujourdHui);
+  if (alerte.sorte === 'orage') {
+    // « Orage » ou « Orage avec grêle » : les mots de la page Météo pour ce jour.
+    return `${cielDu(alerte.code)?.texte ?? 'Orage'} annoncé ${quand}. ${MISE_EN_SECURITE_AVANT_L_ORAGE}`;
+  }
   if (alerte.sorte === 'gel') {
     const gel = alerte.tMinC <= 0 ? `Gel ${quand} : ${ecrireTemperature(alerte.tMinC)}` : `Risque de gel ${quand} : minimale ${ecrireTemperature(alerte.tMinC)}`;
     return `${gel}. ${ecrireCultures(alerte.cultures)} à protéger.`;
@@ -282,8 +310,9 @@ export function cleDEnvoi(alerte: AlerteMeteo): string {
   return `${alerte.sorte}-${alerte.jour}`;
 }
 
-/** Le chiffre qui dit la force d'une alerte : la minimale prévue (gel, purge) ou la rafale. */
+/** Le chiffre qui dit la force d'une alerte : la minimale prévue (gel, purge), la rafale, ou le code du temps annoncé (orage). */
 export function forceDe(alerte: AlerteMeteo): number {
+  if (alerte.sorte === 'orage') return alerte.code;
   return alerte.sorte === 'rafales' ? alerte.rafalesKmH : alerte.tMinC;
 }
 
@@ -295,13 +324,16 @@ const DEGRADATION_RAFALES_KM_H = 10;
  * Les alertes qui méritent une notification (§ 4.7) : celles des 3 jours à
  * venir (pas « à surveiller »), jamais notifiées pour leur jour visé, ou
  * nettement dégradées depuis la dernière notification. `notifiees` donne,
- * pour chaque alerte déjà notifiée (`cleDEnvoi`), sa force d'alors.
+ * pour chaque alerte déjà notifiée (`cleDEnvoi`), sa force d'alors. Un
+ * orage ne se notifie qu'une fois par jour visé : avec ou sans grêle, la
+ * consigne est la même (D-042).
  */
 export function alertesANotifier(alertes: readonly AlerteMeteo[], notifiees: ReadonlyMap<string, number>): AlerteMeteo[] {
   return alertes.filter((alerte) => {
     if (alerte.niveau !== 'alerte') return false;
     const avant = notifiees.get(cleDEnvoi(alerte));
     if (avant === undefined) return true;
+    if (alerte.sorte === 'orage') return false;
     // Au dixième près : les chiffres de la prévision sont lus au dixième (src/metier/meteo.ts).
     const ecart = arrondir(alerte.sorte === 'rafales' ? forceDe(alerte) - avant : avant - forceDe(alerte), 1);
     return ecart >= (alerte.sorte === 'rafales' ? DEGRADATION_RAFALES_KM_H : DEGRADATION_GEL_C);

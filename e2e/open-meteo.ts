@@ -96,12 +96,12 @@ function json(route: Route, corps: unknown): Promise<void> {
   return route.fulfill({ json: corps, headers: { 'Access-Control-Allow-Origin': '*' } });
 }
 
-/** Open-Meteo répond : les demandes reçues sont notées, dans l'ordre. */
-export async function simulerOpenMeteo(page: Page): Promise<{ previsions: URL[]; communes: URL[] }> {
+/** Open-Meteo répond (`previsions`, celles d'au-dessus sauf mention contraire) : les demandes reçues sont notées, dans l'ordre. */
+export async function simulerOpenMeteo(page: Page, previsions: unknown = PREVISIONS): Promise<{ previsions: URL[]; communes: URL[] }> {
   const demandes = { previsions: [] as URL[], communes: [] as URL[] };
   await page.route('https://api.open-meteo.com/**', (route) => {
     demandes.previsions.push(new URL(route.request().url()));
-    return json(route, PREVISIONS);
+    return json(route, previsions);
   });
   await page.route('https://geocoding-api.open-meteo.com/**', (route) => {
     demandes.communes.push(new URL(route.request().url()));

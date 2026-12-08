@@ -2,8 +2,9 @@
  * La rubrique « Alertes météo » des réglages (cahier des charges, § 4.7 ;
  * maquette version 17 ; D-031) : le gel des cultures (« Mes cultures en
  * place » et le curseur de microclimat), la purge du circuit d'eau (son
- * seuil, et « Circuit remis en eau » après « Purgé ») et les rafales de
- * vent, éteintes tant qu'un seuil n'est pas confirmé. Une ligne du bandeau
+ * seuil, et « Circuit remis en eau » après « Purgé »), les rafales de
+ * vent, éteintes tant qu'un seuil n'est pas confirmé, et l'orage, allumé
+ * au départ (D-042). Une ligne du bandeau
  * de la Météo ouvre directement la sous-rubrique de son alerte
  * (« /reglages#alertes-gel »). Les notifications de cet appareil et les
  * heures de silence sont dans reglages-notifications.tsx (D-035).
@@ -17,6 +18,7 @@ import { ecrireJourEtDate } from '../metier/calendrier.ts';
 import { ecrireNombre, lireNombre, pluriel } from '../metier/nombres.ts';
 import {
   CLE_ALERTE_GEL,
+  CLE_ALERTE_ORAGE,
   CLE_ALERTE_PURGE,
   CLE_MICROCLIMAT,
   CLE_SEUIL_PURGE,
@@ -35,7 +37,7 @@ import { SousRubriqueNotifications, SousRubriqueSilence } from './reglages-notif
 const COLLECTION = 'reglages';
 
 /** La sous-rubrique de chaque alerte, que sa ligne du bandeau de la Météo ouvre. */
-export const ANCRES_DES_ALERTES: Readonly<Record<AlerteMeteo['sorte'], string>> = { gel: 'alertes-gel', purge: 'alertes-purge', rafales: 'alertes-rafales' };
+export const ANCRES_DES_ALERTES: Readonly<Record<AlerteMeteo['sorte'], string>> = { gel: 'alertes-gel', purge: 'alertes-purge', rafales: 'alertes-rafales', orage: 'alertes-orage' };
 
 const estVisee = (ancre: string) => location.hash === `#${ancre}`;
 
@@ -249,6 +251,21 @@ function SousRubriqueRafales() {
   );
 }
 
+/** L'orage (D-042) : un interrupteur, allumé au départ ; la ligne du bandeau dit quoi faire. */
+function SousRubriqueOrage() {
+  const ref = useVenirEnVue(ANCRES_DES_ALERTES.orage);
+  return (
+    <div ref={ref} id={ANCRES_DES_ALERTES.orage} class="sous-rubrique" tabIndex={-1} role="group" aria-label="Orage">
+      <Interrupteur
+        cle={CLE_ALERTE_ORAGE}
+        nom="Orage"
+        allume="Allumée. Quand la prévision annonce un orage : débrancher la pompe d’irrigation et couper le disjoncteur de la pompe du forage."
+        eteint="Éteinte. Aucune alerte d’orage."
+      />
+    </div>
+  );
+}
+
 /** « Alertes météo » (§ 4.7, maquette) : les notifications de cet appareil, une sous-rubrique par alerte, puis les heures de silence. */
 export function CarteAlertes() {
   return (
@@ -262,6 +279,7 @@ export function CarteAlertes() {
       <SousRubriqueGel />
       <SousRubriquePurge />
       <SousRubriqueRafales />
+      <SousRubriqueOrage />
       <SousRubriqueSilence />
     </section>
   );

@@ -28,7 +28,7 @@ export type AlertesDuJour = { alertes: AlerteMeteo[]; sansCultureCochee: boolean
 export function alertesDeLaLecture(lignes: LecteurDeLignes, lecture: LectureMeteo, aujourdHui: string): AlertesDuJour {
   const jours = lecture.jours.flatMap((j): JourDePrevision[] => {
     const chiffres = chiffresDuJour(lecture, j.jour, aujourdHui);
-    return chiffres ? [{ jour: j.jour, tMinC: chiffres.tMinC, rafalesKmH: chiffres.rafalesKmH }] : [];
+    return chiffres ? [{ jour: j.jour, tMinC: chiffres.tMinC, rafalesKmH: chiffres.rafalesKmH, code: chiffres.code }] : [];
   });
   const reglages = reglagesDesAlertes((cle) => lignes.valeur('reglages', cle));
   return {

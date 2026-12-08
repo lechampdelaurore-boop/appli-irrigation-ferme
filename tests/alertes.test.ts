@@ -1,8 +1,8 @@
 /**
  * Les alertes météo (cahier des charges, § 4.7 ; D-031) : les seuils de gel
  * repris du module, l'horizon (alerte à 3 jours, « à surveiller » jusqu'à
- * 7), le rappel de purge et son épisode, les rafales, les réglages de la
- * rubrique « Alertes météo » et les textes de l'écran.
+ * 7), le rappel de purge et son épisode, les rafales, l'orage (D-042), les
+ * réglages de la rubrique « Alertes météo » et les textes de l'écran.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -33,6 +33,7 @@ import type { JourMeteo, LectureMeteo } from '../src/metier/meteo.ts';
 import { lireNombre } from '../src/metier/nombres.ts';
 import {
   CLE_ALERTE_GEL,
+  CLE_ALERTE_ORAGE,
   CLE_ALERTE_PURGE,
   CLE_MICROCLIMAT,
   CLE_SEUIL_PURGE,
@@ -168,7 +169,7 @@ describe('les seuils de gel, repris du module sans rien inventer (§ 4.7)', () =
   });
 });
 
-const REGLAGES_DE_DEPART: ReglagesDesAlertes = { gelCultures: true, cultures: new Set(), microclimatC: 0, purge: true, seuilPurgeC: 5, seuilRafalesKmH: null };
+const REGLAGES_DE_DEPART: ReglagesDesAlertes = { gelCultures: true, cultures: new Set(), microclimatC: 0, purge: true, seuilPurgeC: 5, seuilRafalesKmH: null, orage: true };
 
 function reglages(modifs: Partial<ReglagesDesAlertes> = {}): ReglagesDesAlertes {
   return { ...REGLAGES_DE_DEPART, purge: false, ...modifs };
@@ -176,9 +177,9 @@ function reglages(modifs: Partial<ReglagesDesAlertes> = {}): ReglagesDesAlertes 
 
 const cochees = (...noms: string[]) => new Set(noms.map((nom) => culture(nom).cle));
 
-/** Les jours d'aujourd'hui (0) au 7e (7), avec leur minimale et leurs rafales ; un jour absent est inconnu. */
-function jours(chiffres: Readonly<Record<number, [number | null, number | null]>>, depuis = AUJOURDHUI): JourDePrevision[] {
-  return Object.entries(chiffres).map(([i, [tMinC, rafalesKmH]]) => ({ jour: ajouterJours(depuis, Number(i)), tMinC, rafalesKmH }));
+/** Les jours d'aujourd'hui (0) au 7e (7), avec leur minimale, leurs rafales et, s'il est donné, le code de leur temps ; un jour absent est inconnu. */
+function jours(chiffres: Readonly<Record<number, readonly [number | null, number | null, (number | null)?]>>, depuis = AUJOURDHUI): JourDePrevision[] {
+  return Object.entries(chiffres).map(([i, [tMinC, rafalesKmH, code = null]]) => ({ jour: ajouterJours(depuis, Number(i)), tMinC, rafalesKmH, code }));
 }
 
 const resume = (alertes: readonly AlerteMeteo[]) => alertes.map((a) => `${a.sorte} ${a.jour} ${a.niveau}`);
@@ -242,6 +243,35 @@ describe('les rafales de vent (§ 4.7, 3)', () => {
   });
 });
 
+describe('l’orage (D-042)', () => {
+  it('alerte quand le temps annoncé est un orage, avec ou sans grêle : codes 95, 96 et 99', () => {
+    const orages = jours({ 0: [10, null, 95], 1: [10, null, 96], 3: [10, null, 99], 5: [10, null, 95] });
+    assert.deepEqual(resume(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: orages, reglages: reglages(), purge: null })), [
+      'orage 2026-12-01 alerte',
+      'orage 2026-12-02 alerte',
+      'orage 2026-12-04 alerte',
+      'orage 2026-12-06 a-surveiller',
+    ]);
+    const [alerte] = alertesMeteo({ aujourdHui: AUJOURDHUI, jours: jours({ 2: [10, null, 99] }), reglages: reglages(), purge: null });
+    assert.deepEqual(alerte, { sorte: 'orage', jour: '2026-12-03', niveau: 'alerte', code: 99 });
+  });
+
+  it('jamais pour un autre temps, ni pour un temps inconnu, ni au-delà du 7e jour', () => {
+    for (let code = 0; code <= 99; code += 1) {
+      if ([95, 96, 99].includes(code)) continue;
+      assert.deepEqual(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: jours({ 1: [10, null, code] }), reglages: reglages(), purge: null }), [], String(code));
+    }
+    assert.deepEqual(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: jours({ 1: [10, null, null], [-1]: [10, null, 95], 8: [10, null, 95] }), reglages: reglages(), purge: null }), []);
+  });
+
+  it('allumée au départ ; l’interrupteur l’éteint, sans rien changer aux autres alertes', () => {
+    const orageEtFroid = jours({ 1: [-1, null, 95] });
+    const tomate = reglages({ cultures: cochees('Tomate') });
+    assert.deepEqual(resume(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: orageEtFroid, reglages: tomate, purge: null })), ['orage 2026-12-02 alerte', 'gel 2026-12-02 alerte']);
+    assert.deepEqual(resume(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: orageEtFroid, reglages: { ...tomate, orage: false }, purge: null })), ['gel 2026-12-02 alerte']);
+  });
+});
+
 describe('le rappel de purge du circuit d’eau (§ 4.7, 2)', () => {
   const avecPurge = (modifs: Partial<ReglagesDesAlertes> = {}) => reglages({ purge: true, ...modifs });
 
@@ -276,12 +306,12 @@ describe('le rappel de purge du circuit d’eau (§ 4.7, 2)', () => {
     assert.deepEqual(alertesMeteo({ aujourdHui: AUJOURDHUI, jours: froid, reglages: avecPurge(), purge }), []);
   });
 
-  it('dans un même jour : le gel, puis les rafales, puis la purge', () => {
+  it('dans un même jour : l’orage, puis le gel, les rafales et la purge', () => {
     const tout = avecPurge({ cultures: cochees('Tomate'), seuilRafalesKmH: 50 });
-    const alertes = alertesMeteo({ aujourdHui: AUJOURDHUI, jours: jours({ 1: [0, 80] }), reglages: tout, purge: null });
+    const alertes = alertesMeteo({ aujourdHui: AUJOURDHUI, jours: jours({ 1: [0, 80, 95] }), reglages: tout, purge: null });
     assert.deepEqual(
       alertes.map((a) => a.sorte),
-      ['gel', 'rafales', 'purge'],
+      ['orage', 'gel', 'rafales', 'purge'],
     );
   });
 
@@ -349,13 +379,21 @@ describe('les textes des alertes (§ 4.7, maquette)', () => {
     );
     assert.equal(ecrireAlerte({ sorte: 'purge', jour: '2026-12-03', niveau: 'alerte', tMinC: 4 }, AUJOURDHUI), 'Minimale annoncée : +4\u00a0°C jeudi 3. Pensez à purger le circuit d’eau.');
   });
+
+  it('l’orage, aux mots du porteur : ce qui est annoncé, le jour, et quoi faire (D-042)', () => {
+    const consigne = 'Débranchez la pompe d’irrigation et coupez le disjoncteur de la pompe du forage au tableau électrique.';
+    assert.equal(ecrireAlerte({ sorte: 'orage', jour: '2026-12-02', niveau: 'alerte', code: 95 }, AUJOURDHUI), `Orage annoncé demain. ${consigne}`);
+    assert.equal(ecrireAlerte({ sorte: 'orage', jour: AUJOURDHUI, niveau: 'alerte', code: 99 }, AUJOURDHUI), `Orage avec grêle annoncé aujourd’hui. ${consigne}`);
+    assert.equal(ecrireAlerte({ sorte: 'orage', jour: '2026-12-06', niveau: 'a-surveiller', code: 96 }, AUJOURDHUI), `Orage avec grêle annoncé dimanche 6. ${consigne}`);
+  });
 });
 
 describe('les réglages de la rubrique « Alertes météo » (§ 4.7, D-031)', () => {
   const rien = () => undefined;
 
-  it('au départ : gel des cultures et purge allumés, aucune culture cochée, microclimat 0, purge à 5 °C, rafales éteintes', () => {
+  it('au départ : gel des cultures et purge allumés, aucune culture cochée, microclimat 0, purge à 5 °C, rafales éteintes, orage allumé', () => {
     assert.equal(valeurDuReglage(CLE_ALERTE_GEL, rien), true);
+    assert.equal(valeurDuReglage(CLE_ALERTE_ORAGE, rien), true);
     assert.equal(valeurDuReglage(CLE_ALERTE_PURGE, rien), true);
     for (const c of CULTURES_GEL) assert.equal(valeurDuReglage(cleCulture(c), rien), false, c.nom);
     assert.equal(valeurDuReglage(CLE_MICROCLIMAT, rien), 0);
@@ -373,6 +411,7 @@ describe('les réglages de la rubrique « Alertes météo » (§ 4.7, D-031)', (
       [CLE_ALERTE_PURGE, false],
       [CLE_SEUIL_PURGE, 3],
       [CLE_SEUIL_RAFALES, 60],
+      [CLE_ALERTE_ORAGE, false],
     ]);
     assert.deepEqual(reglagesDesAlertes((cle) => enregistres.get(cle)), {
       gelCultures: false,
@@ -381,6 +420,7 @@ describe('les réglages de la rubrique « Alertes météo » (§ 4.7, D-031)', (
       purge: false,
       seuilPurgeC: 3,
       seuilRafalesKmH: 60,
+      orage: false,
     });
   });
 
@@ -402,11 +442,12 @@ describe('les réglages de la rubrique « Alertes météo » (§ 4.7, D-031)', (
   });
 
   it('les interrupteurs et les cultures sont des oui ou non, nommés dans les mots de l’écran', () => {
-    for (const cle of [CLE_ALERTE_GEL, CLE_ALERTE_PURGE, cleCulture(culture('Tomate'))]) {
+    for (const cle of [CLE_ALERTE_GEL, CLE_ALERTE_PURGE, CLE_ALERTE_ORAGE, cleCulture(culture('Tomate'))]) {
       assert.ok(estReglageValide(cle, true) && estReglageValide(cle, false), cle);
       for (const refusee of [null, 1, 'oui']) assert.ok(!estReglageValide(cle, refusee), `${cle} ${String(refusee)}`);
     }
     assert.equal(REGLAGES.get(cleCulture(culture('Chou pommé (blanc, rouge, Milan, pointu)')))?.libelle, 'culture en place : chou pommé (blanc, rouge, Milan, pointu)');
+    assert.equal(REGLAGES.get(CLE_ALERTE_ORAGE)?.libelle, 'alerte d’orage');
   });
 
   it('une saisie « −2 », avec le vrai signe moins, se lit', () => {
@@ -416,7 +457,7 @@ describe('les réglages de la rubrique « Alertes météo » (§ 4.7, D-031)', (
 });
 
 describe('les alertes de la lecture gardée dans l’appareil', () => {
-  const jourMeteo = (jour: string, tMinC: number | null, rafalesKmH: number | null = null): JourMeteo => ({
+  const jourMeteo = (jour: string, tMinC: number | null, rafalesKmH: number | null = null, code: number | null = null): JourMeteo => ({
     jour,
     et0Mm: null,
     pluieMm: null,
@@ -425,7 +466,7 @@ describe('les alertes de la lecture gardée dans l’appareil', () => {
     ventKmH: null,
     rafalesKmH,
     directionDeg: null,
-    code: null,
+    code,
   });
 
   async function magasin() {
@@ -458,6 +499,19 @@ describe('les alertes de la lecture gardée dans l’appareil', () => {
     await remettreEnEau(m);
     assert.equal(purgeNotee(m), null);
     assert.deepEqual(resume(alertesDeLaLecture(m, lecture, AUJOURDHUI).alertes), ['gel 2026-12-03 alerte', 'purge 2026-12-03 alerte', 'rafales 2026-12-06 a-surveiller']);
+  });
+
+  it('l’orage : d’après le temps du jour de la lecture ; l’interrupteur des réglages l’éteint (D-042)', async () => {
+    const m = await magasin();
+    const lecture: LectureMeteo = {
+      luLe: MAINTENANT,
+      latitude: 45,
+      longitude: 4,
+      jours: [jourMeteo('2026-11-30', 8, null, 95), jourMeteo(AUJOURDHUI, 8, null, 3), jourMeteo('2026-12-02', 9, null, 95), jourMeteo('2026-12-07', 9, null, 96)],
+    };
+    assert.deepEqual(resume(alertesDeLaLecture(m, lecture, AUJOURDHUI).alertes), ['orage 2026-12-02 alerte', 'orage 2026-12-07 a-surveiller']);
+    await m.modifier('reglages', CLE_ALERTE_ORAGE, false);
+    assert.deepEqual(alertesDeLaLecture(m, lecture, AUJOURDHUI).alertes, []);
   });
 
   it('un jour passé qui n’était pas fini à l’heure de la lecture ne compte pas dans l’épisode de froid', async () => {
